@@ -672,48 +672,69 @@
     return { id: m ? m[1] : "", start };
   }
 
+  /* Lightweight salted hash so PIN isn't exposed in plain text inside ?b=... */
+  function hashPasscode(pin) {
+    const clean = String(pin || "").trim().toLowerCase();
+    if (!clean) return "";
+    const salted = `gc::v1::${clean}::onilabs`;
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < salted.length; i++) {
+      const ch = salted.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return ((h2 >>> 0).toString(36) + (h1 >>> 0).toString(36)).slice(0, 12);
+  }
+
   function packStateToParam(st) {
     const payload = {
       l: st.lang || "es",
       s: st.species,
       p: st.palette,
-      t: st.salutation,
-      m: st.message,
-      f: st.senderName
+      t: String(st.salutation || "").slice(0, 120),
+      m: String(st.message || "").slice(0, 3500),
+      f: String(st.senderName || "").slice(0, 120)
     };
     if (st.species === "bouquet_mix") payload.q = st.bouquetItems.slice(0, 3);
     if (st.youtubeId) {
       payload.y = st.youtubeId;
-      if (st.ytStart > 0) payload.ys = Math.floor(st.ytStart);
+      if (st.ytStart > 0) payload.ys = Math.min(86400, Math.floor(st.ytStart));
     }
-    if (st.timestamp) payload.ts = st.timestamp;
-    if (st.coordinates) payload.co = st.coordinates;
-    if (st.unlockDate) payload.ud = st.unlockDate;
-    if (st.passcode) payload.pc = st.passcode;
+    if (st.timestamp) payload.ts = String(st.timestamp).slice(0, 48);
+    if (st.coordinates) payload.co = String(st.coordinates).slice(0, 64);
+    if (st.unlockDate) payload.ud = String(st.unlockDate).slice(0, 32);
+    if (st.passcode) payload.ph = hashPasscode(st.passcode);
     return LZ.compress(JSON.stringify(payload));
   }
 
   function unpackStateFromParam(bStr) {
     try {
+      // Guard against oversized / malformed URL payloads
+      if (!bStr || bStr.length > 16000) return null;
       const json = LZ.decompress(bStr);
-      if (!json) return null;
+      if (!json || json.length > 12000) return null;
       const d = JSON.parse(json);
+      const validSpecies = SPECIES_CATALOG.some((sp) => sp.id === d.s) ? d.s : DEFAULT_STATE.species;
+      const cleanYt = typeof d.y === "string" && /^[a-zA-Z0-9_-]{11}$/.test(d.y) ? d.y : "";
       return {
         ...DEFAULT_STATE,
         lang: d.l === "en" ? "en" : "es",
-        species: d.s || DEFAULT_STATE.species,
+        species: validSpecies,
         bouquetItems: Array.isArray(d.q) && d.q.length ? d.q.slice(0, 3) : DEFAULT_STATE.bouquetItems,
         palette: PALETTES[d.p] ? d.p : DEFAULT_STATE.palette,
-        salutation: d.t ?? DEFAULT_STATE.salutation,
-        message: d.m ?? DEFAULT_STATE.message,
-        senderName: d.f ?? DEFAULT_STATE.senderName,
-        youtubeId: d.y || "",
-        youtubeUrl: d.y ? `https://youtu.be/${d.y}` : "",
-        ytStart: Number(d.ys) || 0,
-        timestamp: d.ts || "",
-        coordinates: d.co || "",
-        unlockDate: d.ud || "",
-        passcode: d.pc || ""
+        salutation: typeof d.t === "string" ? d.t.slice(0, 120) : DEFAULT_STATE.salutation,
+        message: typeof d.m === "string" ? d.m.slice(0, 3500) : DEFAULT_STATE.message,
+        senderName: typeof d.f === "string" ? d.f.slice(0, 120) : DEFAULT_STATE.senderName,
+        youtubeId: cleanYt,
+        youtubeUrl: cleanYt ? `https://youtu.be/${cleanYt}` : "",
+        ytStart: Math.max(0, Math.min(86400, Number(d.ys) || 0)),
+        timestamp: typeof d.ts === "string" ? d.ts.slice(0, 48) : "",
+        coordinates: typeof d.co === "string" ? d.co.slice(0, 64) : "",
+        unlockDate: typeof d.ud === "string" ? d.ud.slice(0, 32) : "",
+        passcode: typeof d.pc === "string" ? d.pc.slice(0, 32) : "",
+        passcodeHash: typeof d.ph === "string" ? d.ph.slice(0, 24) : ""
       };
     } catch (_) {
       return null;
@@ -1291,7 +1312,7 @@
 
     const lockBadges = [];
     if (state.youtubeId) lockBadges.push("♪ YT");
-    if (state.passcode) lockBadges.push("PIN");
+    if (state.passcode || state.passcodeHash) lockBadges.push("PIN");
     if (isTimeLocked()) lockBadges.push("LOCK");
     document.getElementById("saved-meta-text").textContent =
       t("savedMeta") + (lockBadges.length ? ` · ${lockBadges.join(" · ")}` : "");
@@ -1331,7 +1352,8 @@
   }
 
   function isPasscodeLocked() {
-    return Boolean(state.passcode && state.passcode.trim()) && !passcodeUnlocked;
+    const hasPin = Boolean((state.passcode && state.passcode.trim()) || state.passcodeHash);
+    return hasPin && !passcodeUnlocked;
   }
 
   function formatCountdown(ms) {
@@ -1744,11 +1766,13 @@
     document.getElementById("btn-admire-flower").addEventListener("click", () => closeMessageFlow(false));
     elModalBackdrop.addEventListener("click", (e) => { if (e.target === elModalBackdrop) closeMessageFlow(false); });
 
-    // Passcode submit
+    // Passcode submit (supports hashed `ph` and legacy plain `pc`)
     document.getElementById("passcode-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const entered = document.getElementById("in-unlock-pin").value.trim();
-      if (entered.toLowerCase() === state.passcode.trim().toLowerCase()) {
+      const matchesHash = state.passcodeHash && hashPasscode(entered) === state.passcodeHash;
+      const matchesPlain = state.passcode && entered.toLowerCase() === state.passcode.trim().toLowerCase();
+      if (matchesHash || matchesPlain) {
         passcodeUnlocked = true;
         openMessageFlow();
       } else {
