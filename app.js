@@ -61,6 +61,7 @@
       previewBanner: "VISTA DESTINATARIO",
       exitPreview: "Volver al editor",
       signoffPrefix: "Con todo mi cariño,",
+      folioEyebrow: "EDICIÓN BOTÁNICA · Nº 001",
       replayBtn: "↻ Florecer",
       viewFlower: "Ver la flor",
       igTitle: "GUARDAR PARA IG",
@@ -146,6 +147,7 @@
       previewBanner: "RECIPIENT VIEW",
       exitPreview: "Back to editor",
       signoffPrefix: "With all my love,",
+      folioEyebrow: "BOTANICAL EDITION · Nº 001",
       replayBtn: "↻ Bloom",
       viewFlower: "View flower",
       igTitle: "SAVE FOR IG",
@@ -1084,13 +1086,20 @@
     document.body.classList.toggle("drawer-open", showingDrawer);
     elDrawer.classList.toggle("collapsed", !showingDrawer);
 
-    if (showingDrawer && window.innerWidth >= 820) {
+    if (showingDrawer && window.innerWidth > 820) {
       const drawerW = Math.min(414, window.innerWidth - 36) + 18;
       const visibleCenter = Math.max(0.24, (window.innerWidth - drawerW) / (2 * window.innerWidth));
-      engine.setCenterBiasX(visibleCenter);
+      engine.setFocusFraming({ biasX: visibleCenter, biasY: 0.43, scaleMul: 1.0 });
       elSavedModule.style.left = `${(visibleCenter * 100).toFixed(1)}%`;
+    } else if (showingDrawer && window.innerWidth <= 820) {
+      // Lift flower cleanly into the upper 45% visible viewport above the mobile Studio bottom sheet!
+      engine.setFocusFraming({ biasX: 0.5, biasY: 0.215, scaleMul: 0.65 });
+      elSavedModule.style.left = "";
+    } else if (window.innerWidth <= 820) {
+      engine.setFocusFraming({ biasX: 0.5, biasY: 0.38, scaleMul: 0.94 });
+      elSavedModule.style.left = "";
     } else {
-      engine.setCenterBiasX(0.5);
+      engine.setFocusFraming({ biasX: 0.5, biasY: 0.43, scaleMul: 1.0 });
       elSavedModule.style.left = "";
     }
   }
@@ -1201,6 +1210,8 @@
     document.getElementById("saved-open-btn").textContent = t("openBtn");
     document.getElementById("btn-unlock-submit").textContent = t("openBtn");
     document.getElementById("lbl-signoff-prefix").textContent = t("signoffPrefix");
+    const elEyebrow = document.getElementById("folio-eyebrow");
+    if (elEyebrow) elEyebrow.textContent = t("folioEyebrow");
     document.getElementById("btn-modal-replay").textContent = t("replayBtn");
     document.getElementById("btn-modal-ig").textContent = t("storyBtn");
     document.getElementById("btn-admire-flower").textContent = t("viewFlower");

@@ -9,16 +9,16 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://gardencode.vercel.app/" />
   <meta property="og:site_name" content="Gardencode" />
-  <meta property="og:title" content="Gardencode — Flores que nunca se marchitan" />
-  <meta property="og:description" content="Elige una flor, dedícale una canción y guarda tus palabras en un enlace que cobrará vida cuando lo abra." />
-  <meta property="og:image" content="https://gardencode.vercel.app/og-image.png" />
+  <meta property="og:title" content="Alguien cultivó un detalle para ti — Gardencode" />
+  <meta property="og:description" content="Abre este sobre para ver la flor y leer la carta que guardaron para ti." />
+  <meta property="og:image" content="https://gardencode.vercel.app/og-gift.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Gardencode — Jardín botánico digital de flores en código" />
+  <meta property="og:image:alt" content="Sobre sellado con un detalle botánico en Gardencode" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Gardencode — Flores que nunca se marchitan" />
-  <meta name="twitter:description" content="Elige una flor, dedícale una canción y guarda tus palabras en un enlace que cobrará vida cuando lo abra." />
-  <meta name="twitter:image" content="https://gardencode.vercel.app/og-image.png" />
+  <meta name="twitter:title" content="Alguien cultivó un detalle para ti — Gardencode" />
+  <meta name="twitter:description" content="Abre este sobre para ver la flor y leer la carta que guardaron para ti." />
+  <meta name="twitter:image" content="https://gardencode.vercel.app/og-gift.png" />
   <link
     rel="icon"
     type="image/svg+xml"
@@ -174,6 +174,7 @@
 
   <!-- Creator Studio Drawer (Always opens on 01 Flora when starting!) -->
   <aside class="studio-drawer collapsed" id="studio-drawer" aria-label="gardencode studio">
+    <div class="sheet-handle" aria-hidden="true"><span></span></div>
     <div class="studio-head">
       <div class="studio-title-wrap">
         <svg class="brand-logo-svg living-heart" style="width:16px;height:16px;" aria-hidden="true"><use href="#gardencode-mark" /></svg>
@@ -308,61 +309,79 @@
     </div>
   </aside>
 
-  <!-- Romantic Letter & Lock Modal -->
+  <!-- Collector Herbarium Letter Folio & Lock Modal -->
   <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
     <article class="letter-card" role="dialog" aria-modal="true" aria-labelledby="letter-salutation">
-      <span class="corner c-tl" aria-hidden="true"></span>
-      <span class="corner c-tr" aria-hidden="true"></span>
-      <span class="corner c-bl" aria-hidden="true"></span>
-      <span class="corner c-br" aria-hidden="true"></span>
+      <div class="letter-sheet">
+        <!-- Passcode / Time-Lock Screen -->
+        <div class="lock-view" id="lock-view">
+          <div class="lock-seal" aria-hidden="true">
+            <svg class="living-heart"><use href="#gardencode-mark" /></svg>
+          </div>
+          <div class="lock-tag" id="lock-tag">ACCESO // SELLADO</div>
+          <h2 class="lock-title" id="lock-title">Carta sellada</h2>
+          <p class="lock-desc" id="lock-desc"></p>
+          <div class="countdown-box" id="countdown-box" style="display:none;"></div>
+          <form class="passcode-form" id="passcode-form" style="display:none;">
+            <input class="field-input" id="in-unlock-pin" type="text" placeholder="CLAVE" autocomplete="off" />
+            <button class="open-cta" id="btn-unlock-submit" type="submit">Abrir ↗</button>
+          </form>
+          <div class="lock-error" id="lock-error"></div>
+        </div>
 
-      <!-- Passcode / Time-Lock Screen -->
-      <div class="lock-view" id="lock-view">
-        <div class="lock-tag" id="lock-tag">ACCESO // SELLADO</div>
-        <h2 class="lock-title" id="lock-title">Carta sellada</h2>
-        <p class="lock-desc" id="lock-desc"></p>
-        <div class="countdown-box" id="countdown-box" style="display:none;"></div>
-        <form class="passcode-form" id="passcode-form" style="display:none;">
-          <input class="field-input" id="in-unlock-pin" type="text" placeholder="CLAVE" autocomplete="off" />
-          <button class="open-cta" id="btn-unlock-submit" type="submit">Abrir ↗</button>
-        </form>
-        <div class="lock-error" id="lock-error"></div>
-      </div>
-
-      <!-- Unlocked Romantic Letter View -->
-      <div class="letter-content-view" id="letter-content-view">
-        <div class="letter-header">
-          <div class="letter-badges">
-            <span class="spec-chip" id="letter-species-chip">FLORA-01 // ROSA</span>
-            <div class="audio-bar" id="modal-audio-bar">
-              <div class="eq-bars" aria-hidden="true">
-                <span></span><span></span><span></span><span></span><span></span><span></span>
+        <!-- Unlocked Herbarium Letter Folio View -->
+        <div class="letter-content-view" id="letter-content-view">
+          <div class="folio-top-strip">
+            <div class="folio-serial">
+              <span class="folio-dot-code" aria-hidden="true">:::</span>
+              <span class="spec-chip" id="letter-species-chip">FLORA-01 // ROSA</span>
+            </div>
+            <div class="folio-top-right">
+              <div class="audio-bar" id="modal-audio-bar">
+                <div class="eq-bars" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <span class="audio-label">YT</span>
+                <input class="vol-slider" type="range" min="0" max="100" value="35" title="Volumen" aria-label="Volumen" />
+                <button class="audio-toggle-mini" type="button" title="Play / Pause">II</button>
               </div>
-              <span class="audio-label">YT</span>
-              <input class="vol-slider" type="range" min="0" max="100" value="35" title="Volumen" aria-label="Volumen" />
-              <button class="audio-toggle-mini" type="button" title="Play / Pause">II</button>
+              <button class="icon-btn" id="btn-close-modal" type="button" aria-label="Cerrar">×</button>
             </div>
           </div>
-          <button class="icon-btn" id="btn-close-modal" type="button" aria-label="Cerrar">×</button>
-        </div>
 
-        <h1 class="letter-salutation" id="letter-salutation">Mi amor,</h1>
-        <div class="letter-body" id="letter-body"></div>
+          <div class="folio-canvas">
+            <div class="folio-head-row">
+              <div class="folio-salutation-wrap">
+                <span class="folio-eyebrow" id="folio-eyebrow">EDICIÓN BOTÁNICA · Nº 001</span>
+                <h1 class="letter-salutation" id="letter-salutation">Mi amor,</h1>
+                <span class="folio-red-rule" aria-hidden="true"></span>
+              </div>
+              <!-- Collectible Herbarium Postage Seal Stamp -->
+              <div class="folio-stamp" aria-hidden="true">
+                <svg class="living-heart"><use href="#gardencode-mark" /></svg>
+                <span>GC·01</span>
+              </div>
+            </div>
 
-        <div class="letter-telemetry" id="letter-telemetry">
-          <span id="tel-coords"></span>
-          <span id="tel-time"></span>
-        </div>
+            <div class="letter-body" id="letter-body"></div>
 
-        <div class="letter-divider" aria-hidden="true">× · ✿ · ×</div>
+            <div class="folio-signoff">
+              <div class="signoff-seal" aria-hidden="true">
+                <svg><use href="#gardencode-mark" /></svg>
+              </div>
+              <div>
+                <span class="signoff-label" id="lbl-signoff-prefix">Con todo mi cariño,</span>
+                <span class="signoff-name" id="letter-signature">Siempre tuyo</span>
+              </div>
+            </div>
 
-        <div class="letter-footer">
-          <div>
-            <span class="signoff-label" id="lbl-signoff-prefix">Con todo mi cariño,</span>
-            <span class="signoff-name" id="letter-signature">Siempre tuyo</span>
+            <div class="letter-telemetry" id="letter-telemetry">
+              <span id="tel-coords"></span>
+              <span id="tel-time"></span>
+            </div>
           </div>
-          <div class="letter-footer-actions">
-            <!-- Small Replay Bloom button directly inside the opened letter! -->
+
+          <div class="folio-tray">
             <button class="preview-btn" id="btn-modal-replay" type="button" title="Repetir floración">↻ Florecer</button>
             <button class="preview-btn" id="btn-modal-ig" type="button">↓ Story</button>
             <button class="open-cta" id="btn-admire-flower" type="button">Ver la flor</button>

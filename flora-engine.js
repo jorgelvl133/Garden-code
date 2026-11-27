@@ -2123,6 +2123,10 @@
       this.rows = 0;
       this.centerBiasX = 0.5;
       this.targetCenterBiasX = 0.5;
+      this.centerBiasY = 0.43;
+      this.targetCenterBiasY = 0.43;
+      this.focusScaleMul = 1.0;
+      this.targetFocusScaleMul = 1.0;
 
       // Smooth camera transition between Panoramic Garden (0) and Macro Close-Up (1)
       this.zoomT = this.viewMode === "garden" ? 0 : 1;
@@ -2317,6 +2321,12 @@
 
     setCenterBiasX(bias) {
       this.targetCenterBiasX = bias;
+    }
+
+    setFocusFraming({ biasX = 0.5, biasY = 0.43, scaleMul = 1.0 } = {}) {
+      this.targetCenterBiasX = biasX;
+      this.targetCenterBiasY = biasY;
+      this.targetFocusScaleMul = scaleMul;
     }
 
     replayBloom() {
@@ -2716,6 +2726,8 @@
       if (Math.abs(this.targetZoomT - this.zoomT) < 0.002) this.zoomT = this.targetZoomT;
 
       this.centerBiasX += (this.targetCenterBiasX - this.centerBiasX) * 0.1;
+      this.centerBiasY += (this.targetCenterBiasY - this.centerBiasY) * 0.1;
+      this.focusScaleMul += (this.targetFocusScaleMul - this.focusScaleMul) * 0.1;
 
       // Smooth pointer parallax & velocity decay for natural breeze push
       this.pointer.nx += (this.pointer.targetNx - this.pointer.nx) * 0.06;
@@ -2746,10 +2758,10 @@
       }
 
       const minDim = Math.min(this.width, this.height);
-      const isCompact = this.width < 680;
+      const isCompact = this.width <= 820;
       const baseX = this.width * (isCompact ? 0.5 : this.centerBiasX);
-      const baseY = this.height * (isCompact ? 0.39 : 0.43);
-      const R = minDim * (isCompact ? 0.28 : 0.265);
+      const baseY = this.height * this.centerBiasY;
+      const R = minDim * (isCompact ? 0.28 : 0.265) * this.focusScaleMul;
       // Multi-frequency organic gusting breeze + smooth pointer wind lean
       const naturalWind =
         Math.sin(gardenElapsed * 0.92) * 0.028 +
