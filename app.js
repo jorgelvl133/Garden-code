@@ -205,10 +205,14 @@
      ========================================================================== */
   const Soundscape = {
     ctx: null,
+    ambientBus: null,
     enabled: true,
     ambientStarted: false,
+    ambientDucked: false,
     padTimer: null,
     melodyTimer: null,
+    lullabyInitTimer: null,
+    fadeOutStopTimer: null,
     chordIdx: 0,
     melodyStep: 0,
     lastHoverMs: 0,
@@ -233,22 +237,27 @@
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return null;
         this.ctx = new Ctx();
+        this.ambientBus = this.ctx.createGain();
+        this.ambientBus.gain.setValueAtTime(this.ambientDucked ? 0 : 1, this.ctx.currentTime);
+        this.ambientBus.connect(this.ctx.destination);
       }
       if (this.ctx.state === "suspended") {
-        this.ctx.resume().then(() => this.startAmbientMusic()).catch(() => {});
+        this.ctx.resume().then(() => {
+          if (!this._isDuckingForYT()) this.startAmbientMusic();
+        }).catch(() => {});
       } else if (this.ctx.state === "running") {
-        this.startAmbientMusic();
+        if (!this._isDuckingForYT()) this.startAmbientMusic();
       }
       return this.ctx;
     },
 
     _isDuckingForYT() {
-      return AudioController && AudioController.isPlaying && Boolean(state.youtubeId);
+      return this.ambientDucked || Boolean(AudioController && AudioController.isPlaying && state.youtubeId);
     },
 
     /* Soft warm continuous pad swell + floating felt-piano ambient loop */
     startAmbientMusic() {
-      if (this.ambientStarted || !this.enabled) return;
+      if (this.ambientStarted || !this.enabled || this._isDuckingForYT()) return;
       if (!this.ctx || this.ctx.state !== "running") return;
       this.ambientStarted = true;
 
@@ -257,6 +266,7 @@
         const notes = this.chords[this.chordIdx % this.chords.length];
         this.chordIdx++;
         const c = this.ctx;
+        const dest = this.ambientBus || c.destination;
         const t0 = c.currentTime + 0.05;
         const dur = 7.4;
 
@@ -277,7 +287,7 @@
 
           osc.connect(lpf);
           lpf.connect(gain);
-          gain.connect(c.destination);
+          gain.connect(dest);
           osc.start(t0);
           osc.stop(t0 + dur + 0.1);
         });
@@ -290,14 +300,14 @@
         const freq = this.scale[idx];
         pulseSavedHeart();
         // Subtle felt-piano harmonic voice (soft sine + gentle triangle shimmer)
-        this._tone(freq, { peak: 0.015, dur: 2.9, type: "sine", filterHz: 1180 });
+        this._tone(freq, { peak: 0.015, dur: 2.9, type: "sine", filterHz: 1180, bus: this.ambientBus });
         if (this.melodyStep % 3 === 0) {
-          this._tone(freq * 2, { peak: 0.0045, dur: 2.2, type: "sine", filterHz: 1500, delay: 0.06 });
+          this._tone(freq * 2, { peak: 0.0045, dur: 2.2, type: "sine", filterHz: 1500, delay: 0.06, bus: this.ambientBus });
         }
       };
 
       playPadChord();
-      setTimeout(playLullabyNote, 450);
+      this.lullabyInitTimer = setTimeout(playLullabyNote, 450);
       this.padTimer = setInterval(playPadChord, 6600);
       this.melodyTimer = setInterval(playLullabyNote, 1950);
     },
@@ -306,11 +316,70 @@
       this.ambientStarted = false;
       clearInterval(this.padTimer);
       clearInterval(this.melodyTimer);
+      clearTimeout(this.lullabyInitTimer);
       this.padTimer = null;
       this.melodyTimer = null;
+      this.lullabyInitTimer = null;
     },
 
-    _tone(freq, { peak = 0.022, dur = 0.75, type = "sine", filterHz = 1800, delay = 0 } = {}) {
+    /* Smoothly fade out and halt the web ambient music when YouTube plays */
+    fadeOutAmbient(durationSec = 1.1) {
+      const alreadyDucked = this.ambientDucked;
+      this.ambientDucked = true;
+      if (alreadyDucked) return;
+
+      clearTimeout(this.fadeOutStopTimer);
+      if (this.ctx && this.ambientBus) {
+        const now = this.ctx.currentTime;
+        const g = this.ambientBus.gain;
+        const cur = Math.max(0.0001, g.value);
+        g.cancelScheduledValues(now);
+        g.setValueAtTime(cur, now);
+        g.exponentialRampToValueAtTime(0.0001, now + durationSec);
+        g.setValueAtTime(0, now + durationSec + 0.03);
+      }
+
+      // Stop ambient intervals once the fade-out reaches silence
+      this.fadeOutStopTimer = setTimeout(() => {
+        if (this.ambientDucked) {
+          this.stopAmbientMusic();
+        }
+      }, Math.round((durationSec + 0.08) * 1000));
+    },
+
+    /* Smoothly resume and fade in the web ambient music when YouTube stops or pauses */
+    fadeInAmbient(durationSec = 1.8) {
+      const wasDucked = this.ambientDucked;
+      this.ambientDucked = false;
+      clearTimeout(this.fadeOutStopTimer);
+      this.fadeOutStopTimer = null;
+
+      if (!this.enabled) return;
+      if (!wasDucked && this.ambientStarted) return;
+
+      const hadCtx = Boolean(this.ctx);
+      const c = this._ensureCtx();
+      if (!c || !this.ambientBus) return;
+
+      const applyFadeIn = () => {
+        if (!this.enabled || this.ambientDucked || this._isDuckingForYT()) return;
+        const now = this.ctx.currentTime;
+        const g = this.ambientBus.gain;
+        const startVal = hadCtx ? Math.max(0, Math.min(1, g.value)) : 0;
+        g.cancelScheduledValues(now);
+        g.setValueAtTime(startVal, now);
+        g.linearRampToValueAtTime(1.0, now + durationSec);
+        this.startAmbientMusic();
+      };
+
+      if (c.state === "running") {
+        applyFadeIn();
+      } else if (c.state === "suspended") {
+        c.resume().then(applyFadeIn).catch(() => {});
+      }
+    },
+
+    _tone(freq, { peak = 0.022, dur = 0.75, type = "sine", filterHz = 1800, delay = 0, bus = null } = {}) {
       if (!this.enabled || this._isDuckingForYT()) return;
       const c = this._ensureCtx();
       if (!c || c.state !== "running") return;
@@ -332,7 +401,7 @@
 
       osc.connect(lpf);
       lpf.connect(gain);
-      gain.connect(c.destination);
+      gain.connect(bus || c.destination);
 
       osc.start(t0);
       osc.stop(t0 + dur + 0.03);
@@ -413,10 +482,29 @@
     toggle() {
       this.enabled = !this.enabled;
       if (this.enabled) {
+        const ytActive = Boolean(AudioController && AudioController.isPlaying && state.youtubeId);
+        this.ambientDucked = ytActive;
         this._ensureCtx();
-        this.startAmbientMusic();
-        this._tone(587.33, { peak: 0.02, dur: 0.6, type: "sine" });
+        if (!ytActive) {
+          if (this.ctx && this.ambientBus) {
+            const now = this.ctx.currentTime;
+            this.ambientBus.gain.cancelScheduledValues(now);
+            this.ambientBus.gain.setValueAtTime(0, now);
+            this.ambientBus.gain.linearRampToValueAtTime(1.0, now + 1.2);
+          }
+          this.startAmbientMusic();
+          this._tone(587.33, { peak: 0.02, dur: 0.6, type: "sine" });
+        }
       } else {
+        clearTimeout(this.fadeOutStopTimer);
+        if (this.ctx && this.ambientBus) {
+          const now = this.ctx.currentTime;
+          const cur = Math.max(0.0001, this.ambientBus.gain.value);
+          this.ambientBus.gain.cancelScheduledValues(now);
+          this.ambientBus.gain.setValueAtTime(cur, now);
+          this.ambientBus.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+          this.ambientBus.gain.setValueAtTime(0, now + 0.38);
+        }
         this.stopAmbientMusic();
       }
       const btn = document.getElementById("btn-soundscape");
@@ -905,6 +993,7 @@
               try { this.player.setVolume(this.volume); } catch (_) {}
               if (this.isPlaying) {
                 try {
+                  Soundscape.fadeOutAmbient(1.1);
                   this._fadeInGentleVolume();
                   this.player.playVideo();
                 } catch (_) {}
@@ -914,16 +1003,24 @@
               const S = window.YT.PlayerState;
               if (ev.data === S.PLAYING) {
                 this.isPlaying = true;
+                Soundscape.fadeOutAmbient(1.1);
                 this._fadeInGentleVolume();
                 document.getElementById("yt-dock-status").textContent = currentLang === "en" ? "♪ PLAYING" : "♪ SONANDO";
+              } else if (ev.data === S.BUFFERING) {
+                Soundscape.fadeOutAmbient(1.1);
               } else if (ev.data === S.PAUSED || ev.data === S.ENDED) {
                 this.isPlaying = false;
+                Soundscape.fadeInAmbient(1.8);
                 document.getElementById("yt-dock-status").textContent = currentLang === "en" ? "♪ PAUSED" : "♪ PAUSA";
               }
               this._syncBeatTimer();
               this.updateUI();
             },
             onError: () => {
+              this.isPlaying = false;
+              Soundscape.fadeInAmbient(1.8);
+              this._syncBeatTimer();
+              this.updateUI();
               document.getElementById("yt-dock-status").textContent = "! RESTRICTED";
               showToast(t("toastYtBlocked"));
             }
@@ -979,6 +1076,7 @@
       if (!state.youtubeId) return;
       const dock = document.getElementById("yt-dock");
       this.isPlaying = true;
+      Soundscape.fadeOutAmbient(1.1);
       dock.classList.toggle("mounted", showDock);
       dock.classList.toggle("minimized", !showDock);
       document.getElementById("yt-dock-status").textContent = currentLang === "en" ? "♪ SYNCING..." : "♪ SINCRONIZANDO...";
@@ -1013,8 +1111,13 @@
 
     togglePlayPause() {
       if (!state.youtubeId) return;
-      if (this.isPlaying && this.player && this.playerReady) {
-        try { this.player.pauseVideo(); this.isPlaying = false; } catch (_) {}
+      if (this.isPlaying) {
+        if (this.player && this.playerReady) {
+          try { this.player.pauseVideo(); } catch (_) {}
+        }
+        this.isPlaying = false;
+        Soundscape.fadeInAmbient(1.8);
+        this._syncBeatTimer();
         this.updateUI();
       } else {
         this.playYouTubeNow({ showDock: true });
@@ -1032,6 +1135,8 @@
         try { this.player.pauseVideo(); } catch (_) {}
       }
       this.isPlaying = false;
+      this._syncBeatTimer();
+      Soundscape.fadeInAmbient(1.8);
     },
 
     updateUI() {
