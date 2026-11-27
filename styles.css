@@ -1,28 +1,28 @@
 /* ============================================================================
-   GARDENCODE — Romantic Code-Botanical Design System
-   Typography: Instrument Serif (display) + Newsreader (prose) + IBM Plex Mono (code)
+   GARDENCODE — Scandinavian Industrial-Botanical Design System
+   Typography: Familjen Grotesk (display) + Literata (prose) + IBM Plex Mono (code)
    ============================================================================ */
 :root {
-  --bg: #f8f7f4;
+  --bg: #f9fafc;
   --surface: #ffffff;
-  --surface-alt: #f2f0ea;
-  --ink: #161519;
-  --ink-soft: #484452;
-  --ink-muted: #7f7b8a;
-  --border: rgba(22, 21, 25, 0.11);
-  --border-strong: rgba(22, 21, 25, 0.26);
-  --pill-bg: #161519;
-  --pill-fg: #f8f7f4;
+  --surface-alt: #eef1f5;
+  --ink: #13141a;
+  --ink-soft: #444756;
+  --ink-muted: #7b7f8e;
+  --border: rgba(19, 20, 26, 0.11);
+  --border-strong: rgba(19, 20, 26, 0.26);
+  --pill-bg: #13141a;
+  --pill-fg: #f9fafc;
   --accent: #f88450;
   --accent-2: #b996fc;
   --accent-3: #9eeb26;
-  --veil: rgba(248, 247, 244, 0.72);
-  --scrim: radial-gradient(ellipse at center, rgba(248, 247, 244, 0.92) 0%, rgba(248, 247, 244, 0.78) 54%, rgba(248, 247, 244, 0) 82%);
-  --shadow-lg: 0 28px 80px rgba(22, 21, 25, 0.13), 0 4px 18px rgba(22, 21, 25, 0.05);
-  --shadow-md: 0 14px 36px rgba(22, 21, 25, 0.09);
+  --veil: rgba(249, 250, 252, 0.76);
+  --scrim: radial-gradient(ellipse at center, rgba(249, 250, 252, 0.94) 0%, rgba(249, 250, 252, 0.80) 54%, rgba(249, 250, 252, 0) 82%);
+  --shadow-lg: 0 28px 80px rgba(19, 20, 26, 0.12), 0 4px 18px rgba(19, 20, 26, 0.05);
+  --shadow-md: 0 14px 36px rgba(19, 20, 26, 0.09);
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --display: "Instrument Serif", Georgia, serif;
-  --serif: "Newsreader", Georgia, serif;
+  --display: "Familjen Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --serif: "Literata", Georgia, serif;
   --spring: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -439,16 +439,12 @@ body:not(.landing-mode) .garden-landing {
 
 .landing-title {
   font-family: var(--display);
-  font-size: clamp(50px, 7.2vw, 78px);
-  font-weight: 400;
-  line-height: 0.96;
-  letter-spacing: -0.015em;
+  font-size: clamp(44px, 6.2vw, 66px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
   color: var(--ink);
   margin-bottom: 16px;
-}
-
-.landing-title em {
-  font-style: italic;
 }
 
 .landing-sub {
@@ -503,7 +499,7 @@ body:not(.landing-mode) .garden-landing {
   margin: 14px auto 0;
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(248, 247, 244, 0.84);
+  background: rgba(249, 250, 252, 0.86);
   backdrop-filter: blur(6px);
   font-size: 10px;
   letter-spacing: 0.14em;
@@ -1312,11 +1308,11 @@ body.landing-mode .saved-module,
 
 .letter-salutation {
   font-family: var(--display);
-  font-size: 38px;
-  font-weight: 400;
-  font-style: italic;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
   color: var(--ink);
-  line-height: 1.08;
+  line-height: 1.12;
   margin-bottom: 16px;
 }
 
@@ -1566,7 +1562,7 @@ body.landing-mode .saved-module,
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(248, 247, 244, 0.62);
+  background: rgba(249, 250, 252, 0.68);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(22, 21, 25, 0.07);

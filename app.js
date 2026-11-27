@@ -18,7 +18,7 @@
     es: {
       pageTitle: "Gardencode — Jardín botánico digital",
       kicker: "JARDÍN BOTÁNICO DIGITAL · 10 ESPECIES",
-      heroTitleHtml: "Flores que <em>nunca se marchitan</em>",
+      heroTitleHtml: "Flores que nunca se marchitan",
       heroSub: "Elige una flor, dedícale una canción y guarda tus palabras en un enlace que cobrará vida cuando lo abra.",
       heroCta: "Cultivar detalle",
       heroFoot: "TOCA EL JARDÍN PARA SENTIRLO RESPIRAR",
@@ -101,7 +101,7 @@
     en: {
       pageTitle: "Gardencode — Digital botanical garden",
       kicker: "DIGITAL BOTANICAL GARDEN · 10 SPECIES",
-      heroTitleHtml: "Flowers that <em>never fade</em>",
+      heroTitleHtml: "Flowers that never fade",
       heroSub: "Pick a flower, dedicate a song, and seal your words in a link that blooms to life when opened.",
       heroCta: "Cultivate a gift",
       heroFoot: "TOUCH THE GARDEN TO FEEL IT BREATHE",
@@ -1226,8 +1226,8 @@
   function buildPaletteUI() {
     const grid = document.getElementById("palette-grid");
     const swatchMap = {
-      botanical: ["#F8F7F4", "#F46878", "#7B8BFF", "#5FB065"],
-      lavender_coral: ["#F8F7F4", "#B996FC", "#F98652", "#A3F024"]
+      botanical: ["#F9FAFC", "#F46878", "#7B8BFF", "#5FB065"],
+      lavender_coral: ["#F9FAFC", "#B996FC", "#F98652", "#A3F024"]
     };
     grid.innerHTML = "";
     Object.values(PALETTES).forEach((pal, idx) => {

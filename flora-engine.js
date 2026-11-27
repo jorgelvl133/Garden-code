@@ -113,31 +113,31 @@
       id: "botanical",
       code: "PAL-01",
       name: "Botanical Natural",
-      bg: "#F8F7F4",
-      ink: "#151519",
-      inkSoft: "#4B4856",
-      gridDot: "#2A2833",
+      bg: "#F9FAFC",
+      ink: "#13141A",
+      inkSoft: "#444756",
+      gridDot: "#2A2D3B",
       accent: "#F88450",
       ambientA: "#C1A2FF",
       ambientB: "#9EEB26",
       ambientC: "#F88450",
       isDark: false,
-      uiBg: "#F8F7F4"
+      uiBg: "#F9FAFC"
     },
     lavender_coral: {
       id: "lavender_coral",
       code: "PAL-02",
       name: "Lavender & Coral",
-      bg: "#F8F7F4",
-      ink: "#151519",
-      inkSoft: "#4B4856",
-      gridDot: "#201F27",
+      bg: "#F9FAFC",
+      ink: "#13141A",
+      inkSoft: "#444756",
+      gridDot: "#20222E",
       accent: "#B996FC",
       ambientA: "#B996FC",
       ambientB: "#A3F024",
       ambientC: "#F98652",
       isDark: false,
-      uiBg: "#F8F7F4"
+      uiBg: "#F9FAFC"
     }
   };
 
@@ -2516,12 +2516,12 @@
 
         let curY = H * 0.745;
         if (sal) {
-          ctx.font = `italic 400 ${Math.round(W * 0.056)}px "Instrument Serif", Georgia, serif`;
+          ctx.font = `500 ${Math.round(W * 0.048)}px "Familjen Grotesk", sans-serif`;
           ctx.fillText(sal, W * 0.5, curY);
-          curY += W * 0.065;
+          curY += W * 0.062;
         }
         if (excerpt) {
-          ctx.font = `400 ${Math.round(W * 0.032)}px "Newsreader", Georgia, serif`;
+          ctx.font = `400 ${Math.round(W * 0.030)}px "Literata", Georgia, serif`;
           ctx.fillStyle = pal.ink;
           const maxLineW = W * 0.76;
           const words = excerpt.split(/\s+/);
