@@ -34,6 +34,12 @@
       tabSync: "03 Audio & Sello",
       catalog: "Catálogo Botánico",
       speciesCount: "10 especies",
+      roseColor: "Color de la rosa",
+      roseColorCount: "2 tonos",
+      roseClassic: "Rosa clásica",
+      roseBlack: "Rosa negra",
+      roseBlackCode: "FLORA-01 // ROSA NEGRA",
+      roseBlackDesc: "Pétalos terciopelo obsidiana con destellos grafito hacia un núcleo negro profundo.",
       bouquetTitle: "Ramo personalizado · hasta 3 tallos",
       stem: "TALLO",
       noneOption: "— Ninguno —",
@@ -121,6 +127,12 @@
       tabSync: "03 Audio & Seal",
       catalog: "Botanical Catalog",
       speciesCount: "10 species",
+      roseColor: "Rose color",
+      roseColorCount: "2 shades",
+      roseClassic: "Classic rose",
+      roseBlack: "Black rose",
+      roseBlackCode: "FLORA-01 // BLACK ROSE",
+      roseBlackDesc: "Obsidian velvet spiral petals with graphite highlights toward a deep nocturnal heart.",
       bouquetTitle: "Custom bouquet · up to 3 stems",
       stem: "STEM",
       noneOption: "— None —",
@@ -744,6 +756,7 @@
   const DEFAULT_STATE = {
     lang: "es",
     species: "rose",
+    roseColor: "classic",
     bouquetItems: ["rose", "tulip", "hyacinth"],
     palette: "botanical",
     salutation: I18N.es.defaultSalutation,
@@ -804,6 +817,7 @@
     };
     if (st.lang && st.lang !== "es") payload.l = st.lang;
     if (st.species && st.species !== "rose") payload.s = st.species;
+    if (st.roseColor === "black") payload.rc = "black";
     if (st.palette && st.palette !== "botanical") payload.p = st.palette;
     if (st.species === "bouquet_mix") payload.q = st.bouquetItems.slice(0, 3);
     if (st.youtubeId) {
@@ -830,6 +844,7 @@
         ...DEFAULT_STATE,
         lang: d.l === "en" ? "en" : "es",
         species: validSpecies,
+        roseColor: d.rc === "black" ? "black" : "classic",
         bouquetItems: Array.isArray(d.q) && d.q.length ? d.q.slice(0, 3) : DEFAULT_STATE.bouquetItems,
         palette: PALETTES[d.p] ? d.p : DEFAULT_STATE.palette,
         salutation: typeof d.t === "string" ? d.t.slice(0, 120) : DEFAULT_STATE.salutation,
@@ -1172,6 +1187,7 @@
 
   const engine = new FloraEngine(canvas, {
     species: state.species,
+    roseColor: state.roseColor,
     bouquetItems: state.bouquetItems,
     palette: state.palette,
     viewMode: onLanding ? "garden" : "focus",
@@ -1283,6 +1299,14 @@
     document.getElementById("tab-sync").textContent = t("tabSync");
     document.getElementById("lbl-catalog").textContent = t("catalog");
     document.getElementById("lbl-species-count").textContent = t("speciesCount");
+    const elRcLbl = document.getElementById("lbl-rose-color");
+    if (elRcLbl) elRcLbl.textContent = t("roseColor");
+    const elRcCnt = document.getElementById("lbl-rose-color-count");
+    if (elRcCnt) elRcCnt.textContent = t("roseColorCount");
+    const elRcClassic = document.getElementById("lbl-rose-classic");
+    if (elRcClassic) elRcClassic.textContent = t("roseClassic");
+    const elRcBlack = document.getElementById("lbl-rose-black");
+    if (elRcBlack) elRcBlack.textContent = t("roseBlack");
     document.getElementById("lbl-bouquet-title").textContent = t("bouquetTitle");
     document.getElementById("lbl-stem-0").textContent = `${t("stem")} 01`;
     document.getElementById("lbl-stem-1").textContent = `${t("stem")} 02`;
@@ -1382,6 +1406,12 @@
         opt.value = sp.id;
         opt.textContent = getSpeciesName(sp);
         sel.appendChild(opt);
+        if (sp.id === "rose") {
+          const optBlack = document.createElement("option");
+          optBlack.value = "black_rose";
+          optBlack.textContent = t("roseBlack");
+          sel.appendChild(optBlack);
+        }
       });
       sel.value = prevVal;
       sel.onchange = () => {
@@ -1407,8 +1437,19 @@
     document.querySelectorAll(".species-card").forEach((el) => {
       el.classList.toggle("selected", el.dataset.species === state.species);
     });
+    const isBlackRose = state.species === "rose" && state.roseColor === "black";
     const spObj = SPECIES_CATALOG.find((s) => s.id === state.species) || SPECIES_CATALOG[0];
-    document.getElementById("species-desc-box").textContent = `${getSpeciesCode(spObj)} — ${getSpeciesDesc(spObj)}`;
+    document.getElementById("species-desc-box").textContent = isBlackRose
+      ? `${t("roseBlackCode")} — ${t("roseBlackDesc")}`
+      : `${getSpeciesCode(spObj)} — ${getSpeciesDesc(spObj)}`;
+
+    const rcBox = document.getElementById("rose-color-box");
+    if (rcBox) {
+      rcBox.classList.toggle("visible", state.species === "rose");
+      rcBox.querySelectorAll(".rose-color-btn").forEach((btn) => {
+        btn.classList.toggle("selected", btn.dataset.roseColor === (state.roseColor === "black" ? "black" : "classic"));
+      });
+    }
     document.getElementById("bouquet-box").classList.toggle("visible", state.species === "bouquet_mix");
     syncHudMetadata();
   }
@@ -1465,18 +1506,25 @@
 
   function syncHudMetadata() {
     const spObj = SPECIES_CATALOG.find((s) => s.id === state.species) || SPECIES_CATALOG[0];
-    const localizedCode = getSpeciesCode(spObj);
+    const isBlackRose = state.species === "rose" && state.roseColor === "black";
+    const localizedCode = isBlackRose ? t("roseBlackCode") : getSpeciesCode(spObj);
     document.getElementById("hud-species-code").textContent = localizedCode;
     document.getElementById("letter-species-chip").textContent = localizedCode;
 
     // Update top-left species indicator dot color dynamically to match chosen flower!
     const dotEl = document.getElementById("hud-species-dot");
     if (dotEl) {
-      const targetSp = state.species === "bouquet_mix" ? (state.bouquetItems[0] || "bouquet_mix") : state.species;
+      const targetSp = isBlackRose
+        ? "black_rose"
+        : state.species === "bouquet_mix"
+          ? (state.bouquetItems[0] || "bouquet_mix")
+          : state.species;
       const dotColor =
-        state.palette === "lavender_coral"
-          ? (state.species === "tulip" || state.species === "strelitzia" || state.species === "hibiscus" ? "#F98652" : "#B996FC")
-          : (SPECIES_DOT_COLORS[targetSp] || "#F46878");
+        targetSp === "black_rose"
+          ? "#1A1922"
+          : state.palette === "lavender_coral"
+            ? (state.species === "tulip" || state.species === "strelitzia" || state.species === "hibiscus" ? "#F98652" : "#B996FC")
+            : (SPECIES_DOT_COLORS[targetSp] || "#F46878");
       dotEl.style.setProperty("--species-dot", dotColor);
     }
 
@@ -1638,6 +1686,7 @@
     engine.renderIGFrame(elIGPreview, {
       lang: currentLang,
       species: state.species,
+      roseColor: state.roseColor,
       bouquetItems: state.bouquetItems,
       palette: state.palette,
       elapsed: 5.0,
@@ -1671,6 +1720,7 @@
     engine.renderIGFrame(out, {
       lang: currentLang,
       species: state.species,
+      roseColor: state.roseColor,
       bouquetItems: state.bouquetItems,
       palette: state.palette,
       elapsed: 5.0,
@@ -1680,7 +1730,8 @@
       senderName: state.senderName
     });
     const link = document.createElement("a");
-    link.download = `gardencode-${state.species}-${igFormat}.png`;
+    const fileSp = state.species === "rose" && state.roseColor === "black" ? "black-rose" : state.species;
+    link.download = `gardencode-${fileSp}-${igFormat}.png`;
     link.href = out.toDataURL("image/png");
     link.click();
     showToast(t("toastPng"));
@@ -1694,11 +1745,13 @@
     out.height = 3120;
     engine.renderWallpaperFrame(out, {
       species: state.species,
+      roseColor: state.roseColor,
       bouquetItems: state.bouquetItems,
       palette: state.palette
     });
     const link = document.createElement("a");
-    link.download = `gardencode-wallpaper-${state.species}-hd.png`;
+    const fileSp = state.species === "rose" && state.roseColor === "black" ? "black-rose" : state.species;
+    link.download = `gardencode-wallpaper-${fileSp}-hd.png`;
     link.href = out.toDataURL("image/png");
     link.click();
     showToast(t("toastWallpaper"));
@@ -1770,6 +1823,7 @@
       engine.renderIGFrame(recCanvas, {
         lang: currentLang,
         species: state.species,
+        roseColor: state.roseColor,
         bouquetItems: state.bouquetItems,
         palette: state.palette,
         elapsed: sec,
@@ -1924,6 +1978,18 @@
         Soundscape.playGardenTap(0.5, 0.4);
         engine.spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.5, 18);
       }
+    });
+
+    // Rose color selector (Classic rose vs Black rose)
+    document.querySelectorAll(".rose-color-btn").forEach((btn, idx) => {
+      btn.addEventListener("mouseenter", () => Soundscape.playHover());
+      btn.addEventListener("click", () => {
+        Soundscape.playTab(idx % 3);
+        state.roseColor = btn.dataset.roseColor === "black" ? "black" : "classic";
+        saveDraft();
+        syncSpeciesSelection();
+        engine.setConfig({ roseColor: state.roseColor, replay: false });
+      });
     });
 
     // Studio tabs

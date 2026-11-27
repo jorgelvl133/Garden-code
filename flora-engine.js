@@ -144,6 +144,7 @@
   /* Signature indicator dot color per species (used in top-left spec pill!) */
   const SPECIES_DOT_COLORS = {
     rose: "#F46878",
+    black_rose: "#1A1922",
     tulip: "#F76E56",
     calla_lily: "#F5C428",
     magnolia: "#E889AD",
@@ -178,6 +179,17 @@
       stemHi: "#8EE03B",
       leaf: "#5FB065",
       bract: "#396D43"
+    },
+    black_rose: {
+      p1: "#2A2935",
+      p2: "#5C596E",
+      p3: "#17161E",
+      core: "#0B0A10",
+      coreAlt: "#2E1624",
+      stem: "#1B2920",
+      stemHi: "#86DE4B",
+      leaf: "#457A54",
+      bract: "#2A4E36"
     },
     tulip: {
       p1: "#F76E56",
@@ -271,6 +283,21 @@
 
   function resolveSpeciesRoles(speciesId, paletteId) {
     if (paletteId === "lavender_coral") {
+      if (speciesId === "black_rose") {
+        return {
+          p1: "#252333",
+          p2: "#716692",
+          p3: "#14131C",
+          core: "#0A0910",
+          coreAlt: "#B996FC",
+          stem: "#16151B",
+          stemHi: "#A3F024",
+          leaf: "#8C7CC4",
+          bract: "#B996FC",
+          ink: "#16151B",
+          invInk: "#F8F7F4"
+        };
+      }
       return {
         p1: "#C1A2FF",
         p2: "#DFCFFF",
@@ -1777,6 +1804,7 @@
 
   const SPECIES_RENDERERS = {
     rose: renderRose,
+    black_rose: renderRose,
     tulip: renderTulip,
     calla_lily: renderCallaLily,
     magnolia: renderMagnolia,
@@ -2109,6 +2137,7 @@
       this.canvas = canvas;
       this.ctx = canvas.getContext("2d", { alpha: false });
       this.species = options.species || "rose";
+      this.roseColor = options.roseColor === "black" ? "black" : "classic";
       this.bouquetItems = options.bouquetItems || ["rose", "tulip", "hyacinth"];
       this.palette = options.palette || "botanical";
       this.viewMode = options.viewMode || "focus"; // "garden" | "focus"
@@ -2298,11 +2327,14 @@
       }
     }
 
-    setConfig({ species, bouquetItems, palette, replay = false, centerBiasX }) {
+    setConfig({ species, bouquetItems, palette, roseColor, replay = false, centerBiasX }) {
       let changed = false;
       if (species && species !== this.species) {
         this.species = species;
         changed = true;
+      }
+      if (roseColor && (roseColor === "black" || roseColor === "classic")) {
+        this.roseColor = roseColor;
       }
       if (Array.isArray(bouquetItems)) {
         this.bouquetItems = bouquetItems.slice(0, 3);
@@ -2369,14 +2401,16 @@
 
     _drawSpecimenSet(ctx, params) {
       const {
-        species, bouquetItems, fx, fy, R, stemBotY, elapsed, sway,
+        species, bouquetItems, roseColor, fx, fy, R, stemBotY, elapsed, sway,
         shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave, dpr, palette
       } = params;
 
-      const primarySpecies = species === "bouquet_mix" ? (bouquetItems[0] || "rose") : species;
+      const resolvedRoseColor = roseColor || this.roseColor || "classic";
+      const effectiveSpecies = species === "rose" && resolvedRoseColor === "black" ? "black_rose" : species;
+      const primarySpecies = effectiveSpecies === "bouquet_mix" ? (bouquetItems[0] || "rose") : effectiveSpecies;
       const ambAtlas = this.getAtlas(primarySpecies, cellPx, dpr, palette);
 
-      if (species === "bouquet_mix") {
+      if (effectiveSpecies === "bouquet_mix") {
         const items = (bouquetItems && bouquetItems.length ? bouquetItems : ["rose", "tulip", "hyacinth"]).slice(0, 3);
         const count = items.length;
         const layouts =
@@ -2426,8 +2460,8 @@
           }
         }
       } else {
-        const renderer = SPECIES_RENDERERS[species] || SPECIES_RENDERERS.rose;
-        const atlas = this.getAtlas(species, cellPx, dpr, palette);
+        const renderer = SPECIES_RENDERERS[effectiveSpecies] || SPECIES_RENDERERS.rose;
+        const atlas = this.getAtlas(effectiveSpecies, cellPx, dpr, palette);
         renderer(ctx, atlas, {
           fx,
           fy,
@@ -2454,6 +2488,7 @@
       const H = outCanvas.height;
       const pal = PALETTES[opts.palette || this.palette] || PALETTES.botanical;
       const species = opts.species || this.species;
+      const roseColor = opts.roseColor || this.roseColor || "classic";
       const bouquetItems = opts.bouquetItems || this.bouquetItems;
       const elapsed = typeof opts.elapsed === "number" ? opts.elapsed : 5.2;
       const cellPx = Math.max(10, Math.round(W / 76));
@@ -2475,7 +2510,12 @@
         ctx.restore();
       }
 
-      const primarySp = species === "bouquet_mix" ? (bouquetItems[0] || "rose") : species;
+      const primarySp =
+        species === "bouquet_mix"
+          ? (bouquetItems[0] || "rose")
+          : species === "rose" && roseColor === "black"
+            ? "black_rose"
+            : species;
       const ambAtlas = this.getAtlas(primarySp, cellPx, 1, pal.id);
 
       // Ambient IG micro-dot matrices & marks
@@ -2515,7 +2555,10 @@
 
       // Top subtle spec code (localized ES / EN)
       const spObj = SPECIES_CATALOG.find((s) => s.id === species) || SPECIES_CATALOG[0];
-      const codeLabel = opts.lang === "en" ? (spObj.codeEn || spObj.code) : (spObj.codeEs || spObj.code);
+      const codeLabel =
+        species === "rose" && roseColor === "black"
+          ? (opts.lang === "en" ? "FLORA-01 // BLACK ROSE" : "FLORA-01 // ROSA NEGRA")
+          : (opts.lang === "en" ? (spObj.codeEn || spObj.code) : (spObj.codeEs || spObj.code));
       ctx.save();
       ctx.fillStyle = pal.inkSoft;
       ctx.globalAlpha = 0.65;
@@ -2534,6 +2577,7 @@
 
       this._drawSpecimenSet(ctx, {
         species,
+        roseColor,
         bouquetItems,
         fx: W * 0.5,
         fy,
@@ -2633,6 +2677,7 @@
       const H = outCanvas.height;
       const pal = PALETTES[opts.palette || this.palette] || PALETTES.botanical;
       const species = opts.species || this.species;
+      const roseColor = opts.roseColor || this.roseColor || "classic";
       const bouquetItems = opts.bouquetItems || this.bouquetItems;
       const elapsed = 5.4;
       // Ultra-crisp fine matrix cells for flagship phone wallpaper clarity
@@ -2643,7 +2688,12 @@
       ctx.fillStyle = pal.bg;
       ctx.fillRect(0, 0, W, H);
 
-      const primarySp = species === "bouquet_mix" ? (bouquetItems[0] || "rose") : species;
+      const primarySp =
+        species === "bouquet_mix"
+          ? (bouquetItems[0] || "rose")
+          : species === "rose" && roseColor === "black"
+            ? "black_rose"
+            : species;
       const ambAtlas = this.getAtlas(primarySp, cellPx, 1, pal.id);
 
       // Subtle atmospheric dot-matrix accents framing the wallpaper edges
@@ -2688,6 +2738,7 @@
 
       this._drawSpecimenSet(ctx, {
         species,
+        roseColor,
         bouquetItems,
         fx: W * 0.5,
         fy,
@@ -2979,7 +3030,9 @@
       const primarySpecies =
         this.species === "bouquet_mix"
           ? (this.bouquetItems[0] || "rose")
-          : this.species;
+          : this.species === "rose" && this.roseColor === "black"
+            ? "black_rose"
+            : this.species;
       const ambAtlas = this.getAtlas(primarySpecies);
 
       /* --------------------------------------------------------------------
@@ -3182,6 +3235,7 @@
         const stemBotY = Math.min(this.height + this.cellPx, fy + R * 1.56);
         this._drawSpecimenSet(ctx, {
           species: this.species,
+          roseColor: this.roseColor,
           bouquetItems: this.bouquetItems,
           fx,
           fy,
