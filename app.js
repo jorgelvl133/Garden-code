@@ -84,8 +84,9 @@
       lockPinTitle: "Carta sellada con clave",
       lockPinDesc: "Introduce la clave secreta compartida para abrirla.",
       lockPinWrong: "Clave incorrecta. Intenta de nuevo.",
-      toastCopied: "Enlace Gardencode copiado ♥",
-      toastReady: "Enlace listo para copiar",
+      toastCopied: "Enlace corto copiado ♥",
+      toastReady: "Enlace corto listo — toca Copiar",
+      shorteningLink: "Acortando...",
       toastWriteFirst: "Escribe tu carta primero en 02 Carta",
       toastPng: "Imagen Story HD descargada ♥",
       toastVid: (ext) => `Video para IG (.${ext}) descargado ♥`,
@@ -170,8 +171,9 @@
       lockPinTitle: "Sealed with a secret key",
       lockPinDesc: "Enter the passcode shared by the sender to open.",
       lockPinWrong: "Incorrect passcode. Please try again.",
-      toastCopied: "Gardencode link copied ♥",
-      toastReady: "Link ready to copy",
+      toastCopied: "Short link copied ♥",
+      toastReady: "Short link ready — tap Copy",
+      shorteningLink: "Shortening...",
       toastWriteFirst: "Write your letter first in 02 Letter",
       toastPng: "HD Story PNG downloaded ♥",
       toastVid: (ext) => `IG Video (.${ext}) downloaded ♥`,
@@ -796,13 +798,13 @@
 
   function packStateToParam(st) {
     const payload = {
-      l: st.lang || "es",
-      s: st.species,
-      p: st.palette,
       t: String(st.salutation || "").slice(0, 120),
       m: String(st.message || "").slice(0, 3500),
       f: String(st.senderName || "").slice(0, 120)
     };
+    if (st.lang && st.lang !== "es") payload.l = st.lang;
+    if (st.species && st.species !== "rose") payload.s = st.species;
+    if (st.palette && st.palette !== "botanical") payload.p = st.palette;
     if (st.species === "bouquet_mix") payload.q = st.bouquetItems.slice(0, 3);
     if (st.youtubeId) {
       payload.y = st.youtubeId;
@@ -849,7 +851,8 @@
 
   const DRAFT_KEY = "gardencode_draft_v4";
   const urlParams = new URLSearchParams(window.location.search);
-  const rawEncoded = urlParams.get("b");
+  const metaPayloadEl = document.querySelector('meta[name="gc-payload"]');
+  const rawEncoded = (metaPayloadEl && metaPayloadEl.getAttribute("content")) || urlParams.get("b");
   const decodedFromUrl = rawEncoded ? unpackStateFromParam(rawEncoded) : null;
   const isRecipientMode = Boolean(decodedFromUrl);
 
@@ -1794,10 +1797,44 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 2700);
   }
 
+  const shortUrlCache = new Map();
+
   function generateShareUrl() {
     const compressed = packStateToParam(state);
-    const base = window.location.href.split("?")[0].split("#")[0];
+    const base = window.location.origin && window.location.origin !== "null"
+      ? `${window.location.origin}/`
+      : window.location.href.split("?")[0].split("#")[0];
     return `${base}?b=${compressed}`;
+  }
+
+  async function generateShortShareUrl() {
+    const compressed = packStateToParam(state);
+    const fallbackUrl = generateShareUrl();
+    if (shortUrlCache.has(compressed)) {
+      return shortUrlCache.get(compressed);
+    }
+    if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
+      return fallbackUrl;
+    }
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      const res = await fetch("/api/shorten", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ b: compressed }),
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && typeof data.shortUrl === "string" && /^https?:\/\//i.test(data.shortUrl)) {
+          if (data.mode !== "direct") shortUrlCache.set(compressed, data.shortUrl);
+          return data.shortUrl;
+        }
+      }
+    } catch (_) {}
+    return fallbackUrl;
   }
 
   function spawnClickRipple(x, y) {
@@ -2041,21 +2078,49 @@
       }
     });
 
-    // Generate compressed ?b=... URL
+    // Generate shortened share URL (uses /api/shorten with graceful fallback)
     document.getElementById("btn-generate-link").addEventListener("click", async () => {
       Soundscape.playClick();
       if (!state.message.trim()) { showToast(t("toastWriteFirst")); return; }
-      const url = generateShareUrl();
+
+      const btnGen = document.getElementById("btn-generate-link");
       const outBar = document.getElementById("link-output-bar");
       const outInput = document.getElementById("out-share-url");
+
+      btnGen.disabled = true;
+      btnGen.textContent = t("shorteningLink");
+
+      const urlPromise = generateShortShareUrl();
+      let copiedViaItem = false;
+
+      // Preserve iOS Safari user-gesture clipboard access across async fetch
+      if (typeof ClipboardItem !== "undefined" && navigator.clipboard && navigator.clipboard.write) {
+        try {
+          const item = new ClipboardItem({
+            "text/plain": urlPromise.then((u) => new Blob([u], { type: "text/plain" }))
+          });
+          await navigator.clipboard.write([item]);
+          copiedViaItem = true;
+        } catch (_) {}
+      }
+
+      const url = await urlPromise;
+      btnGen.disabled = false;
+      btnGen.textContent = t("createLink");
+
       outInput.value = url;
       outBar.classList.add("visible");
-      try {
-        await navigator.clipboard.writeText(url);
+
+      if (copiedViaItem) {
         showToast(t("toastCopied"));
-      } catch (_) {
-        outInput.select();
-        showToast(t("toastReady"));
+      } else {
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast(t("toastCopied"));
+        } catch (_) {
+          outInput.select();
+          showToast(t("toastReady"));
+        }
       }
     });
     document.getElementById("btn-copy-out").addEventListener("click", async () => {

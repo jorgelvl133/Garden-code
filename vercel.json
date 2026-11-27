@@ -1,4 +1,15 @@
 {
+  "functions": {
+    "api/open.mjs": {
+      "includeFiles": "index.html"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/c/:id",
+      "destination": "/api/open?id=:id"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
