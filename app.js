@@ -1983,6 +1983,15 @@
   /* ==========================================================================
      12. BOOTSTRAP
      ========================================================================== */
+  if (urlParams.get("ogpreview") === "1") {
+    document.body.innerHTML = '<canvas id="og-out" width="1200" height="630" style="display:block;width:1200px;height:630px;margin:0;"></canvas>';
+    const ogC = document.getElementById("og-out");
+    const renderOG = () => engine.renderOGGiftCard(ogC);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderOG);
+    else setTimeout(renderOG, 300);
+    return;
+  }
+
   buildPaletteUI();
   syncFormFromState();
   applyLanguage(currentLang);

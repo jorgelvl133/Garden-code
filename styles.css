@@ -203,18 +203,22 @@ body.letter-open #garden-canvas {
   flex-wrap: nowrap;
 }
 
-/* Ultra-subtle frosted glass capsule for Gardencode brand lockup */
+/* Liquid frosted-glass capsule for Gardencode brand lockup */
 .brand-lockup {
   appearance: none;
   display: inline-flex;
   align-items: center;
   gap: 9px;
   padding: 6px 15px 6px 11px;
-  background: rgba(255, 255, 255, 0.42);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  border: 1px solid rgba(22, 21, 25, 0.08);
-  box-shadow: 0 2px 12px rgba(22, 21, 25, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.28) 55%, rgba(255, 255, 255, 0.48) 100%);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 6px 20px rgba(19, 20, 26, 0.06),
+    0 1px 2px rgba(19, 20, 26, 0.05),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+    inset 0 -1px 1.5px rgba(19, 20, 26, 0.05);
   border-radius: 999px;
   color: var(--ink);
   font-family: var(--mono);
@@ -225,9 +229,12 @@ body.letter-open #garden-canvas {
 }
 
 .brand-lockup:hover {
-  background: rgba(255, 255, 255, 0.68);
-  border-color: rgba(22, 21, 25, 0.14);
-  box-shadow: 0 6px 20px rgba(22, 21, 25, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.44) 60%, rgba(255, 255, 255, 0.64) 100%);
+  border-color: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 10px 26px rgba(19, 20, 26, 0.09),
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    inset 0 -1px 1.5px rgba(19, 20, 26, 0.06);
   transform: translateY(-1px);
 }
 
@@ -415,22 +422,33 @@ body:not(.landing-mode) .garden-landing {
 }
 
 .landing-emblem {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 68px;
-  height: 68px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.44);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.22) 52%, rgba(255, 255, 255, 0.46) 100%);
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 1.25px solid rgba(255, 255, 255, 0.88);
   box-shadow:
-    0 10px 30px rgba(19, 20, 26, 0.08),
-    0 1px 2px rgba(19, 20, 26, 0.05),
-    inset 0 1px 1px rgba(255, 255, 255, 0.95),
-    inset 0 -1px 1px rgba(19, 20, 26, 0.04);
+    0 14px 38px rgba(19, 20, 26, 0.10),
+    0 2px 6px rgba(19, 20, 26, 0.05),
+    inset 0 2px 2px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 4px rgba(19, 20, 26, 0.05),
+    inset 1px 0 1px rgba(255, 255, 255, 0.72);
   margin-bottom: 20px;
+}
+
+.landing-emblem::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 19px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0) 46%);
+  pointer-events: none;
 }
 
 .landing-emblem svg {
@@ -474,11 +492,11 @@ body:not(.landing-mode) .garden-landing {
   align-items: center;
   gap: 12px;
   padding: 16px 28px 16px 24px;
-  background: rgba(19, 20, 26, 0.88);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: linear-gradient(155deg, rgba(36, 38, 48, 0.82) 0%, rgba(17, 18, 24, 0.88) 58%, rgba(28, 30, 40, 0.84) 100%);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
   color: var(--pill-fg);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.34);
   border-radius: 999px;
   font-family: var(--mono);
   font-size: 13px;
@@ -486,18 +504,20 @@ body:not(.landing-mode) .garden-landing {
   letter-spacing: 0.03em;
   cursor: pointer;
   box-shadow:
-    0 18px 42px rgba(19, 20, 26, 0.22),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.34),
-    inset 0 -1px 0.5px rgba(255, 255, 255, 0.08);
+    0 18px 44px rgba(19, 20, 26, 0.22),
+    0 2px 6px rgba(19, 20, 26, 0.12),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.44),
+    inset 0 -1.5px 2px rgba(255, 255, 255, 0.12);
 }
 
 .landing-cta:hover {
   transform: translateY(-2px) scale(1.02);
-  background: rgba(19, 20, 26, 0.94);
-  border-color: rgba(255, 255, 255, 0.32);
+  background: linear-gradient(155deg, rgba(44, 46, 58, 0.88) 0%, rgba(19, 20, 26, 0.92) 60%, rgba(34, 36, 46, 0.88) 100%);
+  border-color: rgba(255, 255, 255, 0.48);
   box-shadow:
-    0 24px 52px rgba(19, 20, 26, 0.28),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.42);
+    0 24px 54px rgba(19, 20, 26, 0.28),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.56),
+    inset 0 -1.5px 2px rgba(255, 255, 255, 0.16);
 }
 
 .landing-cta svg {

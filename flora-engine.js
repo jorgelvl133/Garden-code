@@ -2139,8 +2139,9 @@
       this.mouseTrail = [];
       this.lastTrailX = -9999;
       this.lastTrailY = -9999;
-      this.pointer = { x: -9999, y: -9999, nx: 0, ny: 0, targetNx: 0, targetNy: 0, vx: 0, lastX: -9999 };
+      this.pointer = { x: -9999, y: -9999, nx: 0, ny: 0, targetNx: 0, targetNy: 0, vx: 0, smoothVx: 0, lastX: -9999 };
       this.wave = { active: false, start: 0, radius: -1, alpha: 0 };
+      this.gardenSprings = GARDEN_BED.map(() => ({ angle: 0, vel: 0 }));
 
       // Occasional visiting pixel-matrix bumblebee for the landing garden
       this.bee = {
@@ -2715,6 +2716,194 @@
       ctx.restore();
     }
 
+    /* Authentic Gardencode Pixel-Matrix WhatsApp Gift Preview (1200x630)
+       Real pixel-matrix botanical plants flanking a larger centered sealed envelope
+       stamped with the exact Gardencode modular pixel-heart logo! */
+    renderOGGiftCard(outCanvas) {
+      const ctx = outCanvas.getContext("2d", { alpha: false });
+      const W = outCanvas.width;
+      const H = outCanvas.height;
+      const cellPx = 8;
+      const cols = Math.ceil(W / cellPx);
+      const rows = Math.ceil(H / cellPx);
+
+      // 1) Cool archival paper + subtle pixel dot-matrix background
+      ctx.fillStyle = "#F9FAFC";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "rgba(19, 20, 26, 0.09)";
+      for (let y = 16; y < H; y += 24) {
+        for (let x = 16; x < W; x += 24) {
+          ctx.fillRect(x, y, 2, 2);
+        }
+      }
+
+      // Ambient vertical lavender stripes & matrix marks matching Gardencode's exact visual language
+      const ambAtlas = this.getAtlas("rose", cellPx, 1, "botanical");
+      const patches = [
+        { ox: 4, oy: 12, w: 8, h: 5 },
+        { ox: cols - 12, oy: 11, w: 8, h: 5 }
+      ];
+      patches.forEach((sp, p) => {
+        for (let dx = 0; dx < sp.w; dx++) {
+          const colH = Math.round(sp.h * (0.45 + 0.55 * Math.sin((dx / sp.w) * Math.PI + p)));
+          for (let dy = 0; dy < colH; dy++) {
+            drawTileAt(ctx, ambAtlas, sp.ox + dx, sp.oy - dy, "amb_bar");
+          }
+        }
+      });
+
+      const marks = [
+        { gx: 22, gy: 8, tile: "cross_hi" },
+        { gx: 24, gy: 10, tile: "cross_hi" },
+        { gx: cols - 22, gy: 9, tile: "cross_ink" },
+        { gx: cols - 25, gy: 14, tile: "amb_sq" },
+        { gx: 30, gy: rows - 10, tile: "amb_sq" },
+        { gx: cols - 28, gy: rows - 9, tile: "cross_hi" }
+      ];
+      marks.forEach((m) => drawTileAt(ctx, ambAtlas, m.gx, m.gy, m.tile));
+
+      // 2) Authentic Gardencode pixel-matrix plants framing BOTH left and right sides!
+      const sidePlants = [
+        // Left botanical cluster
+        { sp: "delphinium", fx: W * 0.085, fy: H * 0.44, R: 138, bx: W * 0.075, sway: 0.05 },
+        { sp: "hyacinth",   fx: W * 0.165, fy: H * 0.66, R: 128, bx: W * 0.145, sway: 0.08 },
+        { sp: "rose",       fx: W * 0.115, fy: H * 0.80, R: 116, bx: W * 0.105, sway: 0.04 },
+        // Right botanical cluster
+        { sp: "strelitzia", fx: W * 0.915, fy: H * 0.48, R: 142, bx: W * 0.925, sway: -0.05 },
+        { sp: "tulip",      fx: W * 0.835, fy: H * 0.66, R: 124, bx: W * 0.855, sway: -0.07 },
+        { sp: "plumeria",   fx: W * 0.885, fy: H * 0.82, R: 112, bx: W * 0.895, sway: -0.04 }
+      ];
+      sidePlants.forEach((pl) => {
+        const renderer = SPECIES_RENDERERS[pl.sp];
+        const atlas = this.getAtlas(pl.sp, cellPx, 1, "botanical");
+        if (!renderer) return;
+        renderer(ctx, atlas, {
+          fx: pl.fx,
+          fy: pl.fy,
+          R: pl.R,
+          stemBotX: pl.bx,
+          stemBotY: H + 20,
+          elapsed: 5.5,
+          sway: pl.sway,
+          shimmerTick: 6,
+          cellPx,
+          cols,
+          rows,
+          cursorX: -9999,
+          cursorY: -9999,
+          wave: { radius: -1, alpha: 0 }
+        });
+      });
+
+      // 3) Larger Dead-Centered Sealed Envelope (tactile crisp paper + pixel-art corner accents)
+      const envW = Math.round(W * 0.56); // 672px wide — bold, prominent, centered!
+      const envH = Math.round(H * 0.66); // 416px tall
+      const envX = Math.round((W - envW) * 0.5);
+      const envY = Math.round((H - envH) * 0.5);
+
+      ctx.save();
+      // Soft Scandinavian studio shadow beneath envelope
+      ctx.shadowColor = "rgba(19, 20, 26, 0.15)";
+      ctx.shadowBlur = 46;
+      ctx.shadowOffsetY = 18;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.roundRect(envX, envY, envW, envH, 18);
+      ctx.fill();
+      ctx.restore();
+
+      // Subtle archival dot-grid texture inside the envelope paper
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(envX, envY, envW, envH, 18);
+      ctx.clip();
+
+      ctx.fillStyle = "rgba(19, 20, 26, 0.045)";
+      for (let y = envY + 18; y < envY + envH; y += 20) {
+        for (let x = envX + 18; x < envX + envW; x += 20) {
+          ctx.fillRect(x, y, 1.8, 1.8);
+        }
+      }
+
+      // Lower side fold creases
+      ctx.strokeStyle = "rgba(19, 20, 26, 0.08)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(envX + 12, envY + envH - 10);
+      ctx.lineTo(W * 0.5, envY + envH * 0.48);
+      ctx.lineTo(envX + envW - 12, envY + envH - 10);
+      ctx.stroke();
+
+      // Top triangular envelope flap with subtle tonal paper shift + shadow
+      ctx.save();
+      ctx.shadowColor = "rgba(19, 20, 26, 0.09)";
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = "#F8F9FC";
+      ctx.beginPath();
+      ctx.moveTo(envX, envY);
+      ctx.lineTo(envX + envW, envY);
+      ctx.lineTo(W * 0.5, envY + envH * 0.54);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = "rgba(19, 20, 26, 0.13)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(envX, envY);
+      ctx.lineTo(W * 0.5, envY + envH * 0.54);
+      ctx.lineTo(envX + envW, envY);
+      ctx.stroke();
+
+      // Outer crisp paper border
+      ctx.strokeStyle = "rgba(19, 20, 26, 0.14)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(envX + 1, envY + 1, envW - 2, envH - 2, 18);
+      ctx.stroke();
+      ctx.restore();
+
+      // 4) Larger Centered Matte-Charcoal Wax Seal stamped with EXACT Gardencode Logo (with red dots!)
+      const sealX = W * 0.5;
+      const sealY = envY + envH * 0.51;
+      const sealR = 68;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(19, 20, 26, 0.28)";
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 10;
+      ctx.fillStyle = "#16171E";
+      ctx.beginPath();
+      ctx.arc(sealX, sealY, sealR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Inner embossed wax rim ring
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(sealX, sealY, sealR - 10, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Exact Gardencode 9x9 modular pixel-heart logo centered inside the wax seal!
+      const logoSz = 74;
+      drawBrandHeartOnCanvas(ctx, sealX - logoSz * 0.5, sealY - logoSz * 0.48, logoSz, "#F9FAFC", "#E63950");
+
+      // Subtle tiny Gardencode wordmark tucked discreetly at bottom-center below envelope
+      ctx.save();
+      ctx.globalAlpha = 0.42;
+      ctx.fillStyle = "#13141A";
+      ctx.font = `500 16px "IBM Plex Mono", monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Gardencode", W * 0.5, H - 36);
+      ctx.restore();
+    }
+
     render(now) {
       const elapsed = (now - this.bloomStart) / 1000;
       const gardenElapsed = (now - this.gardenStart) / 1000;
@@ -2729,10 +2918,11 @@
       this.centerBiasY += (this.targetCenterBiasY - this.centerBiasY) * 0.1;
       this.focusScaleMul += (this.targetFocusScaleMul - this.focusScaleMul) * 0.1;
 
-      // Smooth pointer parallax & velocity decay for natural breeze push
-      this.pointer.nx += (this.pointer.targetNx - this.pointer.nx) * 0.06;
-      this.pointer.ny += (this.pointer.targetNy - this.pointer.ny) * 0.06;
-      this.pointer.vx *= 0.90;
+      // Smooth pointer parallax & silky damped velocity for organic meadow breeze
+      this.pointer.nx += (this.pointer.targetNx - this.pointer.nx) * 0.055;
+      this.pointer.ny += (this.pointer.targetNy - this.pointer.ny) * 0.055;
+      this.pointer.smoothVx += (this.pointer.vx - this.pointer.smoothVx) * 0.16;
+      this.pointer.vx *= 0.84;
 
       // Clear background
       ctx.fillStyle = pal.bg;
@@ -2862,36 +3052,49 @@
         }
         ctx.globalAlpha = gardenAlpha;
 
-        // 1D) 12 Layered Wildflower Specimens swaying in traveling organic wind gusts!
+        // 1D) 12 Layered Wildflower Specimens with silky damped spring physics when brushed by mouse!
         const gR = minDim * (isCompact ? 0.24 : 0.26);
         const gBotY = this.height + this.cellPx * 3;
+        const springDt = 0.016;
         for (let i = 0; i < GARDEN_BED.length; i++) {
           const item = GARDEN_BED[i];
           const spRenderer = SPECIES_RENDERERS[item.species];
           if (!spRenderer) continue;
           const spAtlas = this.getAtlas(item.species);
+          const sp = this.gardenSprings[i];
 
           // Traveling wind wave sweeping naturally across the meadow from left to right
           const baseGx = this.width * item.nx;
           const baseGy = this.height * item.ny;
           const gust =
-            Math.sin(gardenElapsed * 1.05 - item.nx * 5.2) * 0.044 +
-            Math.sin(gardenElapsed * 2.1 - item.nx * 9.8 + i) * 0.018 +
-            Math.sin(gardenElapsed * 0.48 + i * 0.7) * 0.016;
+            Math.sin(gardenElapsed * 1.02 - item.nx * 5.0) * 0.042 +
+            Math.sin(gardenElapsed * 1.95 - item.nx * 9.2 + i) * 0.016 +
+            Math.sin(gardenElapsed * 0.45 + i * 0.7) * 0.014;
 
-          // Local cursor breeze parting nearby flowers organically!
-          let mousePush = 0;
+          // Continuous smooth Gaussian-derivative mouse push + velocity breeze (zero sudden snapping!)
+          let targetPush = 0;
           if (this.pointer.x > -9000) {
             const dxM = baseGx - this.pointer.x;
             const dyM = baseGy - this.pointer.y;
+            const rad = minDim * 0.34;
             const d2 = dxM * dxM + dyM * dyM;
-            const prox = Math.exp(-d2 / (minDim * minDim * 0.08));
-            mousePush = (Math.sign(dxM || 1) * 0.055 + this.pointer.vx * 0.45) * prox;
+            const prox = Math.exp(-d2 / (rad * rad));
+            // Smooth parting force (0 at exact center, peaking softly at 0.7*rad, zero abrupt sign flip!)
+            const smoothPart = (dxM / rad) * 0.14 * prox;
+            const dragWind = this.pointer.smoothVx * 0.95 * prox;
+            targetPush = clamp(smoothPart + dragWind, -0.22, 0.22);
           }
 
-          const localSway = (gust + mousePush) * (0.75 + item.depth * 0.35);
-          const gFx = baseGx + localSway * gR * 0.85 + this.pointer.nx * (4 + item.depth * 7);
-          const gFy = baseGy + Math.cos(gardenElapsed * 0.8 + i) * 3 + this.pointer.ny * (3 + item.depth * 4);
+          // Harmonic damped spring integration (silky follow-through & organic settling)
+          const stiffness = 18.0;
+          const damping = 0.87;
+          const accel = (targetPush - sp.angle) * stiffness;
+          sp.vel = (sp.vel + accel * springDt) * damping;
+          sp.angle = clamp(sp.angle + sp.vel * springDt, -0.26, 0.26);
+
+          const localSway = (gust + sp.angle) * (0.78 + item.depth * 0.34);
+          const gFx = baseGx + localSway * gR * 0.92 + this.pointer.nx * (4 + item.depth * 6);
+          const gFy = baseGy + Math.cos(gardenElapsed * 0.78 + i) * 3 + Math.abs(sp.angle) * 14 + this.pointer.ny * (2.5 + item.depth * 3.5);
 
           spRenderer(ctx, spAtlas, {
             fx: gFx,
