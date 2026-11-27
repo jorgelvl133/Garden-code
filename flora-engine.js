@@ -2071,26 +2071,31 @@
     [4,8]
   ];
 
-  function drawBrandHeartOnCanvas(ctx, x, y, size, color) {
+  const LOGO_HEART_RED_CELLS = new Set(["2,0", "8,2", "4,5"]);
+
+  function drawBrandHeartOnCanvas(ctx, x, y, size, color, redColor = "#E63950") {
     const u = size / 9;
     const r = u * 0.28;
     const has = new Set(LOGO_HEART_CELLS.map(([cx, cy]) => `${cx},${cy}`));
     ctx.save();
-    ctx.fillStyle = color;
     for (const [cx, cy] of LOGO_HEART_CELLS) {
+      const key = `${cx},${cy}`;
+      const isRed = LOGO_HEART_RED_CELLS.has(key);
       const px = x + cx * u;
       const py = y + cy * u;
       const w = u * 0.92;
       const h = u * 0.92;
-      // Draw rounded module + bridge adjacent connected cells smoothly
+      ctx.fillStyle = isRed ? redColor : color;
       ctx.beginPath();
       ctx.roundRect(px + u * 0.04, py + u * 0.04, w, h, r);
       ctx.fill();
-      if (has.has(`${cx + 1},${cy}`)) {
-        ctx.fillRect(px + u * 0.5, py + u * 0.04, u * 0.55, h);
-      }
-      if (has.has(`${cx},${cy + 1}`)) {
-        ctx.fillRect(px + u * 0.04, py + u * 0.5, w, u * 0.55);
+      if (!isRed) {
+        if (has.has(`${cx + 1},${cy}`) && !LOGO_HEART_RED_CELLS.has(`${cx + 1},${cy}`)) {
+          ctx.fillRect(px + u * 0.5, py + u * 0.04, u * 0.55, h);
+        }
+        if (has.has(`${cx},${cy + 1}`) && !LOGO_HEART_RED_CELLS.has(`${cx},${cy + 1}`)) {
+          ctx.fillRect(px + u * 0.04, py + u * 0.5, w, u * 0.55);
+        }
       }
     }
     ctx.restore();
@@ -2199,7 +2204,45 @@
         this.pointer.targetNx = 0;
         this.pointer.targetNy = 0;
       });
+      this.lastTouchMs = 0;
+      this.canvas.addEventListener("touchstart", (e) => {
+        this.lastTouchMs = performance.now();
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const tc = e.changedTouches[i];
+          this.triggerPulse(tc.clientX, tc.clientY);
+          this.pointer.x = tc.clientX;
+          this.pointer.y = tc.clientY;
+        }
+      }, { passive: true });
+      this.canvas.addEventListener("touchmove", (e) => {
+        const colors =
+          this.palette === "lavender_coral"
+            ? ["#B996FC", "#F98652", "#A3F024", "#E63950"]
+            : ["#FFD447", "#B996FC", "#F46878", "#9EEB26", "#F98652"];
+        for (let i = 0; i < e.touches.length; i++) {
+          const tc = e.touches[i];
+          this.pointer.x = tc.clientX;
+          this.pointer.y = tc.clientY;
+          this.pointer.targetNx = (tc.clientX / Math.max(1, this.width) - 0.5) * 2;
+          this.pointer.targetNy = (tc.clientY / Math.max(1, this.height) - 0.5) * 2;
+          if (Math.random() < 0.45) {
+            this.mouseTrail.push({
+              x: tc.clientX + (Math.random() - 0.5) * 10,
+              y: tc.clientY + (Math.random() - 0.5) * 10,
+              vx: (Math.random() - 0.5) * 18,
+              vy: -14 - Math.random() * 18,
+              life: 1,
+              decay: 1.05 + Math.random() * 0.5,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              shape: Math.random() < 0.5 ? "dot" : "plus",
+              size: 0.65 + Math.random() * 0.4
+            });
+            if (this.mouseTrail.length > 64) this.mouseTrail.shift();
+          }
+        }
+      }, { passive: true });
       this.canvas.addEventListener("click", (e) => {
+        if (performance.now() - this.lastTouchMs < 450) return;
         this.triggerPulse(e.clientX, e.clientY);
       });
     }
@@ -2572,6 +2615,96 @@
       ctx.restore();
     }
 
+    /* Ultra-High-Quality Text-Free Mobile Wallpaper (1440x3120, subtle isotype ONLY at bottom) */
+    renderWallpaperFrame(outCanvas, opts = {}) {
+      const ctx = outCanvas.getContext("2d", { alpha: false });
+      const W = outCanvas.width;
+      const H = outCanvas.height;
+      const pal = PALETTES[opts.palette || this.palette] || PALETTES.botanical;
+      const species = opts.species || this.species;
+      const bouquetItems = opts.bouquetItems || this.bouquetItems;
+      const elapsed = 5.4;
+      // Ultra-crisp fine matrix cells for flagship phone wallpaper clarity
+      const cellPx = Math.max(10, Math.round(W / 96));
+      const cols = Math.ceil(W / cellPx);
+      const rows = Math.ceil(H / cellPx);
+
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const primarySp = species === "bouquet_mix" ? (bouquetItems[0] || "rose") : species;
+      const ambAtlas = this.getAtlas(primarySp, cellPx, 1, pal.id);
+
+      // Subtle atmospheric dot-matrix accents framing the wallpaper edges
+      const wpDots = [
+        { nx: 0.06, ny: 0.16, cols: 5, rows: 5 },
+        { nx: 0.82, ny: 0.20, cols: 5, rows: 4 },
+        { nx: 0.07, ny: 0.78, cols: 5, rows: 4 },
+        { nx: 0.80, ny: 0.80, cols: 5, rows: 4 }
+      ];
+      wpDots.forEach((dg) => {
+        const gx0 = Math.round((dg.nx * W) / cellPx);
+        const gy0 = Math.round((dg.ny * H) / cellPx);
+        for (let r = 0; r < dg.rows; r++) {
+          for (let c = 0; c < dg.cols; c++) {
+            const gx = gx0 + c * 2;
+            const gy = gy0 + r * 2;
+            if (gx >= 0 && gx < cols && gy >= 0 && gy < rows) {
+              drawTileAt(ctx, ambAtlas, gx, gy, "dot_sm");
+            }
+          }
+        }
+      });
+
+      const wpMarks = [
+        { nx: 0.15, ny: 0.28, tile: "cross_hi" },
+        { nx: 0.86, ny: 0.32, tile: "cross_ink" },
+        { nx: 0.12, ny: 0.66, tile: "amb_sq" },
+        { nx: 0.88, ny: 0.64, tile: "cross_hi" }
+      ];
+      wpMarks.forEach((m) => {
+        const gx = Math.round((m.nx * W) / cellPx);
+        const gy = Math.round((m.ny * H) / cellPx);
+        if (gx >= 0 && gx < cols && gy >= 0 && gy < rows) {
+          drawTileAt(ctx, ambAtlas, gx, gy, m.tile);
+        }
+      });
+
+      // Center flower gracefully below phone lock-screen clock area (no text anywhere!)
+      const fy = H * 0.49;
+      const R = W * (species === "bouquet_mix" ? 0.31 : 0.36);
+      const stemBotY = H * 0.86;
+
+      this._drawSpecimenSet(ctx, {
+        species,
+        bouquetItems,
+        fx: W * 0.5,
+        fy,
+        R,
+        stemBotY,
+        elapsed,
+        sway: 0.014,
+        shimmerTick: 12,
+        cellPx,
+        cols,
+        rows,
+        cursorX: -9999,
+        cursorY: -9999,
+        wave: { radius: -1, alpha: 0 },
+        dpr: 1,
+        palette: pal.id
+      });
+
+      // ONLY the subtle modular pixel-heart isotype centered very faintly at the very bottom!
+      ctx.save();
+      const heartSz = Math.round(W * 0.044);
+      const hx = (W - heartSz) * 0.5;
+      const hy = H * 0.942 - heartSz * 0.5;
+      ctx.globalAlpha = 0.22;
+      drawBrandHeartOnCanvas(ctx, hx, hy, heartSz, pal.ink, "#E63950");
+      ctx.restore();
+    }
+
     render(now) {
       const elapsed = (now - this.bloomStart) / 1000;
       const gardenElapsed = (now - this.gardenStart) / 1000;
@@ -2922,35 +3055,71 @@
               by = lerp(hoverY, exitY, et) - Math.sin(et * Math.PI * 2.5) * 18;
             }
 
-            // Crisp pixel-matrix bumblebee sprite with fluttering wings!
-            const u = Math.max(4, Math.round(this.cellPx * this.dpr * 0.68));
+            // Adorable higher-craft pixel-matrix bumblebee with rounded body, wings, eye & antennae!
+            const u = Math.max(4, Math.round(this.cellPx * this.dpr * 0.64));
             const cxB = Math.round((bx * this.dpr) / u) * u;
             const cyB = Math.round((by * this.dpr) / u) * u;
-            const wingUp = Math.sin(now * 0.055) > 0;
+            const flap = Math.sin(now * 0.058);
+            const wingLift = flap * u * 0.45;
+            const d = facing > 0 ? 1 : -1;
 
             ctx.save();
             ctx.globalAlpha = clamp(1 - this.zoomT * 2.2, 0, 1);
-            // Tiny fluttering translucent wings
-            ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
-            const wy = wingUp ? cyB - u * 1.9 : cyB - u * 1.1;
-            ctx.fillRect(cxB - u * 0.4, wy, u * 0.85, u * 0.95);
-            ctx.fillRect(cxB + u * 0.55, wy + (wingUp ? u * 0.15 : -u * 0.15), u * 0.75, u * 0.85);
-            ctx.strokeStyle = "rgba(22, 21, 25, 0.24)";
-            ctx.lineWidth = 1;
-            ctx.strokeRect(cxB - u * 0.4, wy, u * 0.85, u * 0.95);
 
-            // Plump striped yellow/black bee body (facing direction aware)
-            const bodyColors = facing > 0
-              ? ["#161519", "#FFD43B", "#161519", "#FFD43B"]
-              : ["#FFD43B", "#161519", "#FFD43B", "#161519"];
-            for (let bi = 0; bi < 4; bi++) {
-              ctx.fillStyle = bodyColors[bi];
-              ctx.fillRect(cxB + (bi - 1.5) * u, cyB - u * 0.45, u * 0.94, u * 1.15);
+            // Soft shadow / translucent twin oval flutter wings above back
+            ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+            ctx.strokeStyle = "rgba(96, 114, 152, 0.36)";
+            ctx.lineWidth = Math.max(1, u * 0.16);
+            // Back wing
+            ctx.beginPath();
+            ctx.roundRect(cxB - u * 0.85 * d - u * 0.6, cyB - u * 2.55 - wingLift, u * 1.45, u * 1.45, u * 0.55);
+            ctx.fill();
+            ctx.stroke();
+            // Front wing (slightly offset & shimmering sky tint)
+            ctx.fillStyle = "rgba(238, 245, 255, 0.92)";
+            ctx.beginPath();
+            ctx.roundRect(cxB + u * 0.25 * d - u * 0.55, cyB - u * 2.35 + wingLift * 0.65, u * 1.35, u * 1.35, u * 0.5);
+            ctx.fill();
+            ctx.stroke();
+
+            // Plump fuzzy 3-row rounded bumblebee body (honey gold + amber + charcoal stripes)
+            const stripes = ["#1B1A22", "#FFD43B", "#1B1A22", "#FFC42E", "#1B1A22"];
+            for (let bi = 0; bi < 5; bi++) {
+              const colX = cxB + (bi - 2) * u * d - u * 0.45;
+              const isEnd = bi === 0 || bi === 4;
+              const colH = isEnd ? u * 1.5 : u * 2.15;
+              const colY = cyB - colH * 0.5;
+              ctx.fillStyle = stripes[bi];
+              ctx.beginPath();
+              ctx.roundRect(colX, colY, u * 0.95, colH, u * 0.32);
+              ctx.fill();
             }
-            // Tiny dark head/eye pixel on leading edge
-            ctx.fillStyle = "#161519";
-            const headX = facing > 0 ? cxB + 2.45 * u : cxB - 2.35 * u;
-            ctx.fillRect(headX, cyB - u * 0.2, u * 0.75, u * 0.75);
+            // Warm belly highlight pixel
+            ctx.fillStyle = "#FFF0A6";
+            ctx.fillRect(cxB - u * 0.55, cyB - u * 0.72, u * 0.75, u * 0.42);
+
+            // Tiny trailing stinger dot
+            ctx.fillStyle = "#1B1A22";
+            ctx.fillRect(cxB - d * u * 2.85, cyB - u * 0.18, u * 0.55, u * 0.42);
+
+            // Cute leading head with bright eye sparkle + bobbing antennae
+            const headCenterX = cxB + d * u * 2.4;
+            ctx.fillStyle = "#1B1A22";
+            ctx.beginPath();
+            ctx.roundRect(headCenterX - u * 0.55, cyB - u * 0.78, u * 1.15, u * 1.48, u * 0.42);
+            ctx.fill();
+            // Cute eye sparkle
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(headCenterX + d * u * 0.12 - u * 0.15, cyB - u * 0.38, u * 0.36, u * 0.36);
+            // Tiny pink blush cheek pixel
+            ctx.fillStyle = "#FF8FA3";
+            ctx.fillRect(headCenterX + d * u * 0.05 - u * 0.15, cyB + u * 0.12, u * 0.34, u * 0.28);
+            // Delicate 2-pixel curved antennae
+            ctx.fillStyle = "#1B1A22";
+            const antBob = Math.sin(now * 0.012) * u * 0.2;
+            ctx.fillRect(headCenterX + d * u * 0.35, cyB - u * 1.25 + antBob, u * 0.28, u * 0.5);
+            ctx.fillRect(headCenterX + d * u * 0.65, cyB - u * 1.55 + antBob, u * 0.34, u * 0.34);
+
             ctx.restore();
           }
         }

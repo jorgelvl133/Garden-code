@@ -70,7 +70,9 @@
       igQuote: "Incluir extracto de la carta",
       igPng: "↓ Imagen PNG",
       igVideo: "● Video animación",
+      igWallpaper: "↓ Wallpaper celular (HD sin texto)",
       igRecording: "Grabando floración para IG...",
+      toastWallpaper: "Wallpaper HD sin texto descargado ♥",
       ytHintEmpty: "Pega cualquier enlace de YouTube y pulsa Probar para escuchar la música.",
       ytHintInvalid: "Enlace no reconocido. Usa un link de youtube.com o youtu.be.",
       ytHintReady: (id, s) => `✓ ID listo: ${id} (${s}s) — Pulsa "▶ Probar" o sonará al abrir la carta.`,
@@ -153,7 +155,9 @@
       igQuote: "Include letter excerpt",
       igPng: "↓ PNG Image",
       igVideo: "● Bloom Video",
+      igWallpaper: "↓ Phone Wallpaper (HD text-free)",
       igRecording: "Recording bloom for IG...",
+      toastWallpaper: "HD text-free wallpaper downloaded ♥",
       ytHintEmpty: "Paste any YouTube link and press Test to preview the synced track.",
       ytHintInvalid: "Unrecognized link. Use a youtube.com or youtu.be URL.",
       ytHintReady: (id, s) => `✓ ID ready: ${id} (${s}s) — Click "▶ Test" or it plays when opening the letter.`,
@@ -182,6 +186,16 @@
         "If I could write in code everything I feel when I think of you, every line would bloom like this—unhurried, intentional, always reaching for your light.\n\nThank you for turning ordinary days into places I never want to leave, and for making the simplest moments feel luminous.\n\nThis flower never fades; whenever you watch it open, remember someone chooses you in every small detail."
     }
   };
+
+  /* Visual crimson heartbeat pulse synced to soundscape & YouTube audio */
+  let heartBeatTimeout = null;
+  function pulseSavedHeart() {
+    const heart = document.querySelector(".saved-heart-icon");
+    if (!heart) return;
+    heart.classList.add("beating");
+    clearTimeout(heartBeatTimeout);
+    heartBeatTimeout = setTimeout(() => heart.classList.remove("beating"), 230);
+  }
 
   /* ==========================================================================
      2. RELAXING TACTILE BOTANICAL SOUNDSCAPE + CONTINUOUS AMBIENT LULLABY
@@ -272,6 +286,7 @@
         const idx = this.lullabyPattern[this.melodyStep % this.lullabyPattern.length];
         this.melodyStep++;
         const freq = this.scale[idx];
+        pulseSavedHeart();
         // Subtle felt-piano harmonic voice (soft sine + gentle triangle shimmer)
         this._tone(freq, { peak: 0.015, dur: 2.9, type: "sine", filterHz: 1180 });
         if (this.melodyStep % 3 === 0) {
@@ -364,6 +379,7 @@
 
     // Resonant kalimba water-droplet chord when clicking anywhere in the garden
     playGardenTap(nx, ny) {
+      pulseSavedHeart();
       const idx = Math.max(0, Math.min(this.scale.length - 2, Math.floor(nx * (this.scale.length - 1))));
       const root = this.scale[idx];
       const harm = this.scale[Math.min(this.scale.length - 1, idx + 2)];
@@ -794,6 +810,9 @@
     playerReady: false,
     currentVideoId: "",
     isPlaying: false,
+    volume: 35, // Gentle non-jarring default start volume (35%)
+    fadeTimer: null,
+    beatTimer: null,
 
     ensureYouTubeAPI() {
       if (this.ytApiLoaded) return;
@@ -807,6 +826,54 @@
       tag.src = "https://www.youtube.com/iframe_api";
       tag.async = true;
       document.head.appendChild(tag);
+    },
+
+    _fadeInGentleVolume() {
+      clearInterval(this.fadeTimer);
+      if (!this.player || !this.playerReady) return;
+      const target = this.volume;
+      let cur = Math.min(6, target);
+      try {
+        this.player.unMute();
+        this.player.setVolume(cur);
+      } catch (_) {}
+      this.fadeTimer = setInterval(() => {
+        if (!this.player || !this.playerReady || !this.isPlaying) {
+          clearInterval(this.fadeTimer);
+          return;
+        }
+        cur = Math.min(target, cur + Math.max(2, Math.ceil((target - cur) * 0.25)));
+        try { this.player.setVolume(cur); } catch (_) {}
+        if (cur >= target) clearInterval(this.fadeTimer);
+      }, 90);
+    },
+
+    setVolume(val) {
+      const clamped = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+      this.volume = clamped;
+      clearInterval(this.fadeTimer);
+      document.querySelectorAll(".vol-slider").forEach((s) => {
+        if (Number(s.value) !== clamped) s.value = String(clamped);
+      });
+      if (this.player && this.playerReady) {
+        try {
+          if (clamped === 0) this.player.mute();
+          else {
+            this.player.unMute();
+            this.player.setVolume(clamped);
+          }
+        } catch (_) {}
+      }
+    },
+
+    _syncBeatTimer() {
+      clearInterval(this.beatTimer);
+      if (this.isPlaying) {
+        pulseSavedHeart();
+        this.beatTimer = setInterval(() => {
+          if (this.isPlaying) pulseSavedHeart();
+        }, 860);
+      }
     },
 
     _buildEmbedSrc(videoId, startSec, autoplay) {
@@ -833,10 +900,10 @@
           events: {
             onReady: () => {
               this.playerReady = true;
+              try { this.player.setVolume(this.volume); } catch (_) {}
               if (this.isPlaying) {
                 try {
-                  this.player.unMute();
-                  this.player.setVolume(100);
+                  this._fadeInGentleVolume();
                   this.player.playVideo();
                 } catch (_) {}
               }
@@ -845,11 +912,13 @@
               const S = window.YT.PlayerState;
               if (ev.data === S.PLAYING) {
                 this.isPlaying = true;
-                document.getElementById("yt-dock-status").textContent = currentLang === "en" ? "♪ PLAYING" : "♪ REPRODUCIENDO";
+                this._fadeInGentleVolume();
+                document.getElementById("yt-dock-status").textContent = currentLang === "en" ? "♪ PLAYING" : "♪ SONANDO";
               } else if (ev.data === S.PAUSED || ev.data === S.ENDED) {
                 this.isPlaying = false;
-                document.getElementById("yt-dock-status").textContent = currentLang === "en" ? "♪ PAUSED" : "♪ EN PAUSA";
+                document.getElementById("yt-dock-status").textContent = currentLang === "en" ? "♪ PAUSED" : "♪ PAUSA";
               }
+              this._syncBeatTimer();
               this.updateUI();
             },
             onError: () => {
@@ -914,9 +983,8 @@
 
       if (this.player && this.playerReady && this.currentVideoId === state.youtubeId) {
         try {
-          this.player.unMute();
-          this.player.setVolume(100);
           this.player.seekTo(Math.floor(state.ytStart || 0), true);
+          this._fadeInGentleVolume();
           this.player.playVideo();
           setTimeout(() => {
             if (!this.player || !this.isPlaying) return;
@@ -931,6 +999,7 @@
       } else {
         this._mountIframe(state.youtubeId, state.ytStart || 0, true);
       }
+      this._syncBeatTimer();
       this.updateUI();
     },
 
@@ -1144,6 +1213,8 @@
     document.getElementById("lbl-ig-quote").textContent = t("igQuote");
     document.getElementById("btn-dl-png").textContent = t("igPng");
     document.getElementById("btn-dl-video").textContent = t("igVideo");
+    const elWpLbl = document.getElementById("lbl-dl-wallpaper");
+    if (elWpLbl) elWpLbl.textContent = t("igWallpaper");
 
     buildSpeciesUI();
     updateYouTubeStatusHint();
@@ -1496,6 +1567,24 @@
     showToast(t("toastPng"));
   }
 
+  /* Maximum-quality text-free mobile wallpaper (1440x3120, only very subtle isotype at bottom) */
+  function downloadWallpaperHD() {
+    Soundscape.playClick();
+    const out = document.createElement("canvas");
+    out.width = 1440;
+    out.height = 3120;
+    engine.renderWallpaperFrame(out, {
+      species: state.species,
+      bouquetItems: state.bouquetItems,
+      palette: state.palette
+    });
+    const link = document.createElement("a");
+    link.download = `gardencode-wallpaper-${state.species}-hd.png`;
+    link.href = out.toDataURL("image/png");
+    link.click();
+    showToast(t("toastWallpaper"));
+  }
+
   function downloadIGVideo() {
     if (igRecording) return;
     Soundscape.playClick();
@@ -1625,8 +1714,31 @@
       Soundscape.playMouseBreeze(e.clientX, e.clientY, window.innerWidth, window.innerHeight);
     });
 
+    // True Multi-Touch support: tapping with 2+ fingers at once triggers simultaneous ripples & chords!
+    let lastTouchTapMs = 0;
+    canvas.addEventListener("touchstart", (e) => {
+      Soundscape._ensureCtx();
+      lastTouchTapMs = performance.now();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const tc = e.changedTouches[i];
+        spawnClickRipple(tc.clientX, tc.clientY);
+        Soundscape.playGardenTap(
+          tc.clientX / Math.max(1, window.innerWidth),
+          tc.clientY / Math.max(1, window.innerHeight)
+        );
+      }
+    }, { passive: true });
+
+    canvas.addEventListener("touchmove", (e) => {
+      if (e.touches.length > 0) {
+        const tc = e.touches[0];
+        Soundscape.playMouseBreeze(tc.clientX, tc.clientY, window.innerWidth, window.innerHeight);
+      }
+    }, { passive: true });
+
     // Click anywhere on canvas -> tactile ripple + kalimba water-droplet chord
     canvas.addEventListener("click", (e) => {
+      if (performance.now() - lastTouchTapMs < 450) return;
       spawnClickRipple(e.clientX, e.clientY);
       Soundscape.playGardenTap(
         e.clientX / Math.max(1, window.innerWidth),
@@ -1752,10 +1864,15 @@
     document.getElementById("btn-replay").addEventListener("click", replayFocusBloom);
     document.getElementById("btn-modal-replay").addEventListener("click", replayFocusBloom);
 
-    // YouTube equalizer toggle buttons
+    // YouTube equalizer toggle buttons + minimalist volume sliders
     document.querySelectorAll(".audio-toggle-mini").forEach((b) =>
       b.addEventListener("click", () => { Soundscape.playClick(); AudioController.togglePlayPause(); })
     );
+    document.querySelectorAll(".vol-slider").forEach((slider) => {
+      slider.addEventListener("input", (e) => {
+        AudioController.setVolume(e.target.value);
+      });
+    });
 
     // Letter modal open/close
     document.getElementById("saved-pill").addEventListener("click", openMessageFlow);
@@ -1799,6 +1916,7 @@
     document.getElementById("chk-ig-quote").addEventListener("change", () => { Soundscape.playClick(); refreshIGPreview(); });
     document.getElementById("btn-dl-png").addEventListener("click", downloadIGImage);
     document.getElementById("btn-dl-video").addEventListener("click", downloadIGVideo);
+    document.getElementById("btn-dl-wallpaper").addEventListener("click", downloadWallpaperHD);
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
