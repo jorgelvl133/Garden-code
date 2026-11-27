@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gardencode — Jardín botánico digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-palette="botanical" class="landing-mode">
+  <!-- Living Animated Modular Heart Mark (grouped into organic breathing petal clusters) -->
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+    <defs>
+      <symbol id="gardencode-mark" viewBox="0 0 90 90">
+        <!-- Upper-left petal cluster -->
+        <g class="hp hp-1">
+          <rect x="20.5" y="0.5" width="9" height="9" rx="2.6" />
+          <rect x="10.5" y="10.5" width="9" height="9" rx="2.6" />
+          <rect x="0.5" y="20.5" width="9" height="9" rx="2.6" />
+          <rect x="30.5" y="10.5" width="9" height="19" rx="2.6" />
+          <rect x="20.5" y="20.5" width="29" height="9" rx="2.6" />
+          <rect x="20.5" y="20.5" width="9" height="19" rx="2.6" />
+        </g>
+        <!-- Upper-right cross petal cluster -->
+        <g class="hp hp-2">
+          <rect x="60.5" y="0.5" width="9" height="29" rx="2.6" />
+          <rect x="50.5" y="10.5" width="29" height="9" rx="2.6" />
+          <rect x="80.5" y="20.5" width="9" height="9" rx="2.6" />
+        </g>
+        <!-- Mid left & right foliage corners -->
+        <g class="hp hp-3">
+          <rect x="0.5" y="40.5" width="19" height="9" rx="2.6" />
+          <rect x="10.5" y="40.5" width="9" height="19" rx="2.6" />
+          <rect x="50.5" y="30.5" width="9" height="19" rx="2.6" />
+          <rect x="70.5" y="30.5" width="9" height="19" rx="2.6" />
+          <rect x="70.5" y="40.5" width="19" height="9" rx="2.6" />
+          <rect x="30.5" y="40.5" width="9" height="9" rx="2.6" />
+        </g>
+        <!-- Lower heart stem & tip -->
+        <g class="hp hp-4">
+          <rect x="40.5" y="50.5" width="9" height="9" rx="2.6" />
+          <rect x="60.5" y="50.5" width="9" height="19" rx="2.6" />
+          <rect x="20.5" y="60.5" width="19" height="9" rx="2.6" />
+          <rect x="30.5" y="60.5" width="9" height="19" rx="2.6" />
+          <rect x="50.5" y="70.5" width="9" height="9" rx="2.6" />
+          <rect x="40.5" y="80.5" width="9" height="9" rx="2.6" />
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Fullscreen 60fps Alpine Wildflower Landscape & Macro Close-Up Canvas -->
+  <canvas id="garden-canvas" aria-label="gardencode"></canvas>
+
+  <!-- Top HUD: Simple, professional `gardencode` lockup top-left -->
+  <header class="hud-top">
+    <div class="hud-group">
+      <button class="brand-lockup" id="btn-brand-home" type="button" title="Gardencode">
+        <svg class="brand-logo-svg living-heart" aria-hidden="true"><use href="#gardencode-mark" /></svg>
+        <span class="brand-wordmark">Garden<span class="w-code">code</span></span>
+      </button>
+
+      <div class="spec-pill focus-only">
+        <span class="led-dot" id="hud-species-dot" aria-hidden="true"></span>
+        <span id="hud-species-code">FLORA-01 // ROSA</span>
+      </div>
+
+      <div class="telemetry-pill focus-only" id="hud-telemetry" style="display:none;"></div>
+    </div>
+
+    <div class="hud-group">
+      <!-- YouTube Visualizer Bar (ONLY in focus/recipient mode, NEVER on landing!) -->
+      <div class="audio-bar focus-only" id="hud-audio-bar">
+        <div class="eq-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <span class="audio-label">YT AUDIO</span>
+        <button class="audio-toggle-mini" type="button" title="Play / Pause">▶</button>
+      </div>
+
+      <button class="hud-btn focus-only" id="btn-replay" type="button" title="Repetir floración">↻</button>
+
+      <!-- Relaxing Tactile Soundscape Toggle -->
+      <button class="hud-btn" id="btn-soundscape" type="button" title="Sonidos relajantes">♪</button>
+
+      <!-- Bilingual ES / EN Switcher -->
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button class="lang-btn active" data-lang="es" type="button">ES</button>
+        <button class="lang-btn" data-lang="en" type="button">EN</button>
+      </div>
+
+      <button class="hud-btn primary creator-only focus-only" id="btn-toggle-studio" type="button">✎ Studio</button>
+    </div>
+  </header>
+
+  <!-- Preview Recipient Mode Banner -->
+  <div class="preview-banner" id="preview-banner">
+    <span id="preview-banner-label">VISTA DESTINATARIO</span>
+    <button id="btn-exit-preview" type="button">Volver al editor</button>
+  </div>
+
+  <!-- ALPINE BOTANICAL GARDEN LANDING HERO -->
+  <main class="garden-landing" id="garden-landing">
+    <div class="landing-card">
+      <div class="landing-emblem" aria-hidden="true">
+        <svg class="living-heart"><use href="#gardencode-mark" /></svg>
+      </div>
+      <div class="landing-kicker" id="landing-kicker">JARDÍN BOTÁNICO DIGITAL · 10 ESPECIES</div>
+      <h1 class="landing-title" id="landing-title">Flores que <em>nunca se marchitan</em></h1>
+      <p class="landing-sub" id="landing-sub">
+        Elige una flor, dedícale una canción y guarda tus palabras en un enlace que cobrará vida cuando lo abra.
+      </p>
+      <button class="landing-cta" id="btn-enter-garden" type="button">
+        <svg class="living-heart" aria-hidden="true"><use href="#gardencode-mark" /></svg>
+        <span id="landing-cta-text">Cultivar detalle</span>
+        <span class="cta-arrow" aria-hidden="true">→</span>
+      </button>
+      <div class="landing-footnote" id="landing-footnote">TOCA EL JARDÍN PARA SENTIRLO RESPIRAR</div>
+    </div>
+  </main>
+
+  <!-- Opening Bloom Status -->
+  <div class="bloom-status" id="bloom-status">floreciendo en matriz...</div>
+
+  <!-- Minimalist Floating Recipient Module ("MENSAJE GUARDADO · 01" + "Abrir ↗") -->
+  <div class="saved-module" id="saved-module">
+    <div class="saved-pill" id="saved-pill" role="button" tabindex="0">
+      <svg class="saved-heart-icon living-heart" aria-hidden="true"><use href="#gardencode-mark" /></svg>
+      <div>
+        <div class="saved-meta" id="saved-meta-text">MENSAJE GUARDADO · 01</div>
+        <div class="saved-title" id="saved-title">Para ti, mi amor</div>
+      </div>
+      <button class="open-cta" id="saved-open-btn" type="button">Abrir ↗</button>
+    </div>
+  </div>
+
+  <!-- Real-Size YouTube Audio Dock (hidden on landing, slides cleanly off-screen when minimized) -->
+  <div class="yt-dock" id="yt-dock" aria-label="YouTube Audio">
+    <div class="yt-dock-head">
+      <span id="yt-dock-status">♪ YOUTUBE SYNC</span>
+      <button class="icon-btn" id="btn-minimize-yt" type="button" style="width:22px;height:22px;font-size:12px;" title="Minimizar">—</button>
+    </div>
+    <div class="yt-dock-frame-wrap" id="yt-player-host"></div>
+  </div>
+
+  <!-- Creator Studio Drawer (Always opens on 01 Flora when starting!) -->
+  <aside class="studio-drawer collapsed" id="studio-drawer" aria-label="gardencode studio">
+    <div class="studio-head">
+      <div class="studio-title-wrap">
+        <svg class="brand-logo-svg living-heart" style="width:16px;height:16px;" aria-hidden="true"><use href="#gardencode-mark" /></svg>
+        <div>
+          <div class="studio-title">Gardencode // studio</div>
+          <div class="studio-sub" id="studio-sub">Elige tus flores y escribe tu carta</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="btn-close-studio" type="button" title="Cerrar">×</button>
+    </div>
+
+    <nav class="studio-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="flora" id="tab-flora" type="button">01 Flora</button>
+      <button class="tab-btn" data-tab="carta" id="tab-carta" type="button">02 Carta</button>
+      <button class="tab-btn" data-tab="sync" id="tab-sync" type="button">03 Audio & Sello</button>
+    </nav>
+
+    <div class="studio-body">
+      <!-- TAB 01: FLORA -->
+      <section class="tab-pane active" id="pane-flora">
+        <div class="section-label">
+          <span id="lbl-catalog">Catálogo Botánico</span>
+          <span id="lbl-species-count">10 especies</span>
+        </div>
+        <div class="species-grid" id="species-grid"></div>
+        <div class="species-desc-box" id="species-desc-box"></div>
+
+        <div class="bouquet-box" id="bouquet-box">
+          <div class="section-label" style="margin-bottom:4px;">
+            <span id="lbl-bouquet-title">Ramo personalizado · hasta 3 tallos</span>
+          </div>
+          <div class="bouquet-slots">
+            <div class="slot-col">
+              <label for="bouquet-slot-0" id="lbl-stem-0">TALLO 01</label>
+              <select class="field-select" id="bouquet-slot-0"></select>
+            </div>
+            <div class="slot-col">
+              <label for="bouquet-slot-1" id="lbl-stem-1">TALLO 02</label>
+              <select class="field-select" id="bouquet-slot-1"></select>
+            </div>
+            <div class="slot-col">
+              <label for="bouquet-slot-2" id="lbl-stem-2">TALLO 03</label>
+              <select class="field-select" id="bouquet-slot-2"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">
+          <span id="lbl-palette">Paleta visual</span>
+          <span id="lbl-palette-count">2 atmósferas</span>
+        </div>
+        <div class="palette-grid" id="palette-grid"></div>
+      </section>
+
+      <!-- TAB 02: CARTA -->
+      <section class="tab-pane" id="pane-carta">
+        <div class="field-group">
+          <div class="section-label"><span id="lbl-salutation">Destinatario / Saludo</span></div>
+          <input class="field-input editorial" id="in-salutation" type="text" maxlength="80" />
+        </div>
+
+        <div class="field-group">
+          <div class="section-label">
+            <span id="lbl-message">Tu carta</span>
+            <span id="lbl-paragraph-hint">Enter doble = párrafo</span>
+          </div>
+          <textarea class="field-textarea editorial" id="in-message"></textarea>
+        </div>
+
+        <div class="field-group">
+          <div class="section-label"><span id="lbl-sender">Firma / Remitente</span></div>
+          <input class="field-input editorial" id="in-sender" type="text" maxlength="80" />
+        </div>
+      </section>
+
+      <!-- TAB 03: AUDIO & SELLO -->
+      <section class="tab-pane" id="pane-sync">
+        <div class="field-group">
+          <div class="section-label">
+            <span id="lbl-yt-song">Canción de YouTube</span>
+            <span id="lbl-yt-sync">Sync al abrir</span>
+          </div>
+          <div class="row-input-btn">
+            <input class="field-input" id="in-yt-url" type="url" placeholder="https://youtu.be/..." />
+            <button class="mini-btn accent" id="btn-test-yt" type="button">▶ Probar</button>
+          </div>
+          <div class="field-hint" id="yt-status-hint"></div>
+        </div>
+
+        <div class="field-group">
+          <div class="section-label"><span id="lbl-yt-start">Segundo de inicio (opcional)</span></div>
+          <input class="field-input" id="in-yt-start" type="number" min="0" placeholder="42" />
+        </div>
+
+        <div class="field-group">
+          <div class="section-label"><span id="lbl-coords">Coordenadas especiales (opcional)</span></div>
+          <div class="row-input-btn">
+            <input class="field-input" id="in-coords" type="text" placeholder="40.4168° N, 3.7038° W" />
+            <button class="mini-btn" id="btn-geo" type="button">◎ GPS</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="section-label"><span id="lbl-timestamp">Fecha / Sello</span></div>
+          <input class="field-input" id="in-timestamp" type="text" />
+        </div>
+
+        <div class="row-2">
+          <div class="field-group">
+            <div class="section-label"><span id="lbl-unlock-date">Desbloqueo futuro</span></div>
+            <input class="field-input" id="in-unlock-date" type="datetime-local" />
+          </div>
+          <div class="field-group">
+            <div class="section-label"><span id="lbl-passcode">Clave (PIN)</span></div>
+            <input class="field-input" id="in-passcode" type="text" placeholder="1402" maxlength="24" />
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Studio Footer: Crear enlace + ↓ Story (no duplicate top IG button!) + Vista previa -->
+    <div class="studio-footer">
+      <div class="footer-actions">
+        <button class="send-btn" id="btn-generate-link" type="button">Crear enlace ↗</button>
+        <button class="preview-btn" id="btn-studio-ig" type="button">↓ Story</button>
+        <button class="preview-btn" id="btn-preview-recipient" type="button">Vista previa</button>
+      </div>
+      <div class="link-output-bar" id="link-output-bar">
+        <input id="out-share-url" type="text" readonly />
+        <button class="mini-btn" id="btn-copy-out" type="button" style="height:24px;">Copiar</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Romantic Letter & Lock Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+    <article class="letter-card" role="dialog" aria-modal="true" aria-labelledby="letter-salutation">
+      <span class="corner c-tl" aria-hidden="true"></span>
+      <span class="corner c-tr" aria-hidden="true"></span>
+      <span class="corner c-bl" aria-hidden="true"></span>
+      <span class="corner c-br" aria-hidden="true"></span>
+
+      <!-- Passcode / Time-Lock Screen -->
+      <div class="lock-view" id="lock-view">
+        <div class="lock-tag" id="lock-tag">ACCESO // SELLADO</div>
+        <h2 class="lock-title" id="lock-title">Carta sellada</h2>
+        <p class="lock-desc" id="lock-desc"></p>
+        <div class="countdown-box" id="countdown-box" style="display:none;"></div>
+        <form class="passcode-form" id="passcode-form" style="display:none;">
+          <input class="field-input" id="in-unlock-pin" type="text" placeholder="CLAVE" autocomplete="off" />
+          <button class="open-cta" id="btn-unlock-submit" type="submit">Abrir ↗</button>
+        </form>
+        <div class="lock-error" id="lock-error"></div>
+      </div>
+
+      <!-- Unlocked Romantic Letter View -->
+      <div class="letter-content-view" id="letter-content-view">
+        <div class="letter-header">
+          <div class="letter-badges">
+            <span class="spec-chip" id="letter-species-chip">FLORA-01 // ROSA</span>
+            <div class="audio-bar" id="modal-audio-bar">
+              <div class="eq-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <span class="audio-label">YT AUDIO</span>
+              <button class="audio-toggle-mini" type="button" title="Play / Pause">II</button>
+            </div>
+          </div>
+          <button class="icon-btn" id="btn-close-modal" type="button" aria-label="Cerrar">×</button>
+        </div>
+
+        <h1 class="letter-salutation" id="letter-salutation">Mi amor,</h1>
+        <div class="letter-body" id="letter-body"></div>
+
+        <div class="letter-telemetry" id="letter-telemetry">
+          <span id="tel-coords"></span>
+          <span id="tel-time"></span>
+        </div>
+
+        <div class="letter-divider" aria-hidden="true">× · ✿ · ×</div>
+
+        <div class="letter-footer">
+          <div>
+            <span class="signoff-label" id="lbl-signoff-prefix">Con todo mi cariño,</span>
+            <span class="signoff-name" id="letter-signature">Siempre tuyo</span>
+          </div>
+          <div class="letter-footer-actions">
+            <!-- Small Replay Bloom button directly inside the opened letter! -->
+            <button class="preview-btn" id="btn-modal-replay" type="button" title="Repetir floración">↻ Florecer</button>
+            <button class="preview-btn" id="btn-modal-ig" type="button">↓ Story</button>
+            <button class="open-cta" id="btn-admire-flower" type="button">Ver la flor</button>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Instagram Story / Post Export Modal -->
+  <div class="modal-backdrop" id="ig-backdrop" aria-hidden="true">
+    <section class="ig-card" role="dialog" aria-modal="true" aria-label="Exportar para Instagram">
+      <div class="letter-header" style="margin-bottom:14px;padding-bottom:12px;">
+        <div class="letter-badges">
+          <span class="spec-chip" id="lbl-ig-title">GUARDAR PARA IG</span>
+          <span id="lbl-ig-sub">con marca sutil Gardencode</span>
+        </div>
+        <button class="icon-btn" id="btn-close-ig" type="button" aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="ig-preview-wrap">
+        <canvas id="ig-preview-canvas" width="540" height="960"></canvas>
+      </div>
+
+      <div class="ig-format-row">
+        <button class="ig-fmt-btn selected" data-fmt="story" id="btn-fmt-story" type="button">Story / Reel · 9:16</button>
+        <button class="ig-fmt-btn" data-fmt="feed" id="btn-fmt-feed" type="button">Post Feed · 4:5</button>
+      </div>
+
+      <label class="ig-toggle-row">
+        <span id="lbl-ig-quote">Incluir extracto de la carta</span>
+        <input id="chk-ig-quote" type="checkbox" checked />
+      </label>
+
+      <div class="ig-download-row">
+        <button class="send-btn" id="btn-dl-png" type="button">↓ Imagen PNG</button>
+        <button class="preview-btn" id="btn-dl-video" type="button" style="border-color:var(--border-strong);">● Video animación</button>
+      </div>
+
+      <div class="ig-progress" id="ig-progress">
+        <div id="ig-progress-label">Grabando floración... 0%</div>
+        <div class="ig-progress-track">
+          <div class="ig-progress-fill" id="ig-progress-fill"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="flora-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

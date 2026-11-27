@@ -1,0 +1,3046 @@
+/* ============================================================================
+   FLORA MATRIX ENGINE — 60fps Generative ASCII / Pixel-Matrix Botanical Engine
+   10 Distinct Species (FLORA-01 .. FLORA-10 BOUQUET_MIX) × 4 Curated Palettes
+   ============================================================================ */
+(function (global) {
+  "use strict";
+
+  const SPECIES_CATALOG = [
+    {
+      id: "rose",
+      code: "FLORA-01 // ROSA",
+      codeEs: "FLORA-01 // ROSA",
+      codeEn: "FLORA-01 // ROSE",
+      name: "Rosa",
+      nameEn: "Rose",
+      desc: "Pétalos en espiral concéntrica con centro denso (@, x, c) hacia bordes suaves (o, •).",
+      descEn: "Concentric spiral petals with dense center glyphs (@, x, c) fading to soft edges (o, •)."
+    },
+    {
+      id: "tulip",
+      code: "FLORA-02 // TULIPÁN",
+      codeEs: "FLORA-02 // TULIPÁN",
+      codeEn: "FLORA-02 // TULIP",
+      name: "Tulipán",
+      nameEn: "Tulip",
+      desc: "Cáliz vertical en copa con sombreado de líneas verticales (|) y contorno nítido.",
+      descEn: "Cup-shaped vertical overlapping petals with clean vertical line shading (|) and crisp outlines."
+    },
+    {
+      id: "calla_lily",
+      code: "FLORA-03 // CALA",
+      codeEs: "FLORA-03 // CALA",
+      codeEn: "FLORA-03 // CALLA_LILY",
+      name: "Cala",
+      nameEn: "Calla Lily",
+      desc: "Espata asimétrica marfil envolviendo un espádice central amarillo brillante (1, •).",
+      descEn: "Sweeping asymmetrical ivory funnel spathe wrapping a bright golden spadix column (1, •)."
+    },
+    {
+      id: "magnolia",
+      code: "FLORA-04 // MAGNOLIA",
+      codeEs: "FLORA-04 // MAGNOLIA",
+      codeEn: "FLORA-04 // MAGNOLIA",
+      name: "Magnolia",
+      nameEn: "Magnolia",
+      desc: "Pétalos anchos en cáliz con degradado rosa-crema sobre tallo leñoso oscuro.",
+      descEn: "Broad cupped goblet petals with blush-to-cream gradients on a dark woody branch."
+    },
+    {
+      id: "plumeria",
+      code: "FLORA-05 // PLUMERIA",
+      codeEs: "FLORA-05 // PLUMERIA",
+      codeEn: "FLORA-05 // PLUMERIA",
+      name: "Plumeria",
+      nameEn: "Plumeria",
+      desc: "Simetría en molinete de 5 pétalos con núcleo dorado irradiando hacia puntas blancas.",
+      descEn: "Five-petal pinwheel symmetry with a warm golden core radiating into crisp white tips."
+    },
+    {
+      id: "delphinium",
+      code: "FLORA-06 // DELFINIO",
+      codeEs: "FLORA-06 // DELFINIO",
+      codeEn: "FLORA-06 // DELPHINIUM",
+      name: "Delfinio",
+      nameEn: "Delphinium",
+      desc: "Espiga vertical alta repleta de florecillas azul-violeta con diminutos centros blancos.",
+      descEn: "Tall vertical spire stacked with ruffled periwinkle-violet florets and tiny white centers."
+    },
+    {
+      id: "strelitzia",
+      code: "FLORA-07 // AVE DEL PARAÍSO",
+      codeEs: "FLORA-07 // AVE DEL PARAÍSO",
+      codeEn: "FLORA-07 // STRELITZIA",
+      name: "Ave del Paraíso",
+      nameEn: "Bird of Paradise",
+      desc: "Perfil arquitectónico con abanico naranja angular (x, 1), lengua cobalto y bráctea verde-roja.",
+      descEn: "Architectural crane profile with sharp orange fan petals (x, 1), cobalt tongue, and boat bract."
+    },
+    {
+      id: "hyacinth",
+      code: "FLORA-08 // JACINTO DE AGUA",
+      codeEs: "FLORA-08 // JACINTO DE AGUA",
+      codeEn: "FLORA-08 // HYACINTH",
+      name: "Jacinto de Agua",
+      nameEn: "Water Hyacinth",
+      desc: "Espiga lavanda-lila de 6 pétalos con ojo de pavo real violeta y núcleo amarillo diamante.",
+      descEn: "Upright lilac 6-petal spike featuring a violet peacock-eye halo and yellow diamond core."
+    },
+    {
+      id: "hibiscus",
+      code: "FLORA-09 // HIBISCO",
+      codeEs: "FLORA-09 // HIBISCO",
+      codeEn: "FLORA-09 // HIBISCUS",
+      name: "Hibisco",
+      nameEn: "Hibiscus",
+      desc: "5 pétalos tropicales rizados con venas carmesí-magenta y largo estambre con polen dorado.",
+      descEn: "Wide ruffled 5-petal tropical bloom with crimson veining and golden pollen stamen."
+    },
+    {
+      id: "bouquet_mix",
+      code: "FLORA-10 // RAMO MIXTO",
+      codeEs: "FLORA-10 // RAMO MIXTO",
+      codeEn: "FLORA-10 // BOUQUET_MIX",
+      name: "Ramo Mixto",
+      nameEn: "Custom Bouquet",
+      desc: "Combina hasta 3 especies distintas en un arreglo botánico equilibrado.",
+      descEn: "Combine up to 3 different species into a balanced multi-stem botanical arrangement."
+    }
+  ];
+
+  const PALETTES = {
+    botanical: {
+      id: "botanical",
+      code: "PAL-01",
+      name: "Botanical Natural",
+      bg: "#F8F7F4",
+      ink: "#151519",
+      inkSoft: "#4B4856",
+      gridDot: "#2A2833",
+      accent: "#F88450",
+      ambientA: "#C1A2FF",
+      ambientB: "#9EEB26",
+      ambientC: "#F88450",
+      isDark: false,
+      uiBg: "#F8F7F4"
+    },
+    lavender_coral: {
+      id: "lavender_coral",
+      code: "PAL-02",
+      name: "Lavender & Coral",
+      bg: "#F8F7F4",
+      ink: "#151519",
+      inkSoft: "#4B4856",
+      gridDot: "#201F27",
+      accent: "#B996FC",
+      ambientA: "#B996FC",
+      ambientB: "#A3F024",
+      ambientC: "#F98652",
+      isDark: false,
+      uiBg: "#F8F7F4"
+    }
+  };
+
+  /* Signature indicator dot color per species (used in top-left spec pill!) */
+  const SPECIES_DOT_COLORS = {
+    rose: "#F46878",
+    tulip: "#F76E56",
+    calla_lily: "#F5C428",
+    magnolia: "#E889AD",
+    plumeria: "#FFA62B",
+    delphinium: "#7B8BFF",
+    strelitzia: "#FF7D2E",
+    hyacinth: "#9A6BFF",
+    hibiscus: "#E33873",
+    bouquet_mix: "#A3F024"
+  };
+
+  /* Semantic color role maps per species in Botanical Natural mode.
+     Roles:
+       p1: primary petal rich
+       p2: primary petal light/highlight
+       p3: secondary petal / inner glow / vein
+       core: center stamen / spadix / eye / pollen
+       coreAlt: deep shadow / halo / tongue
+       stem: main stem
+       stemHi: stem edge highlight / leaf highlight
+       leaf: main leaf fill
+       bract: special bract / wood / accent
+  */
+  const SPECIES_NATURAL_COLORS = {
+    rose: {
+      p1: "#F46878",
+      p2: "#FBB4BE",
+      p3: "#C92A4C",
+      core: "#871430",
+      coreAlt: "#1B1218",
+      stem: "#233626",
+      stemHi: "#8EE03B",
+      leaf: "#5FB065",
+      bract: "#396D43"
+    },
+    tulip: {
+      p1: "#F76E56",
+      p2: "#FFB8A1",
+      p3: "#D93A3A",
+      core: "#F9D649",
+      coreAlt: "#1C1A22",
+      stem: "#28402C",
+      stemHi: "#9AE842",
+      leaf: "#65B870",
+      bract: "#3B6E47"
+    },
+    calla_lily: {
+      p1: "#EFECE4",
+      p2: "#FFFFFF",
+      p3: "#D8E2D0",
+      core: "#FFD02F",
+      coreAlt: "#D99200",
+      stem: "#2C4D34",
+      stemHi: "#A6EE3C",
+      leaf: "#5EA66B",
+      bract: "#C9D3C3"
+    },
+    magnolia: {
+      p1: "#F7C5D6",
+      p2: "#FFF7F4",
+      p3: "#DF7CA1",
+      core: "#F2C94C",
+      coreAlt: "#7A2D4F",
+      stem: "#3A2B26",
+      stemHi: "#8C6F61",
+      leaf: "#5D7E5C",
+      bract: "#261B18"
+    },
+    plumeria: {
+      p1: "#FFFDF8",
+      p2: "#F1ECE3",
+      p3: "#FFD147",
+      core: "#FF9F1C",
+      coreAlt: "#E06D00",
+      stem: "#2C4630",
+      stemHi: "#9DE83B",
+      leaf: "#5EA866",
+      bract: "#FFE58F"
+    },
+    delphinium: {
+      p1: "#7B8BFF",
+      p2: "#BCC6FF",
+      p3: "#5C4AE8",
+      core: "#FFFFFF",
+      coreAlt: "#221E52",
+      stem: "#263C2B",
+      stemHi: "#99E842",
+      leaf: "#5B9E68",
+      bract: "#9EA9FF"
+    },
+    strelitzia: {
+      p1: "#FF7D2E",
+      p2: "#FFB447",
+      p3: "#2454FF",
+      core: "#1737C9",
+      coreAlt: "#191A24",
+      stem: "#244730",
+      stemHi: "#8EE83A",
+      leaf: "#488E5B",
+      bract: "#D44B5A"
+    },
+    hyacinth: {
+      p1: "#C3A4FF",
+      p2: "#E2D2FF",
+      p3: "#5A2AD6",
+      core: "#FFE138",
+      coreAlt: "#31128A",
+      stem: "#284A32",
+      stemHi: "#A2F038",
+      leaf: "#60AD72",
+      bract: "#946EFF"
+    },
+    hibiscus: {
+      p1: "#FA98B5",
+      p2: "#FFD1E0",
+      p3: "#B8144E",
+      core: "#FFD43B",
+      coreAlt: "#7A0932",
+      stem: "#243D28",
+      stemHi: "#98EB3B",
+      leaf: "#53A362",
+      bract: "#E33873"
+    }
+  };
+
+  function resolveSpeciesRoles(speciesId, paletteId) {
+    if (paletteId === "lavender_coral") {
+      return {
+        p1: "#C1A2FF",
+        p2: "#DFCFFF",
+        p3: "#F98652",
+        core: "#16151B",
+        coreAlt: "#F98652",
+        stem: "#16151B",
+        stemHi: "#A3F024",
+        leaf: "#C1A2FF",
+        bract: "#F98652",
+        ink: "#16151B",
+        invInk: "#F8F7F4"
+      };
+    }
+    if (paletteId === "terminal_mono") {
+      return {
+        p1: "#0E3B20",
+        p2: "#165730",
+        p3: "#00FF66",
+        core: "#E8FFF0",
+        coreAlt: "#00CC52",
+        stem: "#0A2615",
+        stemHi: "#00FF66",
+        leaf: "#0F3820",
+        bract: "#00CC52",
+        ink: "#00FF66",
+        invInk: "#0D0D0D"
+      };
+    }
+    if (paletteId === "cyanotype") {
+      return {
+        p1: "#1D4D73",
+        p2: "#2C6B9B",
+        p3: "#4CE8FF",
+        core: "#FFFFFF",
+        coreAlt: "#9AEFFF",
+        stem: "#153A57",
+        stemHi: "#4CE8FF",
+        leaf: "#1C496B",
+        bract: "#74E6FF",
+        ink: "#F4FAFF",
+        invInk: "#0F2537"
+      };
+    }
+    // Botanical Natural
+    const base = SPECIES_NATURAL_COLORS[speciesId] || SPECIES_NATURAL_COLORS.rose;
+    return {
+      ...base,
+      ink: "#151519",
+      invInk: "#F8F7F4"
+    };
+  }
+
+  /* ==========================================================================
+     MATH & HASH HELPERS
+     ========================================================================== */
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+  const easeOutQuint = (t) => 1 - Math.pow(1 - t, 5);
+  const easeOutBack = (t) => {
+    const c1 = 1.25;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  };
+
+  function cellHash(x, y) {
+    let h = Math.imul(x ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(y ^ 0xc2b2ae35, 0x27d4eb2f);
+    h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+    return ((h ^ (h >>> 12)) >>> 0) / 4294967296;
+  }
+
+  const BAYER4 = [
+    [0 / 16, 8 / 16, 2 / 16, 10 / 16],
+    [12 / 16, 4 / 16, 14 / 16, 6 / 16],
+    [3 / 16, 11 / 16, 1 / 16, 9 / 16],
+    [15 / 16, 7 / 16, 13 / 16, 5 / 16]
+  ];
+  function bayer(gx, gy) {
+    return BAYER4[((gy % 4) + 4) % 4][((gx % 4) + 4) % 4];
+  }
+
+  function hexLuminance(hex) {
+    const c = hex.replace("#", "");
+    const r = parseInt(c.slice(0, 2), 16) / 255;
+    const g = parseInt(c.slice(2, 4), 16) / 255;
+    const b = parseInt(c.slice(4, 6), 16) / 255;
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+
+  /* ==========================================================================
+     DYNAMIC TILE ATLAS (CACHED PER SPECIES + PALETTE + CELL SIZE)
+     ========================================================================== */
+  // Standard tile slots every species can use cleanly at 60fps:
+  // p1_at, p1_x, p1_c, p1_o, p1_dot, p1_bar, p1_solid
+  // p2_c, p2_o, p2_dot, p2_bar, p2_solid
+  // p3_at, p3_x, p3_plus, p3_1, p3_o, p3_bar, p3_solid
+  // core_1, core_dot, core_solid, core_at, coreAlt_solid, coreAlt_x
+  // stem_1, stem_i, stem_solid, stemHi_1, stemHi_solid
+  // leaf_c, leaf_d, leaf_i, leaf_o, leaf_dot, leaf_bar
+  // bract_x, bract_1, bract_solid
+  // ink_solid, ink_dot, ink_1, ink_i, dot_sm, dot_md, cross_ink, cross_hi, amb_bar, amb_sq
+  const TILE_NAMES = [
+    "p1_at", "p1_x", "p1_c", "p1_o", "p1_dot", "p1_bar", "p1_solid",
+    "p2_c", "p2_o", "p2_dot", "p2_bar", "p2_solid",
+    "p3_at", "p3_x", "p3_plus", "p3_1", "p3_o", "p3_bar", "p3_solid",
+    "core_1", "core_dot", "core_solid", "core_at", "coreAlt_solid", "coreAlt_x",
+    "stem_1", "stem_i", "stem_solid", "stemHi_1", "stemHi_solid",
+    "leaf_c", "leaf_d", "leaf_i", "leaf_o", "leaf_dot", "leaf_bar",
+    "bract_x", "bract_1", "bract_solid",
+    "ink_solid", "ink_dot", "ink_1", "ink_i",
+    "dot_sm", "dot_md", "cross_ink", "cross_hi", "amb_bar", "amb_sq"
+  ];
+  const TILE_IDX = {};
+  TILE_NAMES.forEach((n, i) => (TILE_IDX[n] = i));
+
+  function buildSpeciesAtlas(speciesId, paletteId, cellPx, dpr) {
+    const pal = PALETTES[paletteId] || PALETTES.botanical;
+    const roles = resolveSpeciesRoles(speciesId, paletteId);
+    const s = Math.max(7, Math.round(cellPx * dpr));
+    const atlas = document.createElement("canvas");
+    atlas.width = s * TILE_NAMES.length;
+    atlas.height = s;
+    const g = atlas.getContext("2d");
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+
+    const pad = Math.max(0.8, s * 0.065);
+    const fMain = `500 ${Math.round(s * 0.67)}px "IBM Plex Mono", monospace`;
+    const fBold = `600 ${Math.round(s * 0.70)}px "IBM Plex Mono", monospace`;
+    const fTight = `500 ${Math.round(s * 0.62)}px "IBM Plex Mono", monospace`;
+
+    // Pick contrasting foreground text color for any tile background
+    function fgFor(bgHex) {
+      if (paletteId === "terminal_mono") {
+        return hexLuminance(bgHex) > 0.45 ? "#0D0D0D" : "#00FF66";
+      }
+      if (paletteId === "cyanotype") {
+        return hexLuminance(bgHex) > 0.55 ? "#0F2537" : "#F4FAFF";
+      }
+      return hexLuminance(bgHex) > 0.36 ? "#151519" : "#FAF8F4";
+    }
+
+    function slot(name, fn) {
+      const idx = TILE_IDX[name];
+      g.save();
+      g.translate(idx * s, 0);
+      fn(g, s);
+      g.restore();
+    }
+
+    function glyphTile(bg, ch, font = fMain, fgOverride = null, yOff = 0.03) {
+      const fg = fgOverride || fgFor(bg);
+      return (c, sz) => {
+        if (bg) {
+          c.fillStyle = bg;
+          c.fillRect(pad * 0.6, pad * 0.6, sz - pad * 1.2, sz - pad * 1.2);
+          // Subtle crisp hairline frame for light tiles on light paper (like Calla/Plumeria white)
+          if (!pal.isDark && hexLuminance(bg) > 0.88) {
+            c.strokeStyle = "rgba(21,21,25,0.12)";
+            c.lineWidth = Math.max(0.75, sz * 0.05);
+            c.strokeRect(pad * 0.8, pad * 0.8, sz - pad * 1.6, sz - pad * 1.6);
+          }
+        }
+        if (ch) {
+          c.fillStyle = fg;
+          c.font = font;
+          c.fillText(ch, sz * 0.5, sz * (0.5 + yOff));
+        }
+      };
+    }
+
+    function dotTile(bg, fg, rRatio) {
+      return (c, sz) => {
+        if (bg) {
+          c.fillStyle = bg;
+          c.fillRect(pad * 0.6, pad * 0.6, sz - pad * 1.2, sz - pad * 1.2);
+          if (!pal.isDark && hexLuminance(bg) > 0.88) {
+            c.strokeStyle = "rgba(21,21,25,0.10)";
+            c.lineWidth = Math.max(0.75, sz * 0.05);
+            c.strokeRect(pad * 0.8, pad * 0.8, sz - pad * 1.6, sz - pad * 1.6);
+          }
+        }
+        c.fillStyle = fg;
+        c.beginPath();
+        c.arc(sz * 0.5, sz * 0.5, Math.max(1, sz * rRatio), 0, Math.PI * 2);
+        c.fill();
+      };
+    }
+
+    function barTile(color, bg = null, thin = false) {
+      return (c, sz) => {
+        if (bg) {
+          c.fillStyle = bg;
+          c.fillRect(pad * 0.6, pad * 0.6, sz - pad * 1.2, sz - pad * 1.2);
+        }
+        c.fillStyle = color;
+        const bw = Math.max(1.2, sz * (thin ? 0.17 : 0.23));
+        c.fillRect(sz * 0.2, 0, bw, sz);
+        c.fillRect(sz * 0.62, 0, bw, sz);
+      };
+    }
+
+    function crossTile(color, thick = 0.14, span = 0.27) {
+      return (c, sz) => {
+        c.strokeStyle = color;
+        c.lineWidth = Math.max(1.2, sz * thick);
+        c.lineCap = "square";
+        const d = sz * span;
+        const m = sz * 0.5;
+        c.beginPath();
+        c.moveTo(m - d, m - d);
+        c.lineTo(m + d, m + d);
+        c.moveTo(m + d, m - d);
+        c.lineTo(m - d, m + d);
+        c.stroke();
+      };
+    }
+
+    // p1 (primary petal)
+    slot("p1_at", glyphTile(roles.p1, "@", fTight, null, 0.01));
+    slot("p1_x", glyphTile(roles.p1, "x", fMain, null, 0.01));
+    slot("p1_c", glyphTile(roles.p1, "c", fMain, null, 0.02));
+    slot("p1_o", glyphTile(roles.p1, "o", fMain, null, 0.02));
+    slot("p1_dot", dotTile(roles.p1, fgFor(roles.p1), 0.16));
+    slot("p1_bar", barTile(pal.isDark ? pal.ink : roles.p1, pal.isDark ? roles.p1 : null, false));
+    slot("p1_solid", glyphTile(roles.p1, null));
+
+    // p2 (light petal / edge)
+    slot("p2_c", glyphTile(roles.p2, "c", fTight, null, 0.02));
+    slot("p2_o", glyphTile(roles.p2, "o", fTight, null, 0.02));
+    slot("p2_dot", dotTile(roles.p2, fgFor(roles.p2), 0.13));
+    slot("p2_bar", barTile(pal.isDark ? pal.inkSoft : roles.p1, roles.p2, true));
+    slot("p2_solid", glyphTile(roles.p2, null));
+
+    // p3 (secondary / inner / tongue / veining)
+    slot("p3_at", glyphTile(roles.p3, "@", fTight, null, 0.01));
+    slot("p3_x", glyphTile(roles.p3, "x", fMain, null, 0.01));
+    slot("p3_plus", glyphTile(roles.p3, "+", fBold, null, 0.02));
+    slot("p3_1", glyphTile(roles.p3, "1", fBold, null, 0.03));
+    slot("p3_o", glyphTile(roles.p3, "o", fMain, null, 0.02));
+    slot("p3_bar", barTile(fgFor(roles.p3), roles.p3, true));
+    slot("p3_solid", glyphTile(roles.p3, null));
+
+    // core & coreAlt
+    slot("core_1", glyphTile(roles.core, "1", fBold, null, 0.03));
+    slot("core_dot", dotTile(roles.core, fgFor(roles.core), 0.17));
+    slot("core_solid", glyphTile(roles.core, null));
+    slot("core_at", glyphTile(roles.core, "@", fTight, null, 0.01));
+    slot("coreAlt_solid", glyphTile(roles.coreAlt, null));
+    slot("coreAlt_x", glyphTile(roles.coreAlt, "x", fMain, null, 0.01));
+
+    // stem & stem highlight
+    slot("stem_1", glyphTile(roles.stem, "1", fBold, null, 0.03));
+    slot("stem_i", glyphTile(roles.stem, "i", fBold, null, 0.03));
+    slot("stem_solid", glyphTile(roles.stem, null));
+    slot("stemHi_1", glyphTile(roles.stemHi, "1", fBold, null, 0.03));
+    slot("stemHi_solid", glyphTile(roles.stemHi, null));
+
+    // leaf
+    slot("leaf_c", glyphTile(roles.leaf, "c", fMain, null, 0.02));
+    slot("leaf_d", glyphTile(roles.leaf, "d", fMain, null, 0.02));
+    slot("leaf_i", glyphTile(roles.leaf, "i", fMain, null, 0.03));
+    slot("leaf_o", glyphTile(roles.leaf, "o", fMain, null, 0.02));
+    slot("leaf_dot", dotTile(roles.leaf, fgFor(roles.leaf), 0.16));
+    slot("leaf_bar", barTile(fgFor(roles.leaf), roles.leaf, true));
+
+    // bract / wood / accent
+    slot("bract_x", glyphTile(roles.bract, "x", fMain, null, 0.01));
+    slot("bract_1", glyphTile(roles.bract, "1", fBold, null, 0.03));
+    slot("bract_solid", glyphTile(roles.bract, null));
+
+    // ink & dithering marks
+    const inkBg = pal.isDark ? pal.ink : "#151519";
+    const inkFg = pal.isDark ? pal.bg : "#FAF8F4";
+    slot("ink_solid", glyphTile(inkBg, null));
+    slot("ink_dot", dotTile(inkBg, inkFg, 0.15));
+    slot("ink_1", glyphTile(inkBg, "1", fBold, inkFg, 0.03));
+    slot("ink_i", glyphTile(inkBg, "i", fBold, inkFg, 0.03));
+
+    // ambient
+    slot("dot_sm", dotTile(null, pal.gridDot, 0.11));
+    slot("dot_md", dotTile(null, pal.ink, 0.18));
+    slot("cross_ink", crossTile(pal.ink, 0.13, 0.27));
+    slot("cross_hi", crossTile(pal.ambientB, 0.16, 0.29));
+    slot("amb_bar", barTile(pal.ambientA, null, true));
+    slot("amb_sq", (c, sz) => {
+      c.fillStyle = pal.ambientB;
+      const q = sz * 0.56;
+      c.fillRect((sz - q) * 0.5, (sz - q) * 0.5, q, q);
+    });
+
+    return { canvas: atlas, stride: s };
+  }
+
+  /* ==========================================================================
+     SHARED STEM & LEAF RASTERIZERS (USED ACROSS SINGLE & BOUQUET STEMS)
+     ========================================================================== */
+  function drawTileAt(ctx, atlasObj, gx, gy, name) {
+    const idx = TILE_IDX[name];
+    if (idx === undefined) return;
+    const st = atlasObj.stride;
+    ctx.drawImage(atlasObj.canvas, idx * st, 0, st, st, gx * st, gy * st, st, st);
+  }
+
+  function rasterizeCurvedStem(ctx, atlasObj, cfg) {
+    const {
+      x0, y0, x1, y1, bow, halfW, growP, cellPx, cols, rows, shimmerTick, woody
+    } = cfg;
+    if (growP <= 0.01) return;
+
+    const minY = Math.min(y0, y1);
+    const maxY = Math.max(y0, y1);
+    const gyBot = Math.min(rows - 1, Math.ceil(maxY / cellPx));
+    const gyTop = Math.max(0, Math.floor((y0 - (y0 - y1) * growP) / cellPx));
+    const halfCells = Math.max(0.95, halfW / cellPx);
+
+    for (let gy = gyBot; gy >= gyTop; gy--) {
+      const py = (gy + 0.5) * cellPx;
+      const t = clamp((y0 - py) / Math.max(1, y0 - y1), 0, 1);
+      if (t > growP) continue;
+      const cx = lerp(x0, x1, t) + Math.sin(t * Math.PI) * bow;
+      const gxC = cx / cellPx;
+      const gx0 = Math.max(0, Math.floor(gxC - halfCells - 1));
+      const gx1 = Math.min(cols - 1, Math.ceil(gxC + halfCells + 1));
+
+      for (let gx = gx0; gx <= gx1; gx++) {
+        const dx = gx + 0.5 - gxC;
+        const adx = Math.abs(dx);
+        if (adx > halfCells + 0.3) continue;
+
+        const h = cellHash(gx, gy);
+        const tw = ((gx * 7 + gy * 13 + shimmerTick) % 29 === 0);
+
+        if (dx < -halfCells * 0.42 && (h > 0.25 || t > 0.3)) {
+          drawTileAt(ctx, atlasObj, gx, gy, woody ? "stemHi_solid" : h > 0.62 ? "stemHi_1" : "stemHi_solid");
+        } else if (adx <= halfCells) {
+          if (woody) {
+            drawTileAt(ctx, atlasObj, gx, gy, h > 0.68 ? "bract_1" : h > 0.32 ? "stem_i" : "stem_solid");
+          } else {
+            drawTileAt(ctx, atlasObj, gx, gy, tw || h > 0.5 ? (h > 0.74 ? "stem_1" : "stem_i") : "stem_solid");
+          }
+        } else if ((gx + gy) % 2 === 0 && h > 0.68) {
+          drawTileAt(ctx, atlasObj, gx, gy, "dot_sm");
+        }
+      }
+    }
+  }
+
+  function rasterizeLeaf(ctx, atlasObj, cfg) {
+    const {
+      baseX, baseY, side, len, maxW, restAngle, startAngle, growP,
+      sway, cellPx, cols, rows, shimmerTick, narrow, upright
+    } = cfg;
+    if (growP <= 0.02) return;
+
+    const effLen = len * clamp(growP, 0, 1.05);
+    const effW = maxW * clamp(growP, 0, 1.05);
+    const ang = lerp(startAngle, restAngle, easeOutCubic(clamp(growP, 0, 1))) + sway * 0.42;
+    const cosA = Math.cos(ang);
+    const sinA = Math.sin(ang);
+
+    const reach = effLen + effW * 1.4;
+    const gx0 = Math.max(0, Math.floor((baseX - reach) / cellPx));
+    const gx1 = Math.min(cols - 1, Math.ceil((baseX + reach) / cellPx));
+    const gy0 = Math.max(0, Math.floor((baseY - reach) / cellPx));
+    const gy1 = Math.min(rows - 1, Math.ceil((baseY + reach) / cellPx));
+
+    for (let gy = gy0; gy <= gy1; gy++) {
+      const py = (gy + 0.5) * cellPx;
+      for (let gx = gx0; gx <= gx1; gx++) {
+        const px = (gx + 0.5) * cellPx;
+        const rx = px - baseX;
+        const ry = py - baseY;
+        const lx = rx * cosA + ry * sinA;
+        const ly = -rx * sinA + ry * cosA;
+
+        const u = lx / effLen;
+        if (u < 0 || u > 1) continue;
+
+        const arch = Math.sin(u * Math.PI) * (effW * (narrow ? 0.25 : 0.36)) * (side < 0 ? 1 : -1);
+        const signedV = (ly - arch) * (side < 0 ? -1 : 1);
+        const halfW = effW * Math.pow(Math.sin(u * Math.PI), narrow ? 0.85 : 0.72) * (1.04 - 0.16 * u);
+        if (halfW < 1) continue;
+
+        const vNorm = signedV / halfW;
+        if (Math.abs(vNorm) > 1.02) continue;
+
+        const h = cellHash(gx, gy);
+        const b = bayer(gx, gy);
+
+        // Checkerboard shadow underside
+        if (vNorm > 0.42) {
+          const shade = (vNorm - 0.42) / 0.62;
+          if ((gx + gy) % 2 === 0 && shade + 0.22 > b) {
+            drawTileAt(ctx, atlasObj, gx, gy, h > 0.85 ? "ink_dot" : "ink_solid");
+          } else if (shade < 0.55 && h > 0.3) {
+            drawTileAt(ctx, atlasObj, gx, gy, side < 0 ? "leaf_c" : "leaf_i");
+          }
+          continue;
+        }
+        // Highlight upper ridge
+        if (vNorm < -0.54 && u > 0.14 && u < 0.84 && h > 0.7) {
+          drawTileAt(ctx, atlasObj, gx, gy, "stemHi_solid");
+          continue;
+        }
+        if (upright && Math.abs(vNorm) < 0.38) {
+          drawTileAt(ctx, atlasObj, gx, gy, h > 0.45 ? "leaf_bar" : "leaf_i");
+          continue;
+        }
+
+        const tw = ((gx * 11 + gy * 17 + shimmerTick) % 37 === 0);
+        if (side < 0) {
+          drawTileAt(ctx, atlasObj, gx, gy, tw || h > 0.55 ? "leaf_c" : h > 0.25 ? "leaf_o" : "leaf_dot");
+        } else {
+          drawTileAt(ctx, atlasObj, gx, gy, tw || h > 0.52 ? "leaf_d" : h > 0.25 ? "leaf_i" : "leaf_dot");
+        }
+      }
+    }
+  }
+
+  /* ==========================================================================
+     10 SPECIES PROCEDURAL MATRIX RENDERERS
+     Each receives a normalized stem context: { fx, fy, R, stemBotX, stemBotY,
+     elapsed, sway, shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave }
+     ========================================================================== */
+
+  // Helper for common petal head loop
+  function forEachCellInBox(cx, cy, rx, ry, cellPx, cols, rows, fn) {
+    const gx0 = Math.max(0, Math.floor((cx - rx) / cellPx));
+    const gx1 = Math.min(cols - 1, Math.ceil((cx + rx) / cellPx));
+    const gy0 = Math.max(0, Math.floor((cy - ry) / cellPx));
+    const gy1 = Math.min(rows - 1, Math.ceil((cy + ry) / cellPx));
+    for (let gy = gy0; gy <= gy1; gy++) {
+      const py = (gy + 0.5) * cellPx;
+      for (let gx = gx0; gx <= gx1; gx++) {
+        const px = (gx + 0.5) * cellPx;
+        fn(gx, gy, px, py);
+      }
+    }
+  }
+
+  function applyWaveOrCursor(px, py, cx, cy, R, wave, cursorX, cursorY, elapsed, gx, gy) {
+    const dist = Math.hypot(px - cx, py - cy);
+    const waveHit = wave.radius > 0 && Math.abs(dist - wave.radius) < R * 0.08 && wave.alpha > 0.1;
+    const cursorNear = Math.hypot(px - cursorX, py - cursorY) < R * 0.34;
+    const tw = cursorNear
+      ? ((gx * 5 + gy * 11 + Math.floor(elapsed * 12)) % 5 === 0)
+      : ((gx * 13 + gy * 7 + Math.floor(elapsed * 3.5)) % 41 === 0);
+    return { dist, waveHit, cursorNear, tw };
+  }
+
+  /* ------------------------------------------------------------------------
+     01. ROSE — Concentric layered spiral petals, dense (@, x, c) center -> (o, •)
+     ------------------------------------------------------------------------ */
+  function renderRose(ctx, atlas, s) {
+    const { fx, fy, R, stemBotX, stemBotY, elapsed, sway, shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    const stemP = easeOutCubic(clamp((elapsed - 0.08) / 1.25, 0, 1));
+    const leafP = easeOutBack(clamp((elapsed - 0.85) / 1.25, 0, 1));
+    const bloomT = elapsed - 1.25;
+
+    rasterizeCurvedStem(ctx, atlas, {
+      x0: stemBotX, y0: stemBotY, x1: fx, y1: fy + R * 0.25,
+      bow: R * 0.06, halfW: R * 0.052, growP: stemP, cellPx, cols, rows, shimmerTick
+    });
+
+    const attachY = lerp(stemBotY, fy + R * 0.25, 0.38);
+    const attachX = lerp(stemBotX, fx, 0.38) + Math.sin(0.38 * Math.PI) * R * 0.06;
+    rasterizeLeaf(ctx, atlas, {
+      baseX: attachX - R * 0.02, baseY: attachY, side: -1, len: R * 0.88, maxW: R * 0.26,
+      restAngle: Math.PI + 0.24, startAngle: Math.PI + 0.78, growP: leafP, sway, cellPx, cols, rows, shimmerTick
+    });
+    rasterizeLeaf(ctx, atlas, {
+      baseX: attachX + R * 0.02, baseY: attachY - R * 0.08, side: 1, len: R * 0.84, maxW: R * 0.25,
+      restAngle: -0.26, startAngle: -0.78, growP: clamp(leafP - 0.08, 0, 1.1), sway, cellPx, cols, rows, shimmerTick
+    });
+
+    if (bloomT < -0.1) return;
+
+    // Generate 3 concentric Fibonacci spiral rings of cupped rose petals
+    const petals = [];
+    const ringConfigs = [
+      // Outer wide lush petals (ring 0)
+      { count: 7, rad: 0.98, wid: 0.74, delay: 0.28, ring: 0, phase: 0.2 },
+      // Mid overlapping cup petals (ring 1)
+      { count: 6, rad: 0.68, wid: 0.62, delay: 0.14, ring: 1, phase: 0.75 },
+      // Inner tight spiral petals (ring 2)
+      { count: 5, rad: 0.42, wid: 0.48, delay: 0.0, ring: 2, phase: 1.3 }
+    ];
+
+    ringConfigs.forEach((rc) => {
+      for (let i = 0; i < rc.count; i++) {
+        const raw = clamp((bloomT - rc.delay - i * 0.055) / 1.95, 0, 1);
+        const open = easeOutQuint(raw);
+        const baseA = rc.phase + (i / rc.count) * Math.PI * 2 + sway * (0.7 + (2 - rc.ring) * 0.2);
+        // Spiral unfurl twist
+        const a = baseA - (1 - open) * 0.55;
+        petals.push({
+          ring: rc.ring,
+          open,
+          angle: a,
+          cosA: Math.cos(a),
+          sinA: Math.sin(a),
+          distOff: R * rc.rad * (0.14 + 0.34 * open),
+          rx: R * rc.rad * (0.28 + 0.40 * open),
+          ry: R * rc.wid * (0.26 + 0.36 * open)
+        });
+      }
+    });
+
+    const coreOpen = easeOutCubic(clamp(bloomT / 1.2, 0, 1));
+    const reach = R * 1.18;
+
+    forEachCellInBox(fx, fy, reach, reach, cellPx, cols, rows, (gx, gy, px, py) => {
+      const dx = px - fx;
+      const dy = py - fy;
+      const { dist, waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      if (dist > reach) return;
+      const h = cellHash(gx, gy);
+      const b = bayer(gx, gy);
+
+      // Tight swirling heart of the rose
+      const coreR = R * 0.24 * coreOpen;
+      if (dist < coreR) {
+        const theta = Math.atan2(dy, dx);
+        const spiral = Math.sin(theta * 3 + (dist / Math.max(1, coreR)) * 7.5);
+        if (waveHit && h > 0.55) {
+          drawTileAt(ctx, atlas, gx, gy, "stemHi_solid");
+        } else if (spiral > 0.35) {
+          drawTileAt(ctx, atlas, gx, gy, h > 0.45 ? "core_at" : "core_solid");
+        } else if (spiral > -0.25) {
+          drawTileAt(ctx, atlas, gx, gy, h > 0.4 ? "p3_at" : "p3_x");
+        } else {
+          drawTileAt(ctx, atlas, gx, gy, "ink_solid");
+        }
+        return;
+      }
+
+      // Check rings from inner (highest priority) -> outer
+      for (let i = petals.length - 1; i >= 0; i--) {
+        const p = petals[i];
+        if (p.open < 0.03) continue;
+        // Center of cupped petal ellipse shifted outward along petal angle
+        const pcx = fx + p.cosA * p.distOff;
+        const pcy = fy + p.sinA * p.distOff;
+        const rx = px - pcx;
+        const ry = py - pcy;
+        // Local coords: lx radial outward, ly tangential
+        const lx = rx * p.cosA + ry * p.sinA;
+        const ly = -rx * p.sinA + ry * p.cosA;
+
+        // Rose petal cupped silhouette (slightly heart/scalloped outer rim)
+        const nx = lx / p.rx;
+        const ny = ly / p.ry;
+        const d2 = nx * nx + ny * ny;
+        if (d2 > 1.04) continue;
+
+        const rEdge = Math.sqrt(d2);
+        // Dark curled lip outline between layered rings
+        if (rEdge > 0.87 && nx > -0.15) {
+          if ((gx + gy) % 2 === 0 && (rEdge - 0.84) * 5.2 > b) {
+            drawTileAt(ctx, atlas, gx, gy, p.ring === 0 ? "p2_dot" : "ink_solid");
+            return;
+          }
+        }
+        if (waveHit && h > 0.6) {
+          drawTileAt(ctx, atlas, gx, gy, "stemHi_solid");
+          return;
+        }
+
+        // High-density center glyphs (@, x, c) fading to soft outer edges (o, •)
+        if (p.ring === 2) {
+          drawTileAt(ctx, atlas, gx, gy, tw || h > 0.5 ? "p3_at" : h > 0.2 ? "p3_x" : "p1_c");
+        } else if (p.ring === 1) {
+          if (nx < -0.1) {
+            drawTileAt(ctx, atlas, gx, gy, h > 0.45 ? "p3_x" : "p1_at");
+          } else {
+            drawTileAt(ctx, atlas, gx, gy, tw || h > 0.52 ? "p1_c" : h > 0.22 ? "p1_x" : "p1_o");
+          }
+        } else {
+          // Outer ring fades softly to p2_o / p2_dot at rim
+          if (rEdge > 0.72) {
+            drawTileAt(ctx, atlas, gx, gy, h > 0.55 ? "p2_o" : h > 0.2 ? "p2_dot" : "p2_c");
+          } else if (nx < -0.15 && h > 0.35) {
+            drawTileAt(ctx, atlas, gx, gy, "p3_x");
+          } else {
+            drawTileAt(ctx, atlas, gx, gy, tw || h > 0.5 ? "p1_o" : h > 0.22 ? "p1_c" : "p1_dot");
+          }
+        }
+        return;
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     02. TULIP — Cup-shaped overlapping vertical petals, vertical line shading (|)
+     ------------------------------------------------------------------------ */
+  function renderTulip(ctx, atlas, s) {
+    const { fx, fy, R, stemBotX, stemBotY, elapsed, sway, shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    const stemP = easeOutCubic(clamp((elapsed - 0.08) / 1.2, 0, 1));
+    const leafP = easeOutBack(clamp((elapsed - 0.75) / 1.3, 0, 1));
+    const bloomP = easeOutQuint(clamp((elapsed - 1.15) / 2.2, 0, 1));
+
+    // Straight clean stem
+    rasterizeCurvedStem(ctx, atlas, {
+      x0: stemBotX, y0: stemBotY, x1: fx, y1: fy + R * 0.42,
+      bow: R * 0.03, halfW: R * 0.055, growP: stemP, cellPx, cols, rows, shimmerTick
+    });
+
+    // Tall vertical sword leaves hugging the tulip stem
+    const baseY = lerp(stemBotY, fy + R * 0.42, 0.12);
+    const baseX = lerp(stemBotX, fx, 0.12);
+    rasterizeLeaf(ctx, atlas, {
+      baseX: baseX - R * 0.03, baseY, side: -1, len: R * 1.38, maxW: R * 0.23,
+      restAngle: -Math.PI / 2 - 0.34, startAngle: -Math.PI / 2 - 0.1, growP: leafP,
+      sway, cellPx, cols, rows, shimmerTick, narrow: true, upright: true
+    });
+    rasterizeLeaf(ctx, atlas, {
+      baseX: baseX + R * 0.03, baseY: baseY - R * 0.04, side: 1, len: R * 1.32, maxW: R * 0.22,
+      restAngle: -Math.PI / 2 + 0.32, startAngle: -Math.PI / 2 + 0.08, growP: clamp(leafP - 0.1, 0, 1.1),
+      sway, cellPx, cols, rows, shimmerTick, narrow: true, upright: true
+    });
+
+    if (bloomP <= 0.02) return;
+
+    const cupBaseY = fy + R * 0.44;
+    const cupH = R * 1.16 * (0.28 + 0.72 * bloomP);
+    const cupW = R * 0.78 * (0.34 + 0.66 * bloomP);
+    const spread = 0.08 + 0.26 * bloomP;
+
+    // 5 vertical tulip petals (back 2 peeking + left/right flanking + front hero cup)
+    const tulipPetals = [
+      { ang: -Math.PI / 2 - spread * 0.65, h: cupH * 1.03, w: cupW * 0.56, kind: "back",  layer: 0 },
+      { ang: -Math.PI / 2 + spread * 0.65, h: cupH * 1.03, w: cupW * 0.56, kind: "back",  layer: 0 },
+      { ang: -Math.PI / 2 - spread * 1.18, h: cupH * 0.96, w: cupW * 0.58, kind: "sideL", layer: 1 },
+      { ang: -Math.PI / 2 + spread * 1.18, h: cupH * 0.96, w: cupW * 0.58, kind: "sideR", layer: 1 },
+      { ang: -Math.PI / 2,                 h: cupH * 0.98, w: cupW * 0.64, kind: "front", layer: 2 }
+    ].map((p) => {
+      const a = p.ang + sway * 0.85;
+      return { ...p, cosA: Math.cos(a), sinA: Math.sin(a) };
+    });
+
+    forEachCellInBox(fx, fy - R * 0.1, R * 1.05, R * 1.25, cellPx, cols, rows, (gx, gy, px, py) => {
+      const dx = px - fx;
+      const dy = py - cupBaseY;
+      const { waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      const h = cellHash(gx, gy);
+      const b = bayer(gx, gy);
+
+      for (let i = tulipPetals.length - 1; i >= 0; i--) {
+        const p = tulipPetals[i];
+        const lx = dx * p.cosA + dy * p.sinA;
+        const ly = -dx * p.sinA + dy * p.cosA;
+
+        const u = lx / p.h;
+        if (u < 0 || u > 1) continue;
+
+        // Classic tulip goblet profile: rounded plump belly tapering cleanly to a soft pointed tip
+        const belly = Math.pow(Math.sin(u * Math.PI), 0.58) * (1.12 - 0.34 * u);
+        const halfW = p.w * 0.5 * belly;
+        if (halfW < 1) continue;
+        const vNorm = ly / halfW;
+        const av = Math.abs(vNorm);
+        if (av > 1.02) continue;
+
+        // Crisp dark outline along tulip petal contours
+        if (av > 0.86 || u > 0.93) {
+          if (av > 0.90 || u > 0.95 || (gx + gy) % 2 === 0) {
+            drawTileAt(ctx, atlas, gx, gy, "ink_solid");
+            return;
+          }
+        }
+        if (waveHit && h > 0.6) {
+          drawTileAt(ctx, atlas, gx, gy, "core_solid");
+          return;
+        }
+
+        if (p.kind === "back") {
+          // Deep shaded inner petals
+          if (u < 0.45 && b < 0.7) {
+            drawTileAt(ctx, atlas, gx, gy, "core_solid");
+          } else {
+            drawTileAt(ctx, atlas, gx, gy, h > 0.42 ? "p3_bar" : "p3_x");
+          }
+        } else if (p.kind === "front") {
+          // Signature vertical line-pattern shading (|) on central cup!
+          if (av < 0.42 && u > 0.15 && u < 0.82) {
+            drawTileAt(ctx, atlas, gx, gy, tw ? "p2_o" : "p2_bar");
+          } else if (u < 0.22) {
+            drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "p3_bar" : "p1_bar");
+          } else {
+            drawTileAt(ctx, atlas, gx, gy, h > 0.38 ? "p1_bar" : h > 0.18 ? "p1_c" : "p2_o");
+          }
+        } else {
+          // Left & right flanking cup petals
+          const shadowSide = (p.kind === "sideL" && vNorm > 0.25) || (p.kind === "sideR" && vNorm < -0.25);
+          if (shadowSide) {
+            drawTileAt(ctx, atlas, gx, gy, h > 0.45 ? "p3_bar" : "p3_x");
+          } else if (av < 0.55) {
+            drawTileAt(ctx, atlas, gx, gy, h > 0.35 ? "p1_bar" : "p1_o");
+          } else {
+            drawTileAt(ctx, atlas, gx, gy, tw ? "p2_c" : "p2_bar");
+          }
+        }
+        return;
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     03. CALLA LILY — Sweeping asymmetrical ivory funnel spathe + golden spadix (1, •)
+     ------------------------------------------------------------------------ */
+  function renderCallaLily(ctx, atlas, s) {
+    const { fx, fy, R, stemBotX, stemBotY, elapsed, sway, shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    const stemP = easeOutCubic(clamp((elapsed - 0.08) / 1.25, 0, 1));
+    const leafP = easeOutBack(clamp((elapsed - 0.8) / 1.3, 0, 1));
+    const bloomP = easeOutQuint(clamp((elapsed - 1.15) / 2.25, 0, 1));
+
+    // Graceful sweeping stem
+    rasterizeCurvedStem(ctx, atlas, {
+      x0: stemBotX, y0: stemBotY, x1: fx - R * 0.04, y1: fy + R * 0.46,
+      bow: -R * 0.10, halfW: R * 0.058, growP: stemP, cellPx, cols, rows, shimmerTick
+    });
+
+    // Sweeping basal leaf on one side
+    const lY = lerp(stemBotY, fy + R * 0.46, 0.24);
+    const lX = lerp(stemBotX, fx - R * 0.04, 0.24) - Math.sin(0.24 * Math.PI) * R * 0.10;
+    rasterizeLeaf(ctx, atlas, {
+      baseX: lX + R * 0.03, baseY: lY, side: 1, len: R * 1.18, maxW: R * 0.32,
+      restAngle: -0.58, startAngle: -1.1, growP: leafP, sway, cellPx, cols, rows, shimmerTick
+    });
+
+    if (bloomP <= 0.02) return;
+
+    const baseX = fx - R * 0.04;
+    const baseY = fy + R * 0.48;
+    const spatheH = R * 1.42 * (0.26 + 0.74 * bloomP);
+    const spatheW = R * 0.72 * (0.30 + 0.70 * bloomP);
+    const tilt = -0.14 + sway * 0.85;
+    const cosA = Math.cos(tilt);
+    const sinA = Math.sin(tilt);
+
+    forEachCellInBox(fx, fy - R * 0.15, R * 1.15, R * 1.35, cellPx, cols, rows, (gx, gy, px, py) => {
+      const rx = px - baseX;
+      const ry = py - baseY;
+      // Rotate so +u goes upward along the funnel
+      const lx = rx * cosA + ry * sinA;
+      const ly = -rx * sinA + ry * cosA;
+      const u = -ly / spatheH; // 0 at base -> 1 at soaring pointed tip
+      if (u < -0.02 || u > 1.02) return;
+
+      const { waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      const h = cellHash(gx, gy);
+      const b = bayer(gx, gy);
+
+      // Asymmetrical S-sweep centerline (flares left-to-right and curls into pointed apex)
+      const curveCenter =
+        Math.sin(u * Math.PI * 1.15) * spatheW * 0.22 +
+        Math.pow(u, 2.2) * spatheW * 0.42;
+
+      // Central golden spadix column rising inside the funnel (visible u: 0.22 .. 0.76)
+      const spadixGrow = easeOutCubic(clamp((bloomP - 0.15) / 0.85, 0, 1));
+      const spadixTop = 0.22 + 0.56 * spadixGrow;
+      const spadixX = Math.sin(u * Math.PI * 0.8) * spatheW * 0.08 + u * spatheW * 0.05;
+      const spadixHalfW = R * 0.072 * (1 - u * 0.28);
+
+      // Front overlapping lip wraps across the lower base (u < 0.34)
+      const inSpadix = u >= 0.26 && u <= spadixTop && Math.abs(lx - spadixX) <= spadixHalfW;
+
+      // Funnel width envelope: narrow chalice base, generous flared throat at u=0.58, sharp graceful tip at u=1
+      const leftEdge = curveCenter - spatheW * (0.14 + 0.62 * Math.pow(Math.sin(clamp(u, 0, 1) * Math.PI), 0.65) * (1.1 - 0.45 * u));
+      const rightEdge = curveCenter + spatheW * (0.16 + 0.50 * Math.pow(Math.sin(clamp(u, 0, 1) * Math.PI), 0.72) * (1.05 - 0.25 * u));
+
+      // Front wrapping funnel lip (curves diagonally across the lower belly!)
+      const frontLipY = 0.34 + 0.14 * Math.sin(((lx - leftEdge) / Math.max(1, rightEdge - leftEdge)) * Math.PI);
+      const inFrontWrap = u <= frontLipY && lx >= leftEdge && lx <= rightEdge;
+
+      if (inSpadix && !inFrontWrap) {
+        if (waveHit && h > 0.5) {
+          drawTileAt(ctx, atlas, gx, gy, "stemHi_solid");
+        } else {
+          drawTileAt(ctx, atlas, gx, gy, tw || h > 0.48 ? "core_1" : h > 0.22 ? "core_dot" : "core_solid");
+        }
+        return;
+      }
+
+      if (lx < leftEdge || lx > rightEdge) return;
+
+      const tSpan = (lx - leftEdge) / Math.max(1, rightEdge - leftEdge); // 0 left .. 1 right
+      const edgeDist = Math.min(tSpan, 1 - tSpan, u, 1 - u);
+
+      // Crisp graphic silhouette outline
+      if (edgeDist < 0.065) {
+        if ((gx + gy) % 2 === 0 || edgeDist < 0.032) {
+          drawTileAt(ctx, atlas, gx, gy, "ink_solid");
+          return;
+        }
+      }
+
+      if (waveHit && h > 0.58) {
+        drawTileAt(ctx, atlas, gx, gy, "core_dot");
+        return;
+      }
+
+      // Inner funnel throat shadow behind the spadix!
+      const inThroat = !inFrontWrap && u > 0.26 && u < 0.68 && Math.abs(lx - spadixX) < spadixHalfW * 2.7;
+      if (inThroat) {
+        const throatDepth = 1 - Math.abs(lx - spadixX) / (spadixHalfW * 2.7);
+        if (throatDepth > b * 0.95) {
+          drawTileAt(ctx, atlas, gx, gy, (gx + gy) % 2 === 0 ? "ink_dot" : "p3_o");
+        } else {
+          drawTileAt(ctx, atlas, gx, gy, "p3_bar");
+        }
+        return;
+      }
+
+      // Diagonal fold crease where front wrap meets back spathe
+      if (Math.abs(u - frontLipY) < 0.045) {
+        drawTileAt(ctx, atlas, gx, gy, (gx + gy) % 2 === 0 ? "ink_solid" : "p1_o");
+        return;
+      }
+
+      // Luminous cream/white spathe shading
+      if (u < 0.14) {
+        drawTileAt(ctx, atlas, gx, gy, h > 0.45 ? "p3_o" : "leaf_dot");
+      } else if (tSpan > 0.62 || u > 0.72) {
+        drawTileAt(ctx, atlas, gx, gy, tw || h > 0.5 ? "p2_o" : h > 0.2 ? "p2_dot" : "p2_solid");
+      } else {
+        drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "p1_c" : h > 0.22 ? "p1_o" : "p1_dot");
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     04. MAGNOLIA — Broad cupped goblet petals, soft pink-to-cream, dark woody branch
+     ------------------------------------------------------------------------ */
+  function renderMagnolia(ctx, atlas, s) {
+    const { fx, fy, R, stemBotX, stemBotY, elapsed, sway, shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    const stemP = easeOutCubic(clamp((elapsed - 0.08) / 1.25, 0, 1));
+    const bloomT = elapsed - 1.1;
+
+    // Dark woody forked branch stem
+    rasterizeCurvedStem(ctx, atlas, {
+      x0: stemBotX - R * 0.12, y0: stemBotY, x1: fx, y1: fy + R * 0.32,
+      bow: R * 0.14, halfW: R * 0.062, growP: stemP, cellPx, cols, rows, shimmerTick, woody: true
+    });
+    // Small secondary woody twig with an unopened magnolia bud
+    const twigP = easeOutCubic(clamp((elapsed - 0.75) / 1.1, 0, 1));
+    const branchY = lerp(stemBotY, fy + R * 0.32, 0.44);
+    const branchX = lerp(stemBotX - R * 0.12, fx, 0.44) + Math.sin(0.44 * Math.PI) * R * 0.14;
+    rasterizeCurvedStem(ctx, atlas, {
+      x0: branchX, y0: branchY, x1: branchX + R * 0.62, y1: branchY - R * 0.36,
+      bow: -R * 0.08, halfW: R * 0.038, growP: twigP, cellPx, cols, rows, shimmerTick, woody: true
+    });
+
+    if (bloomT < -0.1) return;
+
+    const cupY = fy + R * 0.32;
+    // Broad goblet-like magnolia tepals (back spreading chalice + inner upright bowl)
+    const tepals = [
+      { delta: -1.18, len: 1.02, wid: 0.56, delay: 0.08, layer: 0 },
+      { delta:  1.18, len: 1.02, wid: 0.56, delay: 0.10, layer: 0 },
+      { delta: -0.68, len: 1.12, wid: 0.62, delay: 0.02, layer: 1 },
+      { delta:  0.68, len: 1.12, wid: 0.62, delay: 0.04, layer: 1 },
+      { delta:  0.00, len: 1.18, wid: 0.64, delay: 0.00, layer: 1 },
+      { delta: -0.36, len: 0.94, wid: 0.58, delay: 0.24, layer: 2 },
+      { delta:  0.36, len: 0.94, wid: 0.58, delay: 0.26, layer: 2 },
+      { delta:  0.02, len: 0.86, wid: 0.56, delay: 0.34, layer: 3 }
+    ].map((t) => {
+      const raw = clamp((bloomT - t.delay) / 2.1, 0, 1);
+      const open = easeOutQuint(raw);
+      const ang = -Math.PI / 2 + t.delta * (0.14 + 0.86 * open) + sway * 0.75;
+      return {
+        ...t,
+        open,
+        cosA: Math.cos(ang),
+        sinA: Math.sin(ang),
+        effLen: R * t.len * (0.24 + 0.76 * open),
+        effWid: R * t.wid * (0.30 + 0.70 * easeOutCubic(raw))
+      };
+    });
+
+    forEachCellInBox(fx, fy - R * 0.12, R * 1.25, R * 1.25, cellPx, cols, rows, (gx, gy, px, py) => {
+      const dx = px - fx;
+      const dy = py - cupY;
+      const { waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      const h = cellHash(gx, gy);
+      const b = bayer(gx, gy);
+
+      for (let i = tepals.length - 1; i >= 0; i--) {
+        const p = tepals[i];
+        if (p.open < 0.03) continue;
+        const lx = dx * p.cosA + dy * p.sinA;
+        const ly = -dx * p.sinA + dy * p.cosA;
+        const u = lx / p.effLen;
+        if (u < 0 || u > 1) continue;
+
+        // Spoon-shaped cupped goblet petal (wide middle/upper, rounded apex)
+        const halfW = p.effWid * 0.5 * Math.pow(Math.sin(u * Math.PI), 0.62) * (0.72 + 0.42 * u);
+        if (halfW < 1) continue;
+        const av = Math.abs(ly / halfW);
+        if (av > 1.02) continue;
+
+        if (av > 0.89 || u > 0.94) {
+          if ((gx + gy) % 2 === 0 && h > 0.25) {
+            drawTileAt(ctx, atlas, gx, gy, "ink_solid");
+            return;
+          }
+        }
+        if (waveHit && h > 0.58) {
+          drawTileAt(ctx, atlas, gx, gy, "core_solid");
+          return;
+        }
+
+        // Soft pink-to-cream radial gradient from goblet base (u=0) -> creamy tips (u=1)!
+        if (u < 0.28) {
+          if (u < 0.14 && b < 0.65) {
+            drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "p3_x" : "p3_o");
+          } else {
+            drawTileAt(ctx, atlas, gx, gy, h > 0.48 ? "p3_o" : "p1_c");
+          }
+        } else if (u < 0.60) {
+          drawTileAt(ctx, atlas, gx, gy, tw || h > 0.5 ? "p1_o" : h > 0.24 ? "p1_c" : "p1_dot");
+        } else {
+          drawTileAt(ctx, atlas, gx, gy, h > 0.52 ? "p2_o" : h > 0.22 ? "p2_dot" : "p2_solid");
+        }
+        return;
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     05. PLUMERIA / FRANGIPANI — 5-petal pinwheel, golden core -> crisp white tips
+     ------------------------------------------------------------------------ */
+  function renderPlumeria(ctx, atlas, s) {
+    const { fx, fy, R, stemBotX, stemBotY, elapsed, sway, shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    const stemP = easeOutCubic(clamp((elapsed - 0.08) / 1.2, 0, 1));
+    const leafP = easeOutBack(clamp((elapsed - 0.8) / 1.25, 0, 1));
+    const bloomP = easeOutQuint(clamp((elapsed - 1.15) / 2.2, 0, 1));
+
+    rasterizeCurvedStem(ctx, atlas, {
+      x0: stemBotX, y0: stemBotY, x1: fx, y1: fy + R * 0.22,
+      bow: R * 0.05, halfW: R * 0.058, growP: stemP, cellPx, cols, rows, shimmerTick
+    });
+
+    const aY = lerp(stemBotY, fy + R * 0.22, 0.34);
+    const aX = lerp(stemBotX, fx, 0.34) + Math.sin(0.34 * Math.PI) * R * 0.05;
+    rasterizeLeaf(ctx, atlas, {
+      baseX: aX - R * 0.02, baseY: aY, side: -1, len: R * 0.96, maxW: R * 0.28,
+      restAngle: Math.PI + 0.14, startAngle: Math.PI + 0.72, growP: leafP, sway, cellPx, cols, rows, shimmerTick
+    });
+    rasterizeLeaf(ctx, atlas, {
+      baseX: aX + R * 0.02, baseY: aY + R * 0.04, side: 1, len: R * 0.92, maxW: R * 0.27,
+      restAngle: -0.14, startAngle: -0.72, growP: clamp(leafP - 0.1, 0, 1.1), sway, cellPx, cols, rows, shimmerTick
+    });
+
+    if (bloomP <= 0.02) return;
+
+    // 5 pinwheel petals that unfurl with a subtle clockwise spin!
+    const spin = (1 - bloomP) * 0.75 + sway * 0.8;
+    const petals = [];
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI * 2) / 5 + spin;
+      petals.push({
+        i,
+        cosA: Math.cos(a),
+        sinA: Math.sin(a),
+        len: R * 1.06 * (0.24 + 0.76 * bloomP),
+        wid: R * 0.56 * (0.30 + 0.70 * bloomP)
+      });
+    }
+
+    const reach = R * 1.18;
+    forEachCellInBox(fx, fy, reach, reach, cellPx, cols, rows, (gx, gy, px, py) => {
+      const dx = px - fx;
+      const dy = py - fy;
+      const { dist, waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      if (dist > reach) return;
+      const h = cellHash(gx, gy);
+      const b = bayer(gx, gy);
+
+      // Pinwheel eye center
+      if (dist < R * 0.13 * bloomP) {
+        drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "coreAlt_x" : "core_1");
+        return;
+      }
+
+      // Check 5 petals — true cyclic pinwheel overlap!
+      // Each petal's trailing half (v < 0) tucks underneath its clockwise neighbor.
+      let chosen = null;
+      let bestScore = -999;
+
+      for (let i = 0; i < 5; i++) {
+        const p = petals[i];
+        const lx = dx * p.cosA + dy * p.sinA;
+        const ly = -dx * p.sinA + dy * p.cosA;
+        const u = lx / p.len;
+        if (u < 0.02 || u > 1.02) continue;
+
+        // Asymmetric pinwheel teardrop curve (swept slightly to one side)
+        const sweep = Math.sin(u * Math.PI) * p.wid * 0.14;
+        const halfW = p.wid * 0.5 * Math.pow(Math.sin(clamp(u, 0, 1) * Math.PI), 0.58) * (0.65 + 0.48 * u);
+        const vNorm = (ly - sweep) / Math.max(1, halfW);
+        if (Math.abs(vNorm) > 1.02) continue;
+
+        // Leading edge (vNorm > 0) sits ON TOP of trailing edge (vNorm < 0) -> authentic pinwheel!
+        const zScore = vNorm + u * 0.15;
+        if (zScore > bestScore) {
+          bestScore = zScore;
+          chosen = { u, vNorm };
+        }
+      }
+
+      if (!chosen) return;
+
+      const { u, vNorm } = chosen;
+      const av = Math.abs(vNorm);
+
+      // Subtle curled edge outline (stronger on the leading rolled edge vNorm > 0.82)
+      if ((vNorm > 0.84 || av > 0.92 || u > 0.95) && ((gx + gy) % 2 === 0 || vNorm > 0.90)) {
+        drawTileAt(ctx, atlas, gx, gy, "ink_solid");
+        return;
+      }
+      if (waveHit && h > 0.6) {
+        drawTileAt(ctx, atlas, gx, gy, "core_solid");
+        return;
+      }
+
+      // Golden-yellow warm core radiating cleanly into crisp white tips!
+      const glow = u + (vNorm < 0 ? 0.08 : -0.04);
+      if (glow < 0.26) {
+        drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "core_1" : "core_solid");
+      } else if (glow < 0.50) {
+        const mix = (glow - 0.26) / 0.24;
+        if (mix < b) {
+          drawTileAt(ctx, atlas, gx, gy, tw ? "p3_plus" : h > 0.45 ? "p3_x" : "p3_o");
+        } else {
+          drawTileAt(ctx, atlas, gx, gy, "p1_o");
+        }
+      } else {
+        drawTileAt(ctx, atlas, gx, gy, tw || h > 0.56 ? "p1_dot" : h > 0.24 ? "p1_o" : "p2_c");
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     06. DELPHINIUM — Tall vertical spire stacked with ruffled violet-blue florets
+     ------------------------------------------------------------------------ */
+  function renderDelphinium(ctx, atlas, s) {
+    const { fx, fy, R, stemBotX, stemBotY, elapsed, sway, shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    const stemP = easeOutCubic(clamp((elapsed - 0.05) / 1.35, 0, 1));
+    const leafP = easeOutBack(clamp((elapsed - 0.7) / 1.2, 0, 1));
+    const bloomT = elapsed - 0.95;
+
+    const spireTopY = fy - R * 0.92;
+    const spireBotY = fy + R * 0.58;
+
+    rasterizeCurvedStem(ctx, atlas, {
+      x0: stemBotX, y0: stemBotY, x1: fx, y1: spireTopY + R * 0.08,
+      bow: R * 0.04, halfW: R * 0.048, growP: stemP, cellPx, cols, rows, shimmerTick
+    });
+
+    // Basal foliage near bottom of spire
+    const bY = lerp(stemBotY, spireBotY, 0.35);
+    const bX = lerp(stemBotX, fx, 0.35);
+    rasterizeLeaf(ctx, atlas, {
+      baseX: bX - R * 0.02, baseY: bY, side: -1, len: R * 0.78, maxW: R * 0.25,
+      restAngle: Math.PI + 0.28, startAngle: Math.PI + 0.75, growP: leafP, sway, cellPx, cols, rows, shimmerTick
+    });
+    rasterizeLeaf(ctx, atlas, {
+      baseX: bX + R * 0.02, baseY: bY + R * 0.05, side: 1, len: R * 0.76, maxW: R * 0.24,
+      restAngle: -0.28, startAngle: -0.75, growP: clamp(leafP - 0.1, 0, 1.1), sway, cellPx, cols, rows, shimmerTick
+    });
+
+    if (bloomT < -0.1) return;
+
+    // Build 13 staggered florets stacked up the tall vertical spire (bottom blooms first!)
+    const florets = [];
+    const total = 13;
+    for (let i = 0; i < total; i++) {
+      const tH = i / (total - 1); // 0 bottom -> 1 top apex
+      const delay = tH * 1.15;
+      const open = easeOutBack(clamp((bloomT - delay) / 1.35, 0, 1));
+      const y = lerp(spireBotY, spireTopY, tH);
+      // Tapered architectural spire width (fuller at base, delicate buds at top)
+      const sideSpread = R * (0.24 * (1 - tH * 0.78));
+      const sideSign = i % 2 === 0 ? -1 : 1;
+      const swayShift = sway * R * (0.4 + tH * 0.7);
+      const x = fx + sideSign * sideSpread * (i % 3 === 0 ? 0.35 : 1.0) + swayShift;
+      const rad = R * (0.28 * (1 - tH * 0.56)) * clamp(open, 0, 1.06);
+      florets.push({ i, tH, x, y, rad, open, phase: i * 1.25 });
+    }
+
+    forEachCellInBox(fx, (spireTopY + spireBotY) * 0.5, R * 0.72, R * 1.08, cellPx, cols, rows, (gx, gy, px, py) => {
+      const { waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      const h = cellHash(gx, gy);
+
+      // Evaluate top-to-bottom or alternating overlap
+      for (let i = florets.length - 1; i >= 0; i--) {
+        const f = florets[i];
+        if (f.open < 0.04 || f.rad < 2) continue;
+        const dx = px - f.x;
+        const dy = py - f.y;
+        const d = Math.hypot(dx, dy);
+        if (d > f.rad * 1.15) continue;
+
+        const ang = Math.atan2(dy, dx);
+        // 5-lobed ruffled delphinium floret silhouette
+        const rShape = f.rad * (0.78 + 0.24 * Math.cos(5 * ang + f.phase));
+        if (d > rShape) continue;
+
+        const norm = d / Math.max(1, rShape);
+        // Crisp tiny white eye ("bee") at the center of open florets!
+        if (norm < 0.27 && f.tH < 0.88) {
+          drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "core_dot" : "core_solid");
+          return;
+        }
+        if (waveHit && h > 0.55) {
+          drawTileAt(ctx, atlas, gx, gy, "core_solid");
+          return;
+        }
+        if (norm > 0.85 && (gx + gy) % 2 === 0 && h > 0.4) {
+          drawTileAt(ctx, atlas, gx, gy, "p3_x");
+          return;
+        }
+
+        // Deep violet inner collar -> periwinkle ruffled lobes
+        if (norm < 0.52) {
+          drawTileAt(ctx, atlas, gx, gy, tw || h > 0.45 ? "p3_x" : "p3_o");
+        } else if (f.tH > 0.75) {
+          drawTileAt(ctx, atlas, gx, gy, h > 0.45 ? "p1_c" : "p2_o");
+        } else {
+          drawTileAt(ctx, atlas, gx, gy, tw || h > 0.52 ? "p1_o" : h > 0.24 ? "p1_c" : "p2_c");
+        }
+        return;
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     07. BIRD OF PARADISE (STRELITZIA) — Angular orange fan, cobalt tongue, boat bract
+     ------------------------------------------------------------------------ */
+  function renderStrelitzia(ctx, atlas, s) {
+    const { fx, fy, R, stemBotX, stemBotY, elapsed, sway, shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    const stemP = easeOutCubic(clamp((elapsed - 0.08) / 1.2, 0, 1));
+    const bractP = easeOutCubic(clamp((elapsed - 0.9) / 1.15, 0, 1));
+    const fanP = easeOutQuint(clamp((elapsed - 1.35) / 2.0, 0, 1));
+    const tongueP = easeOutBack(clamp((elapsed - 1.65) / 1.7, 0, 1));
+
+    const pivotX = fx - R * 0.26;
+    const pivotY = fy + R * 0.22;
+
+    // Architectural sturdy upright stalk
+    rasterizeCurvedStem(ctx, atlas, {
+      x0: stemBotX - R * 0.14, y0: stemBotY, x1: pivotX, y1: pivotY,
+      bow: -R * 0.04, halfW: R * 0.062, growP: stemP, cellPx, cols, rows, shimmerTick
+    });
+
+    // Broad banana-like basal leaf sweeping left
+    const leafP = easeOutBack(clamp((elapsed - 0.75) / 1.25, 0, 1));
+    const lY = lerp(stemBotY, pivotY, 0.26);
+    const lX = lerp(stemBotX - R * 0.14, pivotX, 0.26);
+    rasterizeLeaf(ctx, atlas, {
+      baseX: lX - R * 0.03, baseY: lY, side: -1, len: R * 1.12, maxW: R * 0.26,
+      restAngle: Math.PI + 0.56, startAngle: Math.PI + 1.0, growP: leafP, sway, cellPx, cols, rows, shimmerTick, upright: true
+    });
+
+    if (bractP <= 0.02) return;
+
+    // 4 sharp angular orange/amber fan petals rising upright like crane plumage
+    const fanSpecs = [
+      { ang: -Math.PI / 2 - 0.24, len: 1.08, wid: 0.25, offX: 0.14, delay: 0.0 },
+      { ang: -Math.PI / 2 + 0.02, len: 1.16, wid: 0.27, offX: 0.24, delay: 0.08 },
+      { ang: -Math.PI / 2 + 0.28, len: 1.02, wid: 0.24, offX: 0.34, delay: 0.16 },
+      { ang: -Math.PI / 2 + 0.52, len: 0.86, wid: 0.21, offX: 0.44, delay: 0.24 }
+    ].map((f) => {
+      const p = easeOutQuint(clamp((fanP - f.delay) / (1 - f.delay), 0, 1));
+      // Emerges up out of the boat bract!
+      const a = lerp(-0.18, f.ang, p) + sway * 0.75;
+      return {
+        ...f,
+        p,
+        ox: pivotX + R * f.offX,
+        oy: pivotY - R * 0.04,
+        cosA: Math.cos(a),
+        sinA: Math.sin(a),
+        effLen: R * f.len * (0.18 + 0.82 * p),
+        effWid: R * f.wid * (0.4 + 0.6 * p)
+      };
+    });
+
+    // Boat-shaped horizontal green-red bract pointing forward-right
+    const bractAng = -0.15 + sway * 0.4;
+    const bCos = Math.cos(bractAng);
+    const bSin = Math.sin(bractAng);
+    const bractLen = R * 1.24 * bractP;
+    const bractH = R * 0.26 * bractP;
+
+    // Vivid cobalt-blue arrow tongue thrusting forward-upward
+    const tongueAng = -0.52 + sway * 0.65;
+    const tCos = Math.cos(tongueAng);
+    const tSin = Math.sin(tongueAng);
+    const tOx = pivotX + R * 0.44;
+    const tOy = pivotY - R * 0.08;
+    const tLen = R * 0.86 * clamp(tongueP, 0, 1.05);
+    const tWid = R * 0.22 * clamp(tongueP, 0, 1.05);
+
+    forEachCellInBox(fx + R * 0.15, fy - R * 0.18, R * 1.32, R * 1.25, cellPx, cols, rows, (gx, gy, px, py) => {
+      const { waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      const h = cellHash(gx, gy);
+
+      // 1) Boat-shaped bract (foreground cradle!)
+      const brx = px - (pivotX - R * 0.08);
+      const bry = py - pivotY;
+      const blx = brx * bCos + bry * bSin;
+      const bly = -brx * bSin + bry * bCos;
+      const bu = blx / Math.max(1, bractLen);
+      if (bu >= 0 && bu <= 1) {
+        // Flat upper slit, deep curved boat belly underneath
+        const topY = -bractH * 0.16 * Math.sin(bu * Math.PI);
+        const botY = bractH * 1.02 * Math.pow(Math.sin(bu * Math.PI), 0.62) * (1.15 - 0.55 * bu);
+        if (bly >= topY && bly <= botY) {
+          const vRatio = (bly - topY) / Math.max(1, botY - topY);
+          if (vRatio < 0.26) {
+            // Crimson-red upper lip of the boat bract!
+            drawTileAt(ctx, atlas, gx, gy, h > 0.45 ? "bract_x" : "bract_solid");
+          } else if (vRatio > 0.82 && (gx + gy) % 2 === 0) {
+            drawTileAt(ctx, atlas, gx, gy, "ink_solid");
+          } else {
+            drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "leaf_d" : "leaf_i");
+          }
+          return;
+        }
+      }
+
+      // 2) Vivid cobalt-blue arrow tongue
+      if (tongueP > 0.04) {
+        const trx = px - tOx;
+        const try_ = py - tOy;
+        const tlx = trx * tCos + try_ * tSin;
+        const tly = -trx * tSin + try_ * tCos;
+        const tu = tlx / Math.max(1, tLen);
+        if (tu >= 0 && tu <= 1) {
+          const halfW = tWid * 0.5 * (1 - tu) * (0.5 + 0.8 * Math.min(1, tu * 3));
+          if (Math.abs(tly) <= halfW) {
+            if (Math.abs(tly) > halfW * 0.78 && (gx + gy) % 2 === 0) {
+              drawTileAt(ctx, atlas, gx, gy, "coreAlt_solid");
+            } else {
+              drawTileAt(ctx, atlas, gx, gy, tw || h > 0.5 ? "p3_1" : h > 0.2 ? "p3_x" : "p3_solid");
+            }
+            return;
+          }
+        }
+      }
+
+      // 3) Sharp angular orange/amber fan petals (`x`, `1`)
+      for (let i = fanSpecs.length - 1; i >= 0; i--) {
+        const f = fanSpecs[i];
+        if (f.p < 0.04) continue;
+        const rx = px - f.ox;
+        const ry = py - f.oy;
+        const lx = rx * f.cosA + ry * f.sinA;
+        const ly = -rx * f.sinA + ry * f.cosA;
+        const u = lx / f.effLen;
+        if (u < 0 || u > 1) continue;
+
+        // Sharp lance/spear architectural profile
+        const halfW = f.effWid * 0.5 * Math.sin(u * Math.PI) * (1.25 - 0.7 * u);
+        const av = Math.abs(ly / Math.max(1, halfW));
+        if (av > 1.02) continue;
+
+        if (av > 0.82 && (gx + gy) % 2 === 0) {
+          drawTileAt(ctx, atlas, gx, gy, "ink_solid");
+        } else if (waveHit && h > 0.55) {
+          drawTileAt(ctx, atlas, gx, gy, "p3_1");
+        } else if (u > 0.62) {
+          drawTileAt(ctx, atlas, gx, gy, tw || h > 0.45 ? "p2_c" : "p2_o");
+        } else {
+          drawTileAt(ctx, atlas, gx, gy, tw || h > 0.5 ? "p1_x" : h > 0.22 ? "p3_1" : "p1_solid");
+        }
+        return;
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     08. WATER HYACINTH — Upright lavender-lilac 6-petaled spike + peacock-eye diamond
+     ------------------------------------------------------------------------ */
+  function renderHyacinth(ctx, atlas, s) {
+    const { fx, fy, R, stemBotX, stemBotY, elapsed, sway, shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    const stemP = easeOutCubic(clamp((elapsed - 0.06) / 1.2, 0, 1));
+    const leafP = easeOutBack(clamp((elapsed - 0.72) / 1.25, 0, 1));
+    const bloomT = elapsed - 1.05;
+
+    const topY = fy - R * 0.62;
+    rasterizeCurvedStem(ctx, atlas, {
+      x0: stemBotX, y0: stemBotY, x1: fx, y1: topY + R * 0.2,
+      bow: R * 0.04, halfW: R * 0.056, growP: stemP, cellPx, cols, rows, shimmerTick
+    });
+
+    // Glossy rounded aquatic float leaves at the base
+    const lY = lerp(stemBotY, fy + R * 0.48, 0.30);
+    const lX = lerp(stemBotX, fx, 0.30);
+    rasterizeLeaf(ctx, atlas, {
+      baseX: lX - R * 0.03, baseY: lY, side: -1, len: R * 0.92, maxW: R * 0.36,
+      restAngle: Math.PI + 0.20, startAngle: Math.PI + 0.75, growP: leafP, sway, cellPx, cols, rows, shimmerTick
+    });
+    rasterizeLeaf(ctx, atlas, {
+      baseX: lX + R * 0.03, baseY: lY + R * 0.04, side: 1, len: R * 0.88, maxW: R * 0.35,
+      restAngle: -0.22, startAngle: -0.75, growP: clamp(leafP - 0.1, 0, 1.1), sway, cellPx, cols, rows, shimmerTick
+    });
+
+    if (bloomT < -0.1) return;
+
+    // 5 lush 6-petaled lilac blossoms arranged up an elegant spike, each with peacock-eye!
+    const blossoms = [
+      { ox: -0.34, oy:  0.26, sc: 0.78, delay: 0.00 },
+      { ox:  0.34, oy:  0.22, sc: 0.80, delay: 0.12 },
+      { ox: -0.26, oy: -0.22, sc: 0.74, delay: 0.24 },
+      { ox:  0.26, oy: -0.26, sc: 0.74, delay: 0.34 },
+      { ox:  0.00, oy: -0.62, sc: 0.72, delay: 0.46 }
+    ].map((b) => {
+      const open = easeOutQuint(clamp((bloomT - b.delay) / 1.7, 0, 1));
+      return {
+        cx: fx + R * b.ox + sway * R * (0.45 - b.oy * 0.5),
+        cy: fy + R * b.oy,
+        r: R * 0.56 * b.sc * (0.2 + 0.8 * open),
+        open
+      };
+    });
+
+    forEachCellInBox(fx, fy - R * 0.15, R * 1.15, R * 1.25, cellPx, cols, rows, (gx, gy, px, py) => {
+      const { waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      const h = cellHash(gx, gy);
+
+      for (let i = blossoms.length - 1; i >= 0; i--) {
+        const bl = blossoms[i];
+        if (bl.open < 0.04) continue;
+        const dx = px - bl.cx;
+        const dy = py - bl.cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > bl.r * 1.08) continue;
+
+        const ang = Math.atan2(dy, dx);
+        // 6-petaled orchid/hyacinth rosette; upper petal (around -PI/2) is slightly taller!
+        const upperBoost = Math.exp(-Math.pow(ang + Math.PI / 2, 2) * 3.5) * 0.26;
+        const lobe = 0.74 + 0.28 * Math.cos(6 * (ang + Math.PI / 2)) + upperBoost;
+        const rEdge = bl.r * lobe;
+        if (dist > rEdge) continue;
+
+        // Signature Peacock-Eye Motif on the upper petal (deep violet halo + bright yellow diamond core)!
+        const eyeX = bl.cx;
+        const eyeY = bl.cy - bl.r * 0.52;
+        const edx = (px - eyeX) / (bl.r * 0.26);
+        const edy = (py - eyeY) / (bl.r * 0.32);
+        const manhattan = Math.abs(edx) + Math.abs(edy); // crisp diamond shape!
+        const euclid = Math.hypot(edx, edy);
+
+        if (manhattan < 0.44) {
+          drawTileAt(ctx, atlas, gx, gy, h > 0.55 ? "core_1" : "core_solid");
+          return;
+        }
+        if (euclid < 0.92) {
+          drawTileAt(ctx, atlas, gx, gy, euclid < 0.68 ? "p3_at" : "p3_x");
+          return;
+        }
+
+        if (waveHit && h > 0.55) {
+          drawTileAt(ctx, atlas, gx, gy, "core_solid");
+          return;
+        }
+        if (dist < bl.r * 0.16) {
+          drawTileAt(ctx, atlas, gx, gy, "p3_o");
+          return;
+        }
+        if (dist / rEdge > 0.86 && (gx + gy) % 2 === 0 && h > 0.35) {
+          drawTileAt(ctx, atlas, gx, gy, "p2_dot");
+          return;
+        }
+
+        drawTileAt(ctx, atlas, gx, gy, tw || h > 0.5 ? "p1_o" : h > 0.24 ? "p1_c" : "p2_o");
+        return;
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     09. HIBISCUS — Wide ruffled 5-petal tropical bloom, crimson veins + golden stamen
+     ------------------------------------------------------------------------ */
+  function renderHibiscus(ctx, atlas, s) {
+    const { fx, fy, R, stemBotX, stemBotY, elapsed, sway, shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    const stemP = easeOutCubic(clamp((elapsed - 0.08) / 1.2, 0, 1));
+    const leafP = easeOutBack(clamp((elapsed - 0.8) / 1.25, 0, 1));
+    const bloomP = easeOutQuint(clamp((elapsed - 1.15) / 2.25, 0, 1));
+    const stamenP = easeOutBack(clamp((elapsed - 1.95) / 1.4, 0, 1));
+
+    rasterizeCurvedStem(ctx, atlas, {
+      x0: stemBotX, y0: stemBotY, x1: fx, y1: fy + R * 0.24,
+      bow: R * 0.06, halfW: R * 0.056, growP: stemP, cellPx, cols, rows, shimmerTick
+    });
+
+    const aY = lerp(stemBotY, fy + R * 0.24, 0.34);
+    const aX = lerp(stemBotX, fx, 0.34) + Math.sin(0.34 * Math.PI) * R * 0.06;
+    rasterizeLeaf(ctx, atlas, {
+      baseX: aX - R * 0.03, baseY: aY, side: -1, len: R * 0.94, maxW: R * 0.32,
+      restAngle: Math.PI + 0.18, startAngle: Math.PI + 0.74, growP: leafP, sway, cellPx, cols, rows, shimmerTick
+    });
+    rasterizeLeaf(ctx, atlas, {
+      baseX: aX + R * 0.03, baseY: aY + R * 0.02, side: 1, len: R * 0.90, maxW: R * 0.30,
+      restAngle: -0.18, startAngle: -0.74, growP: clamp(leafP - 0.1, 0, 1.1), sway, cellPx, cols, rows, shimmerTick
+    });
+
+    if (bloomP <= 0.02) return;
+
+    const petals = [];
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI * 2) / 5 + sway * 0.8;
+      petals.push({
+        i,
+        cosA: Math.cos(a),
+        sinA: Math.sin(a),
+        len: R * 1.14 * (0.22 + 0.78 * bloomP),
+        wid: R * 0.96 * (0.26 + 0.74 * bloomP)
+      });
+    }
+
+    // Prominent extended tropical stamen column arching upper-right!
+    const stAng = -0.62 + sway * 1.1;
+    const stLen = R * 0.88 * clamp(stamenP, 0, 1.04);
+    const stTipX = fx + Math.cos(stAng) * stLen;
+    const stTipY = fy + Math.sin(stAng) * stLen;
+
+    const reach = R * 1.28;
+    forEachCellInBox(fx, fy, reach, reach, cellPx, cols, rows, (gx, gy, px, py) => {
+      const dx = px - fx;
+      const dy = py - fy;
+      const { dist, waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      if (dist > reach) return;
+      const h = cellHash(gx, gy);
+      const b = bayer(gx, gy);
+
+      // 1) Prominent extended stamen column + golden pollen cluster at tip (foreground!)
+      if (stamenP > 0.05) {
+        const sCos = Math.cos(stAng);
+        const sSin = Math.sin(stAng);
+        const slx = dx * sCos + dy * sSin;
+        const sly = -dx * sSin + dy * sCos;
+        const archY = Math.sin(clamp(slx / Math.max(1, stLen), 0, 1) * Math.PI) * (-R * 0.08);
+        if (slx >= 0 && slx <= stLen && Math.abs(sly - archY) <= R * 0.048) {
+          drawTileAt(ctx, atlas, gx, gy, slx > stLen * 0.65 ? "core_1" : "p3_1");
+          return;
+        }
+        // Golden pollen dots halo around the upper third & tip of the stamen
+        const dTip = Math.hypot(px - stTipX, py - stTipY);
+        if (dTip < R * 0.18 && (h > 0.32 || dTip < R * 0.08)) {
+          drawTileAt(ctx, atlas, gx, gy, h > 0.52 ? "core_dot" : "core_solid");
+          return;
+        }
+      }
+
+      // 2) Wide ruffled 5-petal tropical bloom
+      let hit = null;
+      for (let i = 4; i >= 0; i--) {
+        const p = petals[i];
+        const lx = dx * p.cosA + dy * p.sinA;
+        const ly = -dx * p.sinA + dy * p.cosA;
+        const u = lx / p.len;
+        if (u < 0.02 || u > 1.04) continue;
+
+        // Generous wide fan petal with crepe-like ruffled outer margin
+        const ruffle = 1 + 0.09 * Math.sin(ly / (R * 0.08) + i * 1.7) * Math.pow(u, 1.5);
+        const halfW = p.wid * 0.5 * Math.pow(Math.sin(clamp(u, 0, 1) * Math.PI * 0.92), 0.55) * (0.45 + 0.68 * u) * ruffle;
+        const vNorm = ly / Math.max(1, halfW);
+        const av = Math.abs(vNorm);
+        const tipCap = u > 0.75 ? Math.pow((u - 0.75) / 0.28, 2) + av * av * 0.65 : av;
+        if (av > 1.02 || tipCap > 1.05) continue;
+
+        hit = { u, vNorm, av };
+        break;
+      }
+
+      if (!hit) return;
+      const { u, vNorm, av } = hit;
+
+      if (waveHit && h > 0.58) {
+        drawTileAt(ctx, atlas, gx, gy, "core_solid");
+        return;
+      }
+
+      // Deep crimson-magenta center throat + radiating petal veins!
+      const veinWave = Math.abs(Math.sin(vNorm * Math.PI * 3.5));
+      const isVein = u < 0.66 && veinWave < 0.22 && u > 0.16;
+      if (u < 0.28) {
+        drawTileAt(ctx, atlas, gx, gy, u < 0.15 ? "coreAlt_solid" : h > 0.45 ? "p3_at" : "p3_x");
+      } else if (isVein && (1 - u) > b * 0.65) {
+        drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "p3_plus" : "p3_x");
+      } else if (u > 0.76 || av > 0.80) {
+        drawTileAt(ctx, atlas, gx, gy, tw || h > 0.52 ? "p2_o" : h > 0.24 ? "p2_c" : "p2_dot");
+      } else {
+        drawTileAt(ctx, atlas, gx, gy, tw || h > 0.52 ? "p1_o" : h > 0.22 ? "p1_c" : "p1_dot");
+      }
+    });
+  }
+
+  const SPECIES_RENDERERS = {
+    rose: renderRose,
+    tulip: renderTulip,
+    calla_lily: renderCallaLily,
+    magnolia: renderMagnolia,
+    plumeria: renderPlumeria,
+    delphinium: renderDelphinium,
+    strelitzia: renderStrelitzia,
+    hyacinth: renderHyacinth,
+    hibiscus: renderHibiscus
+  };
+
+  /* ==========================================================================
+     AMBIENT TECH-BOTANICAL MATRIX DECORATIONS
+     ========================================================================== */
+  const DOT_GRIDS = [
+    { nx: 0.05, ny: 0.18, cols: 5, rows: 6 },
+    { nx: 0.04, ny: 0.52, cols: 5, rows: 4 },
+    { nx: 0.89, ny: 0.86, cols: 7, rows: 4 },
+    { nx: 0.76, ny: 0.12, cols: 5, rows: 2 }
+  ];
+
+  const STRIPE_PATCHES = [
+    { nx: 0.04, ny: 0.88, w: 8, h: 5 },
+    { nx: 0.91, ny: 0.62, w: 6, h: 4 }
+  ];
+
+  const FLOATING_MARKS = [
+    { nx: 0.18, ny: 0.15, tile: "cross_ink" },
+    { nx: 0.25, ny: 0.13, tile: "amb_sq" },
+    { nx: 0.11, ny: 0.34, tile: "cross_hi" },
+    { nx: 0.125, ny: 0.36, tile: "cross_hi" },
+    { nx: 0.84, ny: 0.16, tile: "cross_hi" },
+    { nx: 0.91, ny: 0.13, tile: "cross_ink" },
+    { nx: 0.925, ny: 0.13, tile: "cross_ink" },
+    { nx: 0.87, ny: 0.27, tile: "cross_hi" },
+    { nx: 0.92, ny: 0.25, tile: "amb_sq" },
+    { nx: 0.88, ny: 0.52, tile: "cross_ink" },
+    { nx: 0.14, ny: 0.94, tile: "amb_sq" },
+    { nx: 0.05, ny: 0.74, tile: "cross_ink" }
+  ];
+
+  /* Layered Alpine Wildflower Meadow Composition (Landing Hero — inspired by Tetons alpine meadow) */
+  const GARDEN_BED = [
+    // Midground lupine / spire row rising behind the foreground blooms
+    { species: "delphinium", nx: 0.05, ny: 0.65, sc: 0.44, delay: 0.04, botOff: -0.01, depth: 0.5 },
+    { species: "tulip",      nx: 0.28, ny: 0.72, sc: 0.36, delay: 0.24, botOff:  0.00, depth: 0.55 },
+    { species: "delphinium", nx: 0.42, ny: 0.74, sc: 0.34, delay: 0.34, botOff:  0.00, depth: 0.5 },
+    { species: "calla_lily", nx: 0.58, ny: 0.73, sc: 0.35, delay: 0.32, botOff:  0.00, depth: 0.52 },
+    { species: "tulip",      nx: 0.72, ny: 0.70, sc: 0.38, delay: 0.22, botOff:  0.01, depth: 0.55 },
+    { species: "delphinium", nx: 0.94, ny: 0.64, sc: 0.46, delay: 0.06, botOff:  0.01, depth: 0.5 },
+
+    // Foreground lush alpine wildflower row (irises/hyacinths, roses, lupines, hibiscus, plumeria)
+    { species: "hyacinth",   nx: 0.13, ny: 0.80, sc: 0.60, delay: 0.12, botOff: -0.02, depth: 1.0 },
+    { species: "rose",       nx: 0.25, ny: 0.86, sc: 0.54, delay: 0.26, botOff: -0.01, depth: 1.0 },
+    { species: "hibiscus",   nx: 0.38, ny: 0.89, sc: 0.46, delay: 0.38, botOff:  0.00, depth: 0.95 },
+    { species: "plumeria",   nx: 0.63, ny: 0.88, sc: 0.48, delay: 0.36, botOff:  0.01, depth: 0.95 },
+    { species: "hyacinth",   nx: 0.77, ny: 0.82, sc: 0.58, delay: 0.18, botOff:  0.01, depth: 1.0 },
+    { species: "strelitzia", nx: 0.89, ny: 0.78, sc: 0.54, delay: 0.14, botOff:  0.02, depth: 1.0 }
+  ];
+
+  /* Build Cached Pixel-Matrix Alpine Landscape Backdrop (Sky + Twin Snow Peaks + Pines + Lake + Distant Meadow) */
+  function buildAlpineBackdropCanvas(width, height, cellPx, dpr, paletteId) {
+    const pal = PALETTES[paletteId] || PALETTES.botanical;
+    const off = document.createElement("canvas");
+    off.width = Math.round(width * dpr);
+    off.height = Math.round(height * dpr);
+    const ctx = off.getContext("2d");
+    const s = Math.max(5, Math.round(cellPx * dpr));
+    const cols = Math.ceil(width / cellPx);
+    const rows = Math.ceil(height / cellPx);
+
+    // Palette-matched alpine hues
+    const scheme =
+      paletteId === "terminal_mono"
+        ? {
+            skyA: "#0D1510", skyB: "#101E15",
+            mtnDark: "#0E351E", mtnMid: "#14522E", mtnSnow: "#00FF66",
+            pine: "#0B2917", pineHi: "#1B6B3B",
+            lakeA: "#0B1E13", lakeB: "#113621", lakeHi: "#00CC52",
+            meadowA: "#0A2112", meadowB: "#123820",
+            flw: ["#00FF66", "#88FFB8", "#E8FFF0", "#00CC52"]
+          }
+        : paletteId === "cyanotype"
+          ? {
+              skyA: "#0F2537", skyB: "#14314A",
+              mtnDark: "#163B59", mtnMid: "#225780", mtnSnow: "#DFF5FF",
+              pine: "#113048", pineHi: "#2B6B9B",
+              lakeA: "#102C42", lakeB: "#1A4566", lakeHi: "#6CE4FF",
+              meadowA: "#12334C", meadowB: "#1C4D70",
+              flw: ["#4CE8FF", "#B5F2FF", "#FFFFFF", "#7FD8FF"]
+            }
+          : paletteId === "lavender_coral"
+            ? {
+                skyA: "#F7F4FA", skyB: "#EFE7F9",
+                mtnDark: "#534A78", mtnMid: "#9B89D4", mtnSnow: "#FFF9F4",
+                pine: "#252938", pineHi: "#9AE635",
+                lakeA: "#CFC3EC", lakeB: "#B9A9E4", lakeHi: "#F8E9F4",
+                meadowA: "#2D3633", meadowB: "#597A58",
+                flw: ["#C1A2FF", "#F98652", "#A3F024", "#FFF8F2", "#8E6CE6"]
+              }
+            : {
+                // Botanical Natural — inspired directly by the sunset Tetons & lupine/iris meadow photo!
+                skyA: "#F6F2F9", skyB: "#EFE3F4",
+                mtnDark: "#5B5D8E", mtnMid: "#8D8CB9", mtnSnow: "#FFF8F2",
+                pine: "#2D523A", pineHi: "#5B8E5E",
+                lakeA: "#B8B5D9", lakeB: "#9A9AC4", lakeHi: "#F6E7F2",
+                meadowA: "#3E6B47", meadowB: "#5C8F59",
+                flw: ["#7B3CE0", "#B996FC", "#F25A75", "#F98652", "#FFD447", "#FFFDF8", "#9D6BFF"]
+              };
+
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, off.width, off.height);
+
+    // Horizon anchors
+    const lakeTop = 0.50;
+    const lakeBot = 0.60;
+
+    // Mountain ridge height function (twin alpine peaks: left smaller pyramid + grand right Teton peak)
+    function ridgeY(nx) {
+      const p1 = 0.17 * Math.exp(-Math.pow((nx - 0.21) / 0.14, 2));
+      const p1s = 0.07 * Math.exp(-Math.pow((nx - 0.08) / 0.11, 2));
+      const p2 = 0.25 * Math.exp(-Math.pow((nx - 0.76) / 0.17, 2));
+      const p2s = 0.12 * Math.exp(-Math.pow((nx - 0.61) / 0.10, 2));
+      const crag = 0.018 * Math.sin(nx * 29) * Math.sin(nx * 11) + 0.009 * Math.cos(nx * 53);
+      return 0.455 - (p1 + p1s + p2 + p2s) + crag;
+    }
+
+    // Treeline silhouette right along far lake shore
+    function treeY(nx) {
+      const clump =
+        0.048 * Math.exp(-Math.pow((nx - 0.08) / 0.13, 2)) +
+        0.052 * Math.exp(-Math.pow((nx - 0.78) / 0.16, 2)) +
+        0.022 * Math.exp(-Math.pow((nx - 0.48) / 0.18, 2));
+      const pines = 0.014 * Math.abs(Math.sin(nx * 95 + Math.cos(nx * 31)));
+      return lakeTop - clump - pines;
+    }
+
+    const pad = Math.max(0.6, s * 0.08);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const fontSm = `500 ${Math.round(s * 0.62)}px "IBM Plex Mono", monospace`;
+    ctx.font = fontSm;
+
+    for (let gy = 0; gy < rows; gy++) {
+      const ny = (gy + 0.5) / rows;
+      const py = gy * s;
+
+      for (let gx = 0; gx < cols; gx++) {
+        const nx = (gx + 0.5) / cols;
+        const px = gx * s;
+        const h = cellHash(gx, gy);
+        const b = bayer(gx, gy);
+
+        // 1) Upper sky subtle lavender/peach gradient dither
+        const mY = ridgeY(nx);
+        const tY = treeY(nx);
+
+        if (ny < mY && ny < tY) {
+          // Soft horizon sky wash
+          const skyGrad = clamp(ny / 0.45, 0, 1);
+          if (skyGrad > 0.25 && (skyGrad - 0.25) * 0.8 > b) {
+            ctx.fillStyle = scheme.skyB;
+            ctx.fillRect(px + pad, py + pad, s - pad * 2, s - pad * 2);
+          } else if (h > 0.94 && ny < 0.35) {
+            ctx.fillStyle = scheme.mtnMid;
+            ctx.globalAlpha = 0.22;
+            ctx.fillRect(px + s * 0.42, py + s * 0.42, s * 0.18, s * 0.18);
+            ctx.globalAlpha = 1;
+          }
+          continue;
+        }
+
+        // 2) Twin Snow-Capped Alpine Peaks
+        if (ny >= mY && ny < tY) {
+          const depthDown = (ny - mY) / Math.max(0.01, lakeTop - mY);
+          // Slope derivative determines sunlit right-facing snow vs violet-slate shadow face
+          const slope = ridgeY(nx + 0.008) - ridgeY(nx - 0.008);
+          const sunlit = slope > -0.002;
+          const snowBand = depthDown < 0.34 + 0.16 * Math.sin(nx * 24) + (sunlit ? 0.18 : -0.08);
+
+          if (snowBand && (sunlit || h > 0.38)) {
+            ctx.fillStyle = scheme.mtnSnow;
+            ctx.fillRect(px + pad, py + pad, s - pad * 2, s - pad * 2);
+            if (h > 0.72) {
+              ctx.fillStyle = scheme.mtnMid;
+              ctx.fillText(sunlit ? "/" : "·", px + s * 0.5, py + s * 0.52);
+            }
+          } else if (!sunlit && depthDown < 0.85 && (b < 0.65 || h > 0.45)) {
+            ctx.fillStyle = scheme.mtnDark;
+            ctx.fillRect(px + pad, py + pad, s - pad * 2, s - pad * 2);
+            if (h > 0.55) {
+              ctx.fillStyle = scheme.mtnSnow;
+              ctx.globalAlpha = 0.5;
+              ctx.fillText(h > 0.8 ? "^" : "x", px + s * 0.5, py + s * 0.52);
+              ctx.globalAlpha = 1;
+            }
+          } else {
+            ctx.fillStyle = scheme.mtnMid;
+            ctx.fillRect(px + pad, py + pad, s - pad * 2, s - pad * 2);
+            if (h > 0.62) {
+              ctx.fillStyle = scheme.mtnDark;
+              ctx.fillText(h > 0.82 ? "c" : "·", px + s * 0.5, py + s * 0.52);
+            }
+          }
+          continue;
+        }
+
+        // 3) Evergreen Pine Treeline
+        if (ny >= tY && ny < lakeTop) {
+          const isTop = (ny - tY) < 0.018;
+          ctx.fillStyle = isTop && h > 0.4 ? scheme.pineHi : (gx + gy) % 2 === 0 ? scheme.pine : scheme.pineHi;
+          ctx.fillRect(px + pad, py + pad, s - pad * 2, s - pad * 2);
+          if (h > 0.52) {
+            ctx.fillStyle = scheme.mtnSnow;
+            ctx.globalAlpha = 0.35;
+            ctx.fillText(isTop ? "^" : "i", px + s * 0.5, py + s * 0.52);
+            ctx.globalAlpha = 1;
+          }
+          continue;
+        }
+
+        // 4) Reflective Alpine Lake (soft mirrored mountain hues)
+        if (ny >= lakeTop && ny < lakeBot) {
+          const waterT = (ny - lakeTop) / (lakeBot - lakeTop);
+          const mirrorMtn = mY < lakeTop - 0.12 && waterT < 0.68;
+          const stripe = (gy % 2 === 0);
+          ctx.fillStyle =
+            mirrorMtn && b < 0.48
+              ? scheme.lakeB
+              : stripe && h > 0.55
+                ? scheme.lakeHi
+                : scheme.lakeA;
+          ctx.fillRect(px + pad * 0.5, py + pad, s - pad, s - pad * 2);
+          if (h > 0.78) {
+            ctx.fillStyle = scheme.mtnDark;
+            ctx.globalAlpha = 0.35;
+            ctx.fillText(stripe ? "-" : "~", px + s * 0.5, py + s * 0.52);
+            ctx.globalAlpha = 1;
+          }
+          continue;
+        }
+
+        // 5) Distant Rolling Wildflower Meadow Carpet (ny >= 0.60)
+        const meadowT = clamp((ny - lakeBot) / (1 - lakeBot), 0, 1);
+        const flowerDensity = 0.24 + meadowT * 0.16;
+        if (h < flowerDensity) {
+          // Scattered distant wildflower spires & petals (lupines, irises, poppies, daisies)
+          const fi = Math.floor(cellHash(gx * 3, gy * 5) * scheme.flw.length);
+          ctx.fillStyle = scheme.flw[fi];
+          ctx.fillRect(px + pad, py + pad, s - pad * 2, s - pad * 2);
+          if (h < flowerDensity * 0.45) {
+            ctx.fillStyle = pal.isDark ? pal.bg : "#181620";
+            ctx.globalAlpha = 0.55;
+            ctx.fillText(h < 0.08 ? "o" : "c", px + s * 0.5, py + s * 0.52);
+            ctx.globalAlpha = 1;
+          }
+        } else {
+          // Lush sunlit & shaded meadow foliage matrix
+          const isLit = (meadowT * 0.6 + h * 0.5) > b;
+          ctx.fillStyle = isLit ? scheme.meadowB : scheme.meadowA;
+          ctx.fillRect(px + pad, py + pad, s - pad * 2, s - pad * 2);
+          if (h > 0.68) {
+            ctx.fillStyle = scheme.pine;
+            ctx.globalAlpha = 0.55;
+            ctx.fillText(h > 0.84 ? "i" : "1", px + s * 0.5, py + s * 0.52);
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
+    }
+
+    return off;
+  }
+
+  /* Drifting Sunset Pixel-Dither Cloud Puffs (rendered dynamically at 60fps) */
+  const SKY_CLOUDS = [
+    { nx: 0.14, ny: 0.12, rx: 0.13, ry: 0.055, spd: 0.0045 },
+    { nx: 0.48, ny: 0.09, rx: 0.16, ry: 0.062, spd: 0.0032 },
+    { nx: 0.80, ny: 0.11, rx: 0.15, ry: 0.058, spd: 0.0038 },
+    { nx: 0.31, ny: 0.18, rx: 0.10, ry: 0.040, spd: 0.0052 }
+  ];
+
+  /* Modular Pixel-Heart Logo Matrix (exact 9x9 layout matching brand mark) */
+  const LOGO_HEART_CELLS = [
+    [2,0],[6,0],
+    [1,1],[3,1],[5,1],[6,1],[7,1],
+    [0,2],[2,2],[3,2],[4,2],[6,2],[8,2],
+    [2,3],[5,3],[7,3],
+    [0,4],[1,4],[3,4],[5,4],[7,4],[8,4],
+    [1,5],[4,5],[6,5],
+    [2,6],[3,6],[6,6],
+    [3,7],[5,7],
+    [4,8]
+  ];
+
+  function drawBrandHeartOnCanvas(ctx, x, y, size, color) {
+    const u = size / 9;
+    const r = u * 0.28;
+    const has = new Set(LOGO_HEART_CELLS.map(([cx, cy]) => `${cx},${cy}`));
+    ctx.save();
+    ctx.fillStyle = color;
+    for (const [cx, cy] of LOGO_HEART_CELLS) {
+      const px = x + cx * u;
+      const py = y + cy * u;
+      const w = u * 0.92;
+      const h = u * 0.92;
+      // Draw rounded module + bridge adjacent connected cells smoothly
+      ctx.beginPath();
+      ctx.roundRect(px + u * 0.04, py + u * 0.04, w, h, r);
+      ctx.fill();
+      if (has.has(`${cx + 1},${cy}`)) {
+        ctx.fillRect(px + u * 0.5, py + u * 0.04, u * 0.55, h);
+      }
+      if (has.has(`${cx},${cy + 1}`)) {
+        ctx.fillRect(px + u * 0.04, py + u * 0.5, w, u * 0.55);
+      }
+    }
+    ctx.restore();
+  }
+
+  /* ==========================================================================
+     MAIN FLORA ENGINE CLASS
+     ========================================================================== */
+  class FloraEngine {
+    constructor(canvas, options = {}) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext("2d", { alpha: false });
+      this.species = options.species || "rose";
+      this.bouquetItems = options.bouquetItems || ["rose", "tulip", "hyacinth"];
+      this.palette = options.palette || "botanical";
+      this.viewMode = options.viewMode || "focus"; // "garden" | "focus"
+      this.onBloomComplete = options.onBloomComplete || null;
+      this.onBloomProgress = options.onBloomProgress || null;
+
+      this.width = 0;
+      this.height = 0;
+      this.dpr = 1;
+      this.cellPx = 9;
+      this.cols = 0;
+      this.rows = 0;
+      this.centerBiasX = 0.5;
+      this.targetCenterBiasX = 0.5;
+
+      // Smooth camera transition between Panoramic Garden (0) and Macro Close-Up (1)
+      this.zoomT = this.viewMode === "garden" ? 0 : 1;
+      this.targetZoomT = this.zoomT;
+
+      this.atlases = new Map();
+      this.backdropCanvas = null;
+      this.backdropKey = "";
+      this.particles = [];
+      this.mouseTrail = [];
+      this.lastTrailX = -9999;
+      this.lastTrailY = -9999;
+      this.pointer = { x: -9999, y: -9999, nx: 0, ny: 0, targetNx: 0, targetNy: 0, vx: 0, lastX: -9999 };
+      this.wave = { active: false, start: 0, radius: -1, alpha: 0 };
+
+      // Occasional visiting pixel-matrix bumblebee for the landing garden
+      this.bee = {
+        active: false,
+        nextTime: performance.now() + 2800,
+        startTime: 0,
+        duration: 8200,
+        dir: 1,
+        targetNx: 0.25,
+        targetNy: 0.80,
+        lastPollenMs: 0
+      };
+
+      this.gardenStart = performance.now();
+      this.bloomStart = performance.now();
+      this.bloomCompleteFired = false;
+      this.burstFired = false;
+      this.rafId = null;
+
+      this._bindEvents();
+      this.resize();
+      this.start();
+    }
+
+    _bindEvents() {
+      window.addEventListener("resize", () => this.resize());
+      this.canvas.addEventListener("pointermove", (e) => {
+        if (this.pointer.lastX > -9000) {
+          this.pointer.vx = clamp((e.clientX - this.pointer.lastX) * 0.015, -0.25, 0.25);
+        }
+        this.pointer.lastX = e.clientX;
+        this.pointer.x = e.clientX;
+        this.pointer.y = e.clientY;
+        this.pointer.targetNx = (e.clientX / Math.max(1, this.width) - 0.5) * 2;
+        this.pointer.targetNy = (e.clientY / Math.max(1, this.height) - 0.5) * 2;
+
+        // Spawn delicate luminous pixel-pollen trail following mouse movement
+        const td = Math.hypot(e.clientX - this.lastTrailX, e.clientY - this.lastTrailY);
+        if (td > 20) {
+          this.lastTrailX = e.clientX;
+          this.lastTrailY = e.clientY;
+          const colors =
+            this.palette === "lavender_coral"
+              ? ["#B996FC", "#F98652", "#A3F024", "#161519"]
+              : ["#FFD447", "#B996FC", "#F46878", "#9EEB26", "#F98652"];
+          const shapes = ["sq", "plus", "dot"];
+          this.mouseTrail.push({
+            x: e.clientX + (Math.random() - 0.5) * 10,
+            y: e.clientY + (Math.random() - 0.5) * 10,
+            vx: (Math.random() - 0.5) * 16 + this.pointer.vx * 36,
+            vy: -12 - Math.random() * 18,
+            life: 1,
+            decay: 1.05 + Math.random() * 0.55,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            shape: shapes[Math.floor(Math.random() * shapes.length)],
+            size: 0.55 + Math.random() * 0.45
+          });
+          if (this.mouseTrail.length > 48) this.mouseTrail.shift();
+        }
+      });
+      this.canvas.addEventListener("pointerleave", () => {
+        this.pointer.x = -9999;
+        this.pointer.y = -9999;
+        this.pointer.lastX = -9999;
+        this.pointer.targetNx = 0;
+        this.pointer.targetNy = 0;
+      });
+      this.canvas.addEventListener("click", (e) => {
+        this.triggerPulse(e.clientX, e.clientY);
+      });
+    }
+
+    resize() {
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.width = window.innerWidth;
+      this.height = window.innerHeight;
+      this.canvas.width = Math.round(this.width * this.dpr);
+      this.canvas.height = Math.round(this.height * this.dpr);
+
+      // Slightly higher resolution matrix for richer detail while staying 60fps
+      const minDim = Math.min(this.width, this.height);
+      this.cellPx = clamp(Math.round(minDim / 108), 6, 8);
+      this.cols = Math.ceil(this.width / this.cellPx);
+      this.rows = Math.ceil(this.height / this.cellPx);
+      this.atlases.clear();
+      this.backdropCanvas = null;
+      this.backdropKey = "";
+    }
+
+    getAlpineBackdrop() {
+      const key = `${this.width}x${this.height}|${this.cellPx}|${this.dpr}|${this.palette}`;
+      if (!this.backdropCanvas || this.backdropKey !== key) {
+        this.backdropCanvas = buildAlpineBackdropCanvas(this.width, this.height, this.cellPx, this.dpr, this.palette);
+        this.backdropKey = key;
+      }
+      return this.backdropCanvas;
+    }
+
+    getAtlas(speciesId, customCellPx = null, customDpr = null, customPalette = null) {
+      const cPx = customCellPx || this.cellPx;
+      const d = customDpr || this.dpr;
+      const pal = customPalette || this.palette;
+      const key = `${speciesId}|${pal}|${cPx}|${d}`;
+      if (!this.atlases.has(key)) {
+        this.atlases.set(key, buildSpeciesAtlas(speciesId, pal, cPx, d));
+      }
+      return this.atlases.get(key);
+    }
+
+    setViewMode(mode, { replay = true } = {}) {
+      this.viewMode = mode;
+      this.targetZoomT = mode === "garden" ? 0 : 1;
+      if (mode === "focus" && replay) {
+        this.replayBloom();
+        this.spawnBurst(this.width * this.targetCenterBiasX, this.height * 0.45, 22);
+      }
+    }
+
+    setConfig({ species, bouquetItems, palette, replay = false, centerBiasX }) {
+      let changed = false;
+      if (species && species !== this.species) {
+        this.species = species;
+        changed = true;
+      }
+      if (Array.isArray(bouquetItems)) {
+        this.bouquetItems = bouquetItems.slice(0, 3);
+        changed = true;
+      }
+      if (palette && palette !== this.palette) {
+        this.palette = palette;
+        this.atlases.clear();
+      }
+      if (typeof centerBiasX === "number") {
+        this.targetCenterBiasX = centerBiasX;
+      }
+      if ((replay || changed) && this.viewMode === "focus") {
+        this.replayBloom();
+      }
+    }
+
+    setCenterBiasX(bias) {
+      this.targetCenterBiasX = bias;
+    }
+
+    replayBloom() {
+      this.bloomStart = performance.now();
+      this.bloomCompleteFired = false;
+      this.burstFired = false;
+    }
+
+    triggerPulse(x, y) {
+      this.wave = { active: true, start: performance.now(), radius: 0, alpha: 1 };
+      this.spawnBurst(x, y, 14);
+    }
+
+    spawnBurst(x, y, count = 16) {
+      const choices = ["amb_sq", "cross_hi", "p1_dot", "p3_x", "cross_ink", "dot_md"];
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 22 + Math.random() * 72;
+        this.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 14,
+          life: 1,
+          decay: 0.44 + Math.random() * 0.42,
+          tile: choices[Math.floor(Math.random() * choices.length)]
+        });
+      }
+    }
+
+    start() {
+      if (this.rafId) return;
+      const tick = (now) => {
+        this.render(now);
+        this.rafId = requestAnimationFrame(tick);
+      };
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    _drawSpecimenSet(ctx, params) {
+      const {
+        species, bouquetItems, fx, fy, R, stemBotY, elapsed, sway,
+        shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave, dpr, palette
+      } = params;
+
+      const primarySpecies = species === "bouquet_mix" ? (bouquetItems[0] || "rose") : species;
+      const ambAtlas = this.getAtlas(primarySpecies, cellPx, dpr, palette);
+
+      if (species === "bouquet_mix") {
+        const items = (bouquetItems && bouquetItems.length ? bouquetItems : ["rose", "tulip", "hyacinth"]).slice(0, 3);
+        const count = items.length;
+        const layouts =
+          count === 1
+            ? [{ ox: 0, oy: 0, scale: 1.0, delay: 0, botOff: 0 }]
+            : count === 2
+              ? [
+                  { ox: -0.68, oy: 0.08, scale: 0.78, delay: 0.0, botOff: 0.06 },
+                  { ox:  0.68, oy: 0.04, scale: 0.80, delay: 0.25, botOff: -0.06 }
+                ]
+              : [
+                  { ox: -0.82, oy:  0.14, scale: 0.72, delay: 0.12, botOff: 0.05 },
+                  { ox:  0.82, oy:  0.14, scale: 0.72, delay: 0.26, botOff: -0.05 },
+                  { ox:  0.00, oy: -0.14, scale: 0.80, delay: 0.00, botOff: 0.00 }
+                ];
+
+        for (let i = 0; i < count; i++) {
+          const spId = SPECIES_RENDERERS[items[i]] ? items[i] : "rose";
+          const ly = layouts[i];
+          const atlas = this.getAtlas(spId, cellPx, dpr, palette);
+          SPECIES_RENDERERS[spId](ctx, atlas, {
+            fx: fx + R * ly.ox,
+            fy: fy + R * ly.oy,
+            R: R * ly.scale,
+            stemBotX: fx + R * ly.botOff,
+            stemBotY,
+            elapsed: Math.max(0, elapsed - ly.delay),
+            sway: sway + ly.ox * 0.03,
+            shimmerTick,
+            cellPx,
+            cols,
+            rows,
+            cursorX,
+            cursorY,
+            wave
+          });
+        }
+
+        if (count > 1 && elapsed > 0.6) {
+          const knotY = Math.round(lerp(stemBotY, fy + R * 0.4, 0.24) / cellPx);
+          const knotX = Math.round(fx / cellPx);
+          for (let dx = -3; dx <= 3; dx++) {
+            const gx = knotX + dx;
+            if (gx >= 0 && gx < cols && knotY >= 0 && knotY < rows) {
+              drawTileAt(ctx, ambAtlas, gx, knotY, Math.abs(dx) === 3 ? "cross_hi" : "ink_1");
+            }
+          }
+        }
+      } else {
+        const renderer = SPECIES_RENDERERS[species] || SPECIES_RENDERERS.rose;
+        const atlas = this.getAtlas(species, cellPx, dpr, palette);
+        renderer(ctx, atlas, {
+          fx,
+          fy,
+          R,
+          stemBotX: fx,
+          stemBotY,
+          elapsed,
+          sway,
+          shimmerTick,
+          cellPx,
+          cols,
+          rows,
+          cursorX,
+          cursorY,
+          wave
+        });
+      }
+    }
+
+    /* High-Resolution Vertical Instagram Frame Renderer (PNG & Video Recorder) */
+    renderIGFrame(outCanvas, opts = {}) {
+      const ctx = outCanvas.getContext("2d", { alpha: false });
+      const W = outCanvas.width;
+      const H = outCanvas.height;
+      const pal = PALETTES[opts.palette || this.palette] || PALETTES.botanical;
+      const species = opts.species || this.species;
+      const bouquetItems = opts.bouquetItems || this.bouquetItems;
+      const elapsed = typeof opts.elapsed === "number" ? opts.elapsed : 5.2;
+      const cellPx = Math.max(10, Math.round(W / 76));
+      const cols = Math.ceil(W / cellPx);
+      const rows = Math.ceil(H / cellPx);
+
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      if ((opts.palette || this.palette) === "cyanotype") {
+        ctx.save();
+        ctx.strokeStyle = "rgba(76, 232, 255, 0.08)";
+        ctx.lineWidth = 1.5;
+        const step = cellPx * 6;
+        ctx.beginPath();
+        for (let x = step; x < W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = step; y < H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const primarySp = species === "bouquet_mix" ? (bouquetItems[0] || "rose") : species;
+      const ambAtlas = this.getAtlas(primarySp, cellPx, 1, pal.id);
+
+      // Ambient IG micro-dot matrices & marks
+      const igDots = [
+        { nx: 0.06, ny: 0.11, cols: 5, rows: 5 },
+        { nx: 0.80, ny: 0.14, cols: 5, rows: 3 },
+        { nx: 0.07, ny: 0.81, cols: 5, rows: 4 },
+        { nx: 0.80, ny: 0.82, cols: 5, rows: 4 }
+      ];
+      igDots.forEach((dg) => {
+        const gx0 = Math.round((dg.nx * W) / cellPx);
+        const gy0 = Math.round((dg.ny * H) / cellPx);
+        for (let r = 0; r < dg.rows; r++) {
+          for (let c = 0; c < dg.cols; c++) {
+            const gx = gx0 + c * 2;
+            const gy = gy0 + r * 2;
+            if (gx >= 0 && gx < cols && gy >= 0 && gy < rows) {
+              drawTileAt(ctx, ambAtlas, gx, gy, "dot_sm");
+            }
+          }
+        }
+      });
+
+      const igMarks = [
+        { nx: 0.16, ny: 0.24, tile: "cross_hi" },
+        { nx: 0.86, ny: 0.28, tile: "cross_ink" },
+        { nx: 0.12, ny: 0.62, tile: "amb_sq" },
+        { nx: 0.88, ny: 0.60, tile: "cross_hi" }
+      ];
+      igMarks.forEach((m) => {
+        const gx = Math.round((m.nx * W) / cellPx);
+        const gy = Math.round((m.ny * H) / cellPx);
+        if (gx >= 0 && gx < cols && gy >= 0 && gy < rows) {
+          drawTileAt(ctx, ambAtlas, gx, gy, m.tile);
+        }
+      });
+
+      // Top subtle spec code (localized ES / EN)
+      const spObj = SPECIES_CATALOG.find((s) => s.id === species) || SPECIES_CATALOG[0];
+      const codeLabel = opts.lang === "en" ? (spObj.codeEn || spObj.code) : (spObj.codeEs || spObj.code);
+      ctx.save();
+      ctx.fillStyle = pal.inkSoft;
+      ctx.globalAlpha = 0.65;
+      ctx.font = `500 ${Math.round(W * 0.020)}px "IBM Plex Mono", monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(codeLabel, W * 0.5, H * 0.068);
+      ctx.restore();
+
+      // Main Blooming Flower / Bouquet in portrait framing
+      const includeQuote = Boolean(opts.includeQuote && (opts.salutation || opts.message));
+      const fy = includeQuote ? H * 0.36 : H * 0.43;
+      const R = W * (species === "bouquet_mix" ? 0.30 : 0.34);
+      const stemBotY = includeQuote ? H * 0.66 : H * 0.82;
+      const sway = Math.sin(elapsed * 1.15) * 0.022;
+
+      this._drawSpecimenSet(ctx, {
+        species,
+        bouquetItems,
+        fx: W * 0.5,
+        fy,
+        R,
+        stemBotY,
+        elapsed,
+        sway,
+        shimmerTick: Math.floor(elapsed * 3.5),
+        cellPx,
+        cols,
+        rows,
+        cursorX: -9999,
+        cursorY: -9999,
+        wave: { radius: -1, alpha: 0 },
+        dpr: 1,
+        palette: pal.id
+      });
+
+      // Optional romantic excerpt card in lower third
+      if (includeQuote) {
+        const sal = (opts.salutation || "").trim();
+        const firstPara = (opts.message || "").split(/\n\s*\n/)[0]?.trim() || "";
+        const excerpt = firstPara.length > 155 ? firstPara.slice(0, 152).trim() + "…" : firstPara;
+        const sender = (opts.senderName || "").trim();
+
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.fillStyle = pal.ink;
+
+        // Subtle divider
+        ctx.globalAlpha = 0.25;
+        ctx.fillRect(W * 0.36, H * 0.70, W * 0.28, 1.5);
+        ctx.globalAlpha = 1;
+
+        let curY = H * 0.745;
+        if (sal) {
+          ctx.font = `italic 400 ${Math.round(W * 0.056)}px "Instrument Serif", Georgia, serif`;
+          ctx.fillText(sal, W * 0.5, curY);
+          curY += W * 0.065;
+        }
+        if (excerpt) {
+          ctx.font = `400 ${Math.round(W * 0.032)}px "Newsreader", Georgia, serif`;
+          ctx.fillStyle = pal.ink;
+          const maxLineW = W * 0.76;
+          const words = excerpt.split(/\s+/);
+          let line = "";
+          const lines = [];
+          for (const word of words) {
+            const test = line ? `${line} ${word}` : word;
+            if (ctx.measureText(test).width > maxLineW && line) {
+              lines.push(line);
+              line = word;
+            } else {
+              line = test;
+            }
+          }
+          if (line) lines.push(line);
+          lines.slice(0, 4).forEach((ln) => {
+            ctx.fillText(ln, W * 0.5, curY);
+            curY += W * 0.046;
+          });
+        }
+        if (sender) {
+          ctx.fillStyle = pal.inkSoft;
+          ctx.font = `italic 400 ${Math.round(W * 0.026)}px "IBM Plex Mono", monospace`;
+          ctx.fillText(`— ${sender}`, W * 0.5, curY + W * 0.025);
+        }
+        ctx.restore();
+      }
+
+      // Very subtle tasteful `gardencode` watermark at bottom margin
+      ctx.save();
+      const wmColor = pal.ink;
+      const wmY = H * 0.946;
+      const heartSz = Math.round(W * 0.026);
+      const fontSz = Math.round(W * 0.020);
+      ctx.font = `500 ${fontSz}px "IBM Plex Mono", monospace`;
+      const label = "Gardencode";
+      const textW = ctx.measureText(label).width;
+      const gap = Math.round(W * 0.012);
+      const totalW = heartSz + gap + textW;
+      const startX = (W - totalW) * 0.5;
+
+      ctx.globalAlpha = 0.36;
+      drawBrandHeartOnCanvas(ctx, startX, wmY - heartSz * 0.52, heartSz, wmColor);
+      ctx.fillStyle = wmColor;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, startX + heartSz + gap, wmY);
+      ctx.restore();
+    }
+
+    render(now) {
+      const elapsed = (now - this.bloomStart) / 1000;
+      const gardenElapsed = (now - this.gardenStart) / 1000;
+      const pal = PALETTES[this.palette] || PALETTES.botanical;
+      const ctx = this.ctx;
+
+      // Smooth camera zoom & horizontal bias interpolation
+      this.zoomT += (this.targetZoomT - this.zoomT) * 0.075;
+      if (Math.abs(this.targetZoomT - this.zoomT) < 0.002) this.zoomT = this.targetZoomT;
+
+      this.centerBiasX += (this.targetCenterBiasX - this.centerBiasX) * 0.1;
+
+      // Smooth pointer parallax & velocity decay for natural breeze push
+      this.pointer.nx += (this.pointer.targetNx - this.pointer.nx) * 0.06;
+      this.pointer.ny += (this.pointer.targetNy - this.pointer.ny) * 0.06;
+      this.pointer.vx *= 0.90;
+
+      // Clear background
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+      // Subtle Cyanotype blueprint coordinate hairlines
+      if (this.palette === "cyanotype") {
+        ctx.save();
+        ctx.strokeStyle = "rgba(76, 232, 255, 0.07)";
+        ctx.lineWidth = Math.max(1, this.dpr);
+        const step = this.cellPx * 8 * this.dpr;
+        ctx.beginPath();
+        for (let x = step; x < this.canvas.width; x += step) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, this.canvas.height);
+        }
+        for (let y = step; y < this.canvas.height; y += step) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(this.canvas.width, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const minDim = Math.min(this.width, this.height);
+      const isCompact = this.width < 680;
+      const baseX = this.width * (isCompact ? 0.5 : this.centerBiasX);
+      const baseY = this.height * (isCompact ? 0.39 : 0.43);
+      const R = minDim * (isCompact ? 0.28 : 0.265);
+      // Multi-frequency organic gusting breeze + smooth pointer wind lean
+      const naturalWind =
+        Math.sin(gardenElapsed * 0.92) * 0.028 +
+        Math.sin(gardenElapsed * 1.78 + 0.7) * 0.014 +
+        Math.sin(gardenElapsed * 0.41) * 0.012;
+      const sway = naturalWind + this.pointer.nx * 0.036 + this.pointer.vx * 0.22;
+      const shimmerTick = Math.floor(gardenElapsed * 3.5);
+
+      const fx = baseX + Math.sin(gardenElapsed * 0.85) * (R * 0.032) + Math.sin(gardenElapsed * 1.6) * (R * 0.010) + this.pointer.nx * 11;
+      const fy = baseY + Math.cos(gardenElapsed * 0.68) * (R * 0.018) + this.pointer.ny * 7;
+
+      // Update pulse wave
+      if (this.wave.active) {
+        const wt = (now - this.wave.start) / 1000;
+        if (wt > 1.25) {
+          this.wave.active = false;
+          this.wave.radius = -1;
+          this.wave.alpha = 0;
+        } else {
+          this.wave.radius = wt * R * 1.9;
+          this.wave.alpha = 1 - wt / 1.25;
+        }
+      }
+
+      const primarySpecies =
+        this.species === "bouquet_mix"
+          ? (this.bouquetItems[0] || "rose")
+          : this.species;
+      const ambAtlas = this.getAtlas(primarySpecies);
+
+      /* --------------------------------------------------------------------
+         LAYER 1: ALPINE WILDFLOWER MEADOW LANDSCAPE (visible when zoomT < 0.96)
+         Sunset clouds + Twin snow peaks + Pines + Shimmering Lake + 12 Gusting Blooms
+         -------------------------------------------------------------------- */
+      if (this.zoomT < 0.96) {
+        const gardenAlpha = clamp(1 - this.zoomT * 1.25, 0, 1);
+        const camScale = 1 + this.zoomT * 0.62;
+        ctx.save();
+        ctx.globalAlpha = gardenAlpha;
+        // Camera lens pushes forward down into the wildflower clearing
+        const pivotX = this.canvas.width * 0.5;
+        const pivotY = this.canvas.height * 0.68;
+        ctx.translate(pivotX, pivotY);
+        ctx.scale(camScale, camScale);
+        ctx.translate(-pivotX, -pivotY);
+
+        // 1A) Cached high-res pixel-matrix mountains, treeline, lake & distant meadow
+        const backdrop = this.getAlpineBackdrop();
+        ctx.drawImage(backdrop, 0, 0);
+
+        // 1B) Drifting pastel sunset pixel clouds gliding across the upper sky
+        const s = Math.max(5, Math.round(this.cellPx * this.dpr));
+        const cloudColors =
+          this.palette === "terminal_mono"
+            ? ["#163B24", "#1F5735"]
+            : this.palette === "cyanotype"
+              ? ["#1E4B6E", "#2A6692"]
+              : ["#FDE5DB", "#E8DCF9"];
+        for (let ci = 0; ci < SKY_CLOUDS.length; ci++) {
+          const cl = SKY_CLOUDS[ci];
+          const cxNorm = ((cl.nx + gardenElapsed * cl.spd) % 1.32) - 0.16;
+          const gx0 = Math.max(0, Math.floor((cxNorm - cl.rx) * this.cols));
+          const gx1 = Math.min(this.cols - 1, Math.ceil((cxNorm + cl.rx) * this.cols));
+          const gy0 = Math.max(0, Math.floor((cl.ny - cl.ry) * this.rows));
+          const gy1 = Math.min(Math.floor(this.rows * 0.34), Math.ceil((cl.ny + cl.ry) * this.rows));
+
+          for (let gy = gy0; gy <= gy1; gy++) {
+            const dy = (gy / this.rows - cl.ny) / cl.ry;
+            for (let gx = gx0; gx <= gx1; gx++) {
+              const dx = (gx / this.cols - cxNorm) / cl.rx;
+              const puff = Math.sin(dx * 3.1 + ci) * 0.22;
+              const d = dx * dx + (dy - puff) * (dy - puff);
+              if (d > 1) continue;
+              const density = 1 - d;
+              if (density > bayer(gx, gy) * 1.12) {
+                ctx.fillStyle = dy < 0.05 ? cloudColors[0] : cloudColors[1];
+                ctx.globalAlpha = gardenAlpha * (0.55 + density * 0.35);
+                ctx.fillRect(gx * s + 1, gy * s + 1, s - 2, s - 2);
+              }
+            }
+          }
+        }
+        ctx.globalAlpha = gardenAlpha;
+
+        // 1C) Living shimmering alpine lake ripples (horizontal sparkling reflections)
+        const lakeGy0 = Math.floor(this.rows * 0.505);
+        const lakeGy1 = Math.floor(this.rows * 0.592);
+        ctx.fillStyle = this.palette === "terminal_mono" ? "#00FF66" : this.palette === "cyanotype" ? "#B5F2FF" : "#FFF8F3";
+        for (let gy = lakeGy0; gy <= lakeGy1; gy++) {
+          const waveShift = Math.sin(gardenElapsed * 1.45 + gy * 0.9) * 3.5;
+          for (let gx = 0; gx < this.cols; gx += 3) {
+            const sparkle = Math.sin(gx * 0.32 + waveShift + gy * 1.7);
+            if (sparkle > 0.78) {
+              ctx.globalAlpha = gardenAlpha * 0.42;
+              ctx.fillRect(gx * s, gy * s + s * 0.35, s * 1.8, Math.max(1.5, s * 0.24));
+            }
+          }
+        }
+        ctx.globalAlpha = gardenAlpha;
+
+        // 1D) 12 Layered Wildflower Specimens swaying in traveling organic wind gusts!
+        const gR = minDim * (isCompact ? 0.24 : 0.26);
+        const gBotY = this.height + this.cellPx * 3;
+        for (let i = 0; i < GARDEN_BED.length; i++) {
+          const item = GARDEN_BED[i];
+          const spRenderer = SPECIES_RENDERERS[item.species];
+          if (!spRenderer) continue;
+          const spAtlas = this.getAtlas(item.species);
+
+          // Traveling wind wave sweeping naturally across the meadow from left to right
+          const baseGx = this.width * item.nx;
+          const baseGy = this.height * item.ny;
+          const gust =
+            Math.sin(gardenElapsed * 1.05 - item.nx * 5.2) * 0.044 +
+            Math.sin(gardenElapsed * 2.1 - item.nx * 9.8 + i) * 0.018 +
+            Math.sin(gardenElapsed * 0.48 + i * 0.7) * 0.016;
+
+          // Local cursor breeze parting nearby flowers organically!
+          let mousePush = 0;
+          if (this.pointer.x > -9000) {
+            const dxM = baseGx - this.pointer.x;
+            const dyM = baseGy - this.pointer.y;
+            const d2 = dxM * dxM + dyM * dyM;
+            const prox = Math.exp(-d2 / (minDim * minDim * 0.08));
+            mousePush = (Math.sign(dxM || 1) * 0.055 + this.pointer.vx * 0.45) * prox;
+          }
+
+          const localSway = (gust + mousePush) * (0.75 + item.depth * 0.35);
+          const gFx = baseGx + localSway * gR * 0.85 + this.pointer.nx * (4 + item.depth * 7);
+          const gFy = baseGy + Math.cos(gardenElapsed * 0.8 + i) * 3 + this.pointer.ny * (3 + item.depth * 4);
+
+          spRenderer(ctx, spAtlas, {
+            fx: gFx,
+            fy: gFy,
+            R: gR * item.sc,
+            stemBotX: baseGx + this.width * item.botOff,
+            stemBotY: gBotY,
+            elapsed: Math.max(0, gardenElapsed - item.delay),
+            sway: localSway,
+            shimmerTick,
+            cellPx: this.cellPx,
+            cols: this.cols,
+            rows: this.rows,
+            cursorX: this.pointer.x,
+            cursorY: this.pointer.y,
+            wave: this.wave
+          });
+        }
+        ctx.restore();
+      }
+
+      /* --------------------------------------------------------------------
+         LAYER 2: MACRO CLOSE-UP FOCUS FLOWER / BOUQUET (visible when zoomT > 0.04)
+         -------------------------------------------------------------------- */
+      if (this.zoomT > 0.04) {
+        const focusAlpha = clamp((this.zoomT - 0.08) / 0.72, 0, 1);
+        const focusScale = 0.76 + 0.24 * easeOutCubic(this.zoomT);
+
+        // Ambient studio dot matrices & marks (only in focus view so landing stays pure alpine landscape!)
+        ctx.save();
+        ctx.globalAlpha = focusAlpha;
+        const bgFade = easeOutCubic(clamp(elapsed / 0.95, 0, 1));
+        if (bgFade > 0.02) {
+          for (let i = 0; i < DOT_GRIDS.length; i++) {
+            const dg = DOT_GRIDS[i];
+            const gx0 = Math.round((dg.nx * this.width) / this.cellPx);
+            const gy0 = Math.round((dg.ny * this.height) / this.cellPx);
+            for (let r = 0; r < dg.rows; r++) {
+              for (let c = 0; c < dg.cols; c++) {
+                if (bgFade < ((r * dg.cols + c) / (dg.rows * dg.cols)) * 0.85) continue;
+                const gx = gx0 + c * 2;
+                const gy = gy0 + r * 2;
+                if (gx >= 0 && gx < this.cols && gy >= 0 && gy < this.rows) {
+                  drawTileAt(ctx, ambAtlas, gx, gy, "dot_sm");
+                }
+              }
+            }
+          }
+          for (let p = 0; p < STRIPE_PATCHES.length; p++) {
+            const sp = STRIPE_PATCHES[p];
+            const ox = Math.round((sp.nx * this.width) / this.cellPx);
+            const oy = Math.round((sp.ny * this.height) / this.cellPx);
+            for (let dx = 0; dx < sp.w; dx++) {
+              const colH = Math.round(sp.h * (0.45 + 0.55 * Math.sin((dx / sp.w) * Math.PI + p)));
+              for (let dy = 0; dy < colH; dy++) {
+                if (bgFade < 0.4 + (dx / sp.w) * 0.45) continue;
+                const gx = ox + dx;
+                const gy = oy - dy;
+                if (gx >= 0 && gx < this.cols && gy >= 0 && gy < this.rows) {
+                  drawTileAt(ctx, ambAtlas, gx, gy, "amb_bar");
+                }
+              }
+            }
+          }
+          for (let i = 0; i < FLOATING_MARKS.length; i++) {
+            const m = FLOATING_MARKS[i];
+            if (bgFade < (i / FLOATING_MARKS.length) * 0.8) continue;
+            const driftY = Math.round(Math.sin(gardenElapsed * 0.9 + i * 1.7) * 0.35);
+            const gx = Math.round((m.nx * this.width) / this.cellPx);
+            const gy = Math.round((m.ny * this.height) / this.cellPx) + driftY;
+            if (gx >= 0 && gx < this.cols && gy >= 0 && gy < this.rows) {
+              drawTileAt(ctx, ambAtlas, gx, gy, m.tile);
+            }
+          }
+        }
+
+        if (this.zoomT < 0.995) {
+          const pxPivot = fx * this.dpr;
+          const pyPivot = fy * this.dpr;
+          ctx.translate(pxPivot, pyPivot);
+          ctx.scale(focusScale, focusScale);
+          ctx.translate(-pxPivot, -pyPivot);
+        }
+
+        const stemBotY = Math.min(this.height + this.cellPx, fy + R * 1.56);
+        this._drawSpecimenSet(ctx, {
+          species: this.species,
+          bouquetItems: this.bouquetItems,
+          fx,
+          fy,
+          R,
+          stemBotY,
+          elapsed,
+          sway,
+          shimmerTick,
+          cellPx: this.cellPx,
+          cols: this.cols,
+          rows: this.rows,
+          cursorX: this.pointer.x,
+          cursorY: this.pointer.y,
+          wave: this.wave,
+          dpr: this.dpr,
+          palette: this.palette
+        });
+        ctx.restore();
+
+        // Bloom milestone callbacks (only in focus mode)
+        if (this.viewMode === "focus") {
+          if (this.onBloomProgress) {
+            this.onBloomProgress(clamp(elapsed / 3.9, 0, 1));
+          }
+          if (!this.burstFired && elapsed > 3.3) {
+            this.burstFired = true;
+            this.spawnBurst(fx, fy, 20);
+          }
+          if (!this.bloomCompleteFired && elapsed > 3.85) {
+            this.bloomCompleteFired = true;
+            if (this.onBloomComplete) this.onBloomComplete();
+          }
+        }
+      }
+
+      // Occasional visiting pixel-matrix bumblebee on the landing meadow
+      if (this.zoomT < 0.45) {
+        const bee = this.bee;
+        if (!bee.active && now >= bee.nextTime) {
+          bee.active = true;
+          bee.startTime = now;
+          bee.duration = 8200 + Math.random() * 2800;
+          bee.dir = Math.random() < 0.5 ? 1 : -1;
+          // Pick one of the foreground meadow flowers to visit briefly!
+          const fg = GARDEN_BED.slice(6);
+          const pick = fg[Math.floor(Math.random() * fg.length)];
+          bee.targetNx = pick.nx;
+          bee.targetNy = pick.ny - 0.07;
+        }
+        if (bee.active) {
+          const p = (now - bee.startTime) / bee.duration;
+          if (p >= 1) {
+            bee.active = false;
+            bee.nextTime = now + 7500 + Math.random() * 6500;
+          } else {
+            // Smooth 3-phase flight: enter -> hover playfully near flower -> fly away!
+            const startX = bee.dir > 0 ? -36 : this.width + 36;
+            const endX = bee.dir > 0 ? this.width + 36 : -36;
+            const hoverX = this.width * bee.targetNx;
+            const hoverY = this.height * bee.targetNy;
+            const entryY = this.height * (0.42 + Math.sin(bee.startTime) * 0.06);
+            const exitY = this.height * 0.36;
+
+            let bx, by, facing = bee.dir;
+            if (p < 0.34) {
+              const t = easeOutCubic(p / 0.34);
+              bx = lerp(startX, hoverX, t);
+              by = lerp(entryY, hoverY, t) + Math.sin(t * Math.PI * 3) * 16;
+            } else if (p < 0.68) {
+              // Playful hovering figure-8 right above the flower
+              const ht = (p - 0.34) / 0.34;
+              bx = hoverX + Math.sin(ht * Math.PI * 2) * 26 * bee.dir;
+              by = hoverY + Math.sin(ht * Math.PI * 4) * 10 - 6;
+              facing = Math.cos(ht * Math.PI * 2) * bee.dir >= 0 ? 1 : -1;
+              if (now - bee.lastPollenMs > 340) {
+                bee.lastPollenMs = now;
+                this.mouseTrail.push({
+                  x: bx, y: by + 8, vx: (Math.random() - 0.5) * 10, vy: 12 + Math.random() * 10,
+                  life: 1, decay: 0.9, color: "#FFD43B", shape: "dot", size: 0.7
+                });
+              }
+            } else {
+              const t = (p - 0.68) / 0.32;
+              const et = t * t * (3 - 2 * t);
+              bx = lerp(hoverX, endX, et);
+              by = lerp(hoverY, exitY, et) - Math.sin(et * Math.PI * 2.5) * 18;
+            }
+
+            // Crisp pixel-matrix bumblebee sprite with fluttering wings!
+            const u = Math.max(4, Math.round(this.cellPx * this.dpr * 0.68));
+            const cxB = Math.round((bx * this.dpr) / u) * u;
+            const cyB = Math.round((by * this.dpr) / u) * u;
+            const wingUp = Math.sin(now * 0.055) > 0;
+
+            ctx.save();
+            ctx.globalAlpha = clamp(1 - this.zoomT * 2.2, 0, 1);
+            // Tiny fluttering translucent wings
+            ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+            const wy = wingUp ? cyB - u * 1.9 : cyB - u * 1.1;
+            ctx.fillRect(cxB - u * 0.4, wy, u * 0.85, u * 0.95);
+            ctx.fillRect(cxB + u * 0.55, wy + (wingUp ? u * 0.15 : -u * 0.15), u * 0.75, u * 0.85);
+            ctx.strokeStyle = "rgba(22, 21, 25, 0.24)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(cxB - u * 0.4, wy, u * 0.85, u * 0.95);
+
+            // Plump striped yellow/black bee body (facing direction aware)
+            const bodyColors = facing > 0
+              ? ["#161519", "#FFD43B", "#161519", "#FFD43B"]
+              : ["#FFD43B", "#161519", "#FFD43B", "#161519"];
+            for (let bi = 0; bi < 4; bi++) {
+              ctx.fillStyle = bodyColors[bi];
+              ctx.fillRect(cxB + (bi - 1.5) * u, cyB - u * 0.45, u * 0.94, u * 1.15);
+            }
+            // Tiny dark head/eye pixel on leading edge
+            ctx.fillStyle = "#161519";
+            const headX = facing > 0 ? cxB + 2.45 * u : cxB - 2.35 * u;
+            ctx.fillRect(headX, cyB - u * 0.2, u * 0.75, u * 0.75);
+            ctx.restore();
+          }
+        }
+      }
+
+      // Delicate luminous pixel-pollen mouse trail + soft matrix cursor cross
+      const dt = 0.016;
+      if (this.mouseTrail.length) {
+        const sCell = Math.max(5, Math.round(this.cellPx * this.dpr));
+        ctx.save();
+        for (let i = this.mouseTrail.length - 1; i >= 0; i--) {
+          const mt = this.mouseTrail[i];
+          mt.x += mt.vx * dt;
+          mt.y += mt.vy * dt;
+          mt.vx *= 0.95;
+          mt.vy *= 0.96;
+          mt.life -= mt.decay * dt;
+          if (mt.life <= 0) {
+            this.mouseTrail.splice(i, 1);
+            continue;
+          }
+          const gx = Math.round(mt.x / this.cellPx) * sCell;
+          const gy = Math.round(mt.y / this.cellPx) * sCell;
+          const sz = Math.max(2.5, sCell * mt.size * clamp(mt.life * 1.2, 0.2, 1));
+          ctx.globalAlpha = clamp(mt.life * 0.78, 0, 0.8);
+          ctx.fillStyle = mt.color;
+          if (mt.shape === "dot") {
+            ctx.beginPath();
+            ctx.arc(gx + sCell * 0.5, gy + sCell * 0.5, sz * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (mt.shape === "plus") {
+            const cX = gx + sCell * 0.5;
+            const cY = gy + sCell * 0.5;
+            const arm = sz * 0.52;
+            const th = Math.max(1.4, sz * 0.24);
+            ctx.fillRect(cX - arm, cY - th * 0.5, arm * 2, th);
+            ctx.fillRect(cX - th * 0.5, cY - arm, th, arm * 2);
+          } else {
+            ctx.fillRect(gx + (sCell - sz) * 0.5, gy + (sCell - sz) * 0.5, sz, sz);
+          }
+        }
+        ctx.restore();
+      }
+
+      // Subtle snapped matrix cursor glow reticle
+      if (this.pointer.x > -9000) {
+        const sCell = Math.max(5, Math.round(this.cellPx * this.dpr));
+        const cxP = Math.floor(this.pointer.x / this.cellPx) * sCell;
+        const cyP = Math.floor(this.pointer.y / this.cellPx) * sCell;
+        ctx.save();
+        ctx.strokeStyle = pal.accent;
+        ctx.globalAlpha = 0.34;
+        ctx.lineWidth = Math.max(1, this.dpr);
+        ctx.strokeRect(cxP + 0.5, cyP + 0.5, sCell - 1, sCell - 1);
+        ctx.restore();
+      }
+
+      // Floating grid-snapped micro-pixel particles
+      for (let i = this.particles.length - 1; i >= 0; i--) {
+        const pt = this.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vx *= 0.962;
+        pt.vy *= 0.962;
+        pt.vy -= 4 * dt;
+        pt.life -= pt.decay * dt;
+        if (pt.life <= 0) {
+          this.particles.splice(i, 1);
+          continue;
+        }
+        const gx = Math.round(pt.x / this.cellPx);
+        const gy = Math.round(pt.y / this.cellPx);
+        if (gx >= 0 && gx < this.cols && gy >= 0 && gy < this.rows) {
+          drawTileAt(ctx, ambAtlas, gx, gy, pt.tile);
+        }
+      }
+
+      if ((this.viewMode === "garden" || elapsed > 3.9) && Math.random() < 0.045) {
+        const sx = this.viewMode === "garden" ? this.width * (0.1 + Math.random() * 0.8) : fx + Math.cos(Math.random() * 6.28) * R * 0.8;
+        const sy = this.viewMode === "garden" ? this.height * (0.35 + Math.random() * 0.5) : fy + Math.sin(Math.random() * 6.28) * R * 0.8;
+        this.spawnBurst(sx, sy, 1);
+      }
+    }
+  }
+
+  global.FloraMatrix = {
+    SPECIES_CATALOG,
+    SPECIES_DOT_COLORS,
+    PALETTES,
+    FloraEngine,
+    drawBrandHeartOnCanvas
+  };
+})(window);
