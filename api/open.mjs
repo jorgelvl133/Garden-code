@@ -1,34 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-
-const VALID_ID_RE = /^[A-Za-z0-9]{5,16}$/;
-const VALID_B_RE = /^[A-Za-z0-9+$\-_=]+$/;
-
-function getRedisConfig() {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "";
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "";
-  if (!url || !token) return null;
-  return { url: url.replace(/\/+$/, ""), token };
-}
-
-async function loadFromRedis(id) {
-  const cfg = getRedisConfig();
-  if (!cfg) return null;
-
-  const res = await fetch(cfg.url, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${cfg.token}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(["GET", `gc:b:${id}`]),
-    signal: AbortSignal.timeout(3500)
-  });
-  if (!res.ok) return null;
-  const data = await res.json().catch(() => null);
-  const val = typeof data?.result === "string" ? data.result.trim() : "";
-  return val && VALID_B_RE.test(val) ? val : null;
-}
+import { VALID_ID_RE, loadBouquet } from "./_store.mjs";
 
 export async function GET(request) {
   try {
@@ -39,7 +11,7 @@ export async function GET(request) {
       return new Response(null, { status: 302, headers: { Location: "/" } });
     }
 
-    const bParam = await loadFromRedis(id);
+    const bParam = await loadBouquet(id);
     if (!bParam) {
       return new Response(null, { status: 302, headers: { Location: "/" } });
     }
@@ -49,7 +21,10 @@ export async function GET(request) {
     try {
       const htmlPath = path.join(process.cwd(), "index.html");
       let html = await readFile(htmlPath, "utf8");
-      const shortCanonical = `${reqUrl.origin}/c/${id}`;
+      const forwardedProto = request.headers.get("x-forwarded-proto") || reqUrl.protocol.replace(":", "") || "https";
+      const forwardedHost = request.headers.get("x-forwarded-host") || request.headers.get("host") || reqUrl.host;
+      const shortCanonical = `${forwardedProto}://${forwardedHost}/c/${id}`;
+
       html = html
         .replace('href="styles.css"', 'href="/styles.css"')
         .replace('src="flora-engine.js"', 'src="/flora-engine.js"')
