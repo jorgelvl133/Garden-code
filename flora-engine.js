@@ -3079,8 +3079,8 @@
   ];
   const SCENE_HOLD_MS = 12000;
   const SCENE_FADE_MS = 1800;
-  const MORPH_MS = 1700; // live species-to-species transformation in the Studio
-  const MORPH_STAGGER = 0.3; // share of MORPH_MS over which pixels set off one after another
+  const MORPH_MS = 2100; // live species-to-species transformation in the Studio
+  const MORPH_STAGGER = 0.38; // share of MORPH_MS over which pixels set off one after another
   const specimenKey = (o) => `${o.species}|${o.roseColor}|${o.species === "bouquet_mix" ? o.bouquetItems.join(",") : ""}`;
 
   /* Tiny pixel duck (faces right): H head, W eye stripe, O beak, C chest, B body, T tail */
@@ -3393,15 +3393,26 @@
       const { srcA: a, srcB: b, st } = mo;
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const base = ctx.globalAlpha;
       for (const p of mo.parts) {
         const lt = clamp((t - p.delay) / (1 - MORPH_STAGGER), 0, 1);
-        const e = lt * lt * (3 - 2 * lt);
+        const e = lt < 0.5 ? 4 * lt * lt * lt : 1 - Math.pow(-2 * lt + 2, 3) / 2; // easeInOutCubic
         const arc = Math.sin(e * Math.PI);
-        const x = Math.round(lerp(p.ax, p.bx, e) + p.wx * arc);
-        const y = Math.round(lerp(p.ay, p.by, e) + p.wy * arc);
-        // Each pixel takes its new colour/glyph halfway through the trip
-        if (e < 0.5) ctx.drawImage(a, p.ax, p.ay, st, st, x, y, st, st);
-        else ctx.drawImage(b, p.bx, p.by, st, st, x, y, st, st);
+        // Polar path around the bloom heart: pixels swirl and swell slightly like petals unfurling
+        const ang = p.a0 + p.da * e;
+        const rad = lerp(p.r0, p.r1, e) * (1 + 0.08 * arc);
+        const x = mo.cx + Math.cos(ang) * rad - st * 0.5 + p.wx * arc;
+        const y = mo.cy + Math.sin(ang) * rad - st * 0.5 + p.wy * arc;
+        // Colour/glyph blends from the old flower to the new one mid-flight
+        const mix = clamp((e - 0.3) / 0.4, 0, 1);
+        if (mix < 1) {
+          ctx.globalAlpha = base * (1 - mix);
+          ctx.drawImage(a, p.ax, p.ay, st, st, x, y, st, st);
+        }
+        if (mix > 0) {
+          ctx.globalAlpha = base * mix;
+          ctx.drawImage(b, p.bx, p.by, st, st, x, y, st, st);
+        }
       }
       ctx.restore();
     }
@@ -3468,14 +3479,25 @@
       if (!A.length || !B.length) return;
       // Pair pixels by angle-then-radius order so they flow to the matching part of the new flower
       const N = Math.max(A.length, B.length);
+      const polar = (q) => [Math.atan2(q.y + st * 0.5 - cy, q.x + st * 0.5 - cx), Math.hypot(q.x + st * 0.5 - cx, q.y + st * 0.5 - cy)];
+      let maxR = 1;
+      for (const q of B) maxR = Math.max(maxR, polar(q)[1]);
+      mo.cx = cx;
+      mo.cy = cy;
       for (let i = 0; i < N; i++) {
         const pa = A[Math.floor((i * A.length) / N)];
         const pb = B[Math.floor((i * B.length) / N)];
+        const [a0, r0] = polar(pa);
+        const [a1, r1] = polar(pb);
+        let da = a1 - a0;
+        if (da > Math.PI) da -= Math.PI * 2;
+        if (da < -Math.PI) da += Math.PI * 2;
         mo.parts.push({
-          ax: pa.x, ay: pa.y, bx: pb.x, by: pb.y,
-          delay: cellHash(i, 7) * MORPH_STAGGER,
-          wx: (cellHash(i, 11) - 0.5) * st * 4,
-          wy: (cellHash(i, 13) - 0.5) * st * 4
+          ax: pa.x, ay: pa.y, bx: pb.x, by: pb.y, a0, r0, r1, da,
+          // the heart of the new flower settles first, then the rest ripples outward
+          delay: ((r1 / maxR) * 0.65 + cellHash(i, 7) * 0.35) * MORPH_STAGGER,
+          wx: (cellHash(i, 11) - 0.5) * st * 2.5,
+          wy: (cellHash(i, 13) - 0.5) * st * 2.5
         });
       }
     }
