@@ -11,24 +11,19 @@
   <meta property="og:site_name" content="Gardencode" />
   <meta property="og:title" content="Alguien cultivó un detalle para ti — Gardencode" />
   <meta property="og:description" content="Abre este sobre para ver la flor y leer la carta que guardaron para ti." />
-  <meta property="og:image" content="https://gardencode.vercel.app/og-gift-v2.png" />
+  <meta property="og:image" content="https://gardencode.vercel.app/og-gift-v3.png" />
+  <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Sobre sellado con el logo de Gardencode rodeado de flores en arte pixel" />
+  <meta property="og:image:alt" content="Sobre sellado con el corazón de Gardencode y ramitas en arte pixel" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Alguien cultivó un detalle para ti — Gardencode" />
   <meta name="twitter:description" content="Abre este sobre para ver la flor y leer la carta que guardaron para ti." />
-  <meta name="twitter:image" content="https://gardencode.vercel.app/og-gift-v2.png" />
+  <meta name="twitter:image" content="https://gardencode.vercel.app/og-gift-v3.png" />
   <link
     rel="icon"
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 90'%3E%3Crect width='90' height='90' rx='22' fill='%23F9FAFC'/%3E%3Cg transform='translate(14 15) scale(0.69)' fill='%23161519'%3E%3Crect x='20.5' y='0.5' width='9' height='9' rx='2.6' fill='%23E63950'/%3E%3Crect x='60.5' y='0.5' width='9' height='29' rx='2.6'/%3E%3Crect x='50.5' y='10.5' width='29' height='9' rx='2.6'/%3E%3Crect x='10.5' y='10.5' width='9' height='9' rx='2.6'/%3E%3Crect x='30.5' y='10.5' width='9' height='19' rx='2.6'/%3E%3Crect x='20.5' y='20.5' width='29' height='9' rx='2.6'/%3E%3Crect x='20.5' y='20.5' width='9' height='19' rx='2.6'/%3E%3Crect x='0.5' y='20.5' width='9' height='9' rx='2.6'/%3E%3Crect x='80.5' y='20.5' width='9' height='9' rx='2.6' fill='%23E63950'/%3E%3Crect x='50.5' y='30.5' width='9' height='19' rx='2.6'/%3E%3Crect x='70.5' y='30.5' width='9' height='19' rx='2.6'/%3E%3Crect x='70.5' y='40.5' width='19' height='9' rx='2.6'/%3E%3Crect x='0.5' y='40.5' width='19' height='9' rx='2.6'/%3E%3Crect x='10.5' y='40.5' width='9' height='19' rx='2.6'/%3E%3Crect x='30.5' y='40.5' width='9' height='9' rx='2.6'/%3E%3Crect x='40.5' y='50.5' width='9' height='9' rx='2.6' fill='%23E63950'/%3E%3Crect x='60.5' y='50.5' width='9' height='19' rx='2.6'/%3E%3Crect x='20.5' y='60.5' width='19' height='9' rx='2.6'/%3E%3Crect x='30.5' y='60.5' width='9' height='19' rx='2.6'/%3E%3Crect x='50.5' y='70.5' width='9' height='9' rx='2.6'/%3E%3Crect x='40.5' y='80.5' width='9' height='9' rx='2.6'/%3E%3C/g%3E%3C/svg%3E"
-  />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap"
-    rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -417,7 +412,7 @@
             </div>
 
             <div class="letter-telemetry" id="letter-telemetry">
-              <span id="tel-coords"></span>
+              <a id="tel-coords" class="tel-coords-link" target="_blank" rel="noopener noreferrer"></a>
               <span id="tel-time"></span>
             </div>
           </div>
@@ -481,6 +476,7 @@
       <span class="credit-dot" aria-hidden="true"></span>
       <span>desarrollado por <strong>Onilabs</strong></span>
     </a>
+    <a class="legal-link" href="/legal.html">Legal</a>
   </footer>
 
   <div class="toast" id="toast"></div>

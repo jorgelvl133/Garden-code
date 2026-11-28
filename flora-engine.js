@@ -1,6 +1,6 @@
 /* ============================================================================
    FLORA MATRIX ENGINE — 60fps Generative ASCII / Pixel-Matrix Botanical Engine
-   10 Distinct Species (FLORA-01 .. FLORA-10 BOUQUET_MIX) × 4 Curated Palettes
+   10 Distinct Species (FLORA-01 .. FLORA-10 BOUQUET_MIX) × 2 Curated Palettes
    ============================================================================ */
 (function (global) {
   "use strict";
@@ -2789,63 +2789,15 @@
         }
       }
 
-      // Ambient vertical lavender stripes & matrix marks matching Gardencode's exact visual language
+      // A few tiny matrix marks matching Gardencode's visual language
       const ambAtlas = this.getAtlas("rose", cellPx, 1, "botanical");
-      const patches = [
-        { ox: 4, oy: 12, w: 8, h: 5 },
-        { ox: cols - 12, oy: 11, w: 8, h: 5 }
-      ];
-      patches.forEach((sp, p) => {
-        for (let dx = 0; dx < sp.w; dx++) {
-          const colH = Math.round(sp.h * (0.45 + 0.55 * Math.sin((dx / sp.w) * Math.PI + p)));
-          for (let dy = 0; dy < colH; dy++) {
-            drawTileAt(ctx, ambAtlas, sp.ox + dx, sp.oy - dy, "amb_bar");
-          }
-        }
-      });
-
       const marks = [
         { gx: 22, gy: 8, tile: "cross_hi" },
-        { gx: 24, gy: 10, tile: "cross_hi" },
         { gx: cols - 22, gy: 9, tile: "cross_ink" },
-        { gx: cols - 25, gy: 14, tile: "amb_sq" },
         { gx: 30, gy: rows - 10, tile: "amb_sq" },
         { gx: cols - 28, gy: rows - 9, tile: "cross_hi" }
       ];
       marks.forEach((m) => drawTileAt(ctx, ambAtlas, m.gx, m.gy, m.tile));
-
-      // 2) Authentic Gardencode pixel-matrix plants framing BOTH left and right sides!
-      const sidePlants = [
-        // Left botanical cluster
-        { sp: "delphinium", fx: W * 0.085, fy: H * 0.44, R: 138, bx: W * 0.075, sway: 0.05 },
-        { sp: "hyacinth",   fx: W * 0.165, fy: H * 0.66, R: 128, bx: W * 0.145, sway: 0.08 },
-        { sp: "rose",       fx: W * 0.115, fy: H * 0.80, R: 116, bx: W * 0.105, sway: 0.04 },
-        // Right botanical cluster
-        { sp: "strelitzia", fx: W * 0.915, fy: H * 0.48, R: 142, bx: W * 0.925, sway: -0.05 },
-        { sp: "tulip",      fx: W * 0.835, fy: H * 0.66, R: 124, bx: W * 0.855, sway: -0.07 },
-        { sp: "plumeria",   fx: W * 0.885, fy: H * 0.82, R: 112, bx: W * 0.895, sway: -0.04 }
-      ];
-      sidePlants.forEach((pl) => {
-        const renderer = SPECIES_RENDERERS[pl.sp];
-        const atlas = this.getAtlas(pl.sp, cellPx, 1, "botanical");
-        if (!renderer) return;
-        renderer(ctx, atlas, {
-          fx: pl.fx,
-          fy: pl.fy,
-          R: pl.R,
-          stemBotX: pl.bx,
-          stemBotY: H + 20,
-          elapsed: 5.5,
-          sway: pl.sway,
-          shimmerTick: 6,
-          cellPx,
-          cols,
-          rows,
-          cursorX: -9999,
-          cursorY: -9999,
-          wave: { radius: -1, alpha: 0 }
-        });
-      });
 
       // 3) Larger Dead-Centered Sealed Envelope (tactile crisp paper + pixel-art corner accents)
       const envW = Math.round(W * 0.56); // 672px wide — bold, prominent, centered!
@@ -2915,6 +2867,38 @@
       ctx.roundRect(envX + 1, envY + 1, envW - 2, envH - 2, 18);
       ctx.stroke();
       ctx.restore();
+
+      // Tiny pixel sprigs tucked at the envelope corners (small and quiet, not big blooms)
+      const SPRIG_COLORS = { s: "#5E8C5A", l: "#7FB069", L: "#B5D99C", b: "#B996FC", B: "#D6C4FD", r: "#E63950", c: "#F88450" };
+      const SPRIGS = {
+        lavender: ["....B....", "...bbb...", "....b....", "...bsb...", "....s....", "...bsb...", "....s....", "..l.s....", "..lls.L..", "....sLL..", "....s....", "..l.s....", "..lls....", "....s....", "....s...."],
+        fern: ["...L...", "..LsL..", ".l.s.l.", ".lls.l.", "...sll.", ".lls...", "...sll.", ".lls...", "...sl..", "...s...", "...s...", "...s..."],
+        berry: [".r...c.", ".s.r.s.", "..sss..", "...s...", ".l.s...", ".lls.l.", "...sll.", "...s...", "..ls...", "...s...", "...s..."]
+      };
+      const u = 10; // sprig pixel size: small, but still readable in a chat thumbnail
+      // Draws a sprig with its stem base at (baseX, baseY); mirror flips it horizontally
+      const drawSprig = (art, baseX, baseY, mirror = false) => {
+        const w = art[0].length;
+        art.forEach((line, r) => {
+          [...line].forEach((ch, c) => {
+            if (!SPRIG_COLORS[ch]) return;
+            const col = mirror ? w - 1 - c : c;
+            ctx.fillStyle = SPRIG_COLORS[ch];
+            ctx.beginPath();
+            ctx.roundRect(baseX + (col - (w >> 1)) * u + 1, baseY - (art.length - r) * u + 1, u - 2, u - 2, 2);
+            ctx.fill();
+          });
+        });
+      };
+      const envR = envX + envW;
+      const envB = envY + envH;
+      // Bottom-left bouquet peeking from the envelope corner
+      drawSprig(SPRIGS.lavender, envX - 28, envB + 26);
+      drawSprig(SPRIGS.fern, envX + 6, envB + 34, true);
+      drawSprig(SPRIGS.berry, envX + 40, envB + 22);
+      // Top-right sprigs tucked behind the flap corner
+      drawSprig(SPRIGS.fern, envR - 4, envY + 70);
+      drawSprig(SPRIGS.lavender, envR + 30, envY + 92, true);
 
       // 4) Larger Centered Matte-Charcoal Wax Seal stamped with EXACT Gardencode Logo (with red dots!)
       const sealX = W * 0.5;
@@ -3117,7 +3101,8 @@
           const sp = this.gardenSprings[i];
 
           // Traveling wind wave sweeping naturally across the meadow from left to right
-          const baseGx = this.width * item.nx;
+          // On phones, pull the bed toward the center so edge blooms aren't cut off and it reads balanced
+          const baseGx = this.width * (isCompact ? 0.5 + (item.nx - 0.5) * 0.8 : item.nx);
           const baseGy = this.height * item.ny;
           const gust =
             Math.sin(gardenElapsed * 1.02 - item.nx * 5.0) * 0.042 +

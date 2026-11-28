@@ -52,6 +52,21 @@ async function redisCommand(cfg, args) {
   return data ? data.result : null;
 }
 
+const LINK_TTL_SEC = 365 * 24 * 60 * 60; // short links live 1 year
+export const DAILY_SHORT_LINKS = 20; // per IP; past this, users still get a working long link
+
+// Returns false once this IP has made DAILY_SHORT_LINKS new short links today.
+export async function allowShortLink(ip) {
+  const cfg = getRedisConfig();
+  if (!cfg) return true;
+  const day = new Date().toISOString().slice(0, 10);
+  // Store only a secret-salted hash of the IP, never the raw address
+  const key = `gc:rl:${day}:${toBase62Id(`${cfg.token}:${ip}`, 12)}`;
+  const count = await redisCommand(cfg, ["INCR", key]);
+  if (count === 1) await redisCommand(cfg, ["EXPIRE", key, 86400]);
+  return count <= DAILY_SHORT_LINKS;
+}
+
 export async function saveBouquet(bParam) {
   const cfg = getRedisConfig();
   if (!cfg) return null;
@@ -61,15 +76,18 @@ export async function saveBouquet(bParam) {
     const id = toBase62Id(seed, 6);
     const key = `gc:b:${id}`;
     const existing = await redisCommand(cfg, ["GET", key]);
-    if (existing === bParam) return id;
+    if (existing === bParam) {
+      await redisCommand(cfg, ["EXPIRE", key, LINK_TTL_SEC]);
+      return id;
+    }
     if (!existing) {
-      await redisCommand(cfg, ["SET", key, bParam]);
+      await redisCommand(cfg, ["SET", key, bParam, "EX", LINK_TTL_SEC]);
       return id;
     }
   }
 
   const randId = toBase62Id(crypto.randomBytes(16).toString("hex"), 8);
-  await redisCommand(cfg, ["SET", `gc:b:${randId}`, bParam]);
+  await redisCommand(cfg, ["SET", `gc:b:${randId}`, bParam, "EX", LINK_TTL_SEC]);
   return randId;
 }
 

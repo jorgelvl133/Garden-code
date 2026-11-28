@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legal — Gardencode</title>
+  <meta name="description" content="Privacidad y términos de uso de Gardencode." />
+  <meta name="theme-color" content="#F9FAFC" />
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    html, body.legal-page { height: auto; overflow: auto; }
+    body.legal-page { user-select: text; -webkit-user-select: text; touch-action: auto; }
+    .legal-wrap { max-width: 560px; margin: 0 auto; padding: 40px 22px 64px; }
+    .legal-top { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--ink-muted); }
+    .legal-top a { color: inherit; text-decoration: none; }
+    .legal-top a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+    .legal-wrap h1 { margin: 34px 0 4px; font-family: var(--display); font-weight: 500; font-size: 26px; letter-spacing: -0.01em; }
+    .legal-red { display: block; width: 22px; height: 2px; margin-bottom: 22px; background: #e63950; }
+    .legal-wrap dl { margin: 0; }
+    .legal-wrap dt { margin-top: 16px; font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+    .legal-wrap dd { margin: 4px 0 0; font-family: var(--serif); font-size: 14.5px; line-height: 1.6; color: var(--ink-soft); }
+    .legal-wrap dd a { color: var(--ink); }
+    .legal-top .lang-switch a { text-decoration: none; }
+    .legal-top .lang-btn:hover { text-decoration: none; }
+    /* ES / EN switch without JavaScript: the #en anchor at the top shows English, anything else Spanish */
+    #en, #es { position: fixed; top: 0; } /* anchors that never scroll the page */
+    .legal-en { display: none; }
+    body:has(#en:target) .legal-en { display: block; }
+    body:has(#en:target) .legal-es { display: none; }
+    .legal-top .lang-btn[href="#es"], body:has(#en:target) .legal-top .lang-btn[href="#en"] { background: var(--pill-bg); color: var(--pill-fg); }
+    body:has(#en:target) .legal-top .lang-btn[href="#es"] { background: transparent; color: var(--ink-muted); }
+    .legal-date { margin-top: 36px; font-family: var(--mono); font-size: 10px; color: var(--ink-muted); }
+  </style>
+</head>
+<body class="legal-page">
+  <span id="en"></span><span id="es"></span>
+  <main class="legal-wrap">
+
+    <div class="legal-top">
+      <a href="/">← Gardencode</a>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a class="lang-btn" href="#es">ES</a>
+        <a class="lang-btn" href="#en">EN</a>
+      </div>
+    </div>
+
+    <section class="legal-es" lang="es">
+    <h1>Privacidad y términos</h1>
+    <span class="legal-red" aria-hidden="true"></span>
+    <dl>
+      <dt>Tus datos</dt>
+      <dd>No hay cuentas, ni cookies propias, ni analítica. Lo que escribes viaja dentro del enlace. Los enlaces cortos se guardan 1 año y luego se borran solos. Para frenar abusos guardamos 24 horas una huella cifrada de tu conexión, nunca tu IP. Tu borrador se queda en tu dispositivo.</dd>
+      <dt>Servicios que usamos</dt>
+      <dd>Vercel (alojamiento), Upstash (enlaces cortos) y YouTube (la canción, con sus propias cookies y condiciones). No vendemos ni cedemos datos.</dd>
+      <dt>Tu carta</dt>
+      <dd>La puede leer quien tenga el enlace. La clave es una protección ligera: no escribas contraseñas, datos bancarios ni nada sensible. Tú eres responsable de lo que escribes y de a quién lo envías. No se permite acoso, amenazas, suplantación ni contenido ilegal; podemos borrar sin aviso los enlaces que lo incumplan.</dd>
+      <dt>Sin garantías</dt>
+      <dd>Gardencode es gratuito y se ofrece tal cual, sin garantía de disponibilidad. En la medida que la ley lo permite, no respondemos por daños derivados de su uso ni por el contenido que crean los usuarios. Las canciones pertenecen a sus autores.</dd>
+      <dt>Contacto</dt>
+      <dd>Para borrar un enlace o ejercer tus derechos sobre tus datos, escríbenos en <a href="https://www.onilabs.site/" target="_blank" rel="noopener noreferrer">onilabs.site</a>. Menores de 14 años, solo con permiso de sus padres. Usar Gardencode implica aceptar estas condiciones, que podemos actualizar.</dd>
+    </dl>
+    <div class="legal-date">Actualizado · 27.11.2026</div>
+    </section>
+
+    <section class="legal-en" lang="en">
+      <h1>Privacy &amp; terms</h1>
+      <span class="legal-red" aria-hidden="true"></span>
+      <dl>
+        <dt>Your data</dt>
+        <dd>No accounts, no first-party cookies, no analytics. What you write travels inside the link. Short links are kept for 1 year and then deleted. To prevent abuse we keep an encrypted fingerprint of your connection for 24 hours, never your IP. Your draft stays on your device.</dd>
+        <dt>Services we use</dt>
+        <dd>Vercel (hosting), Upstash (short links) and YouTube (the song, under its own cookies and terms). We never sell or share data.</dd>
+        <dt>Your letter</dt>
+        <dd>Anyone with the link can read it. The passcode is light protection: do not write passwords, bank details or anything sensitive. You are responsible for what you write and who you send it to. Harassment, threats, impersonation and illegal content are not allowed; we may remove such links without notice.</dd>
+        <dt>No warranty</dt>
+        <dd>Gardencode is free and provided as is, with no guarantee of availability. To the extent permitted by law, we are not liable for damages arising from its use or for user-created content. Songs belong to their owners.</dd>
+        <dt>Contact</dt>
+        <dd>To delete a link or exercise your data rights, reach us at <a href="https://www.onilabs.site/" target="_blank" rel="noopener noreferrer">onilabs.site</a>. Under 14s only with a parent's permission. Using Gardencode means accepting these terms, which we may update.</dd>
+      </dl>
+      <div class="legal-date">Updated · 27.11.2026</div>
+    </section>
+  </main>
+</body>
+</html>

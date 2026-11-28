@@ -92,6 +92,7 @@
       lockPinTitle: "Carta sellada con clave",
       lockPinDesc: "Introduce la clave secreta compartida para abrirla.",
       lockPinWrong: "Clave incorrecta. Intenta de nuevo.",
+      lockPinWait: "Demasiados intentos. Espera 30 segundos.",
       toastCopied: "Enlace corto copiado ♥",
       toastReady: "Enlace corto listo — toca Copiar",
       shorteningLink: "Acortando...",
@@ -187,6 +188,7 @@
       lockPinTitle: "Sealed with a secret key",
       lockPinDesc: "Enter the passcode shared by the sender to open.",
       lockPinWrong: "Incorrect passcode. Please try again.",
+      lockPinWait: "Too many attempts. Wait 30 seconds.",
       toastCopied: "Short link copied ♥",
       toastReady: "Short link ready — tap Copy",
       shorteningLink: "Shortening...",
@@ -813,6 +815,34 @@
     return ((h2 >>> 0).toString(36) + (h1 >>> 0).toString(36)).slice(0, 12);
   }
 
+  /* Seal letter text with the PIN so it can't be read from the link without the key.
+     shortcut: light keyed character shift (romantic seal, not bank-grade); move to crypto.subtle AES-GCM if letters ever hold sensitive data. */
+  const SEAL_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$";
+  function sealShift(str, pin, dir) {
+    const key = hashPasscode(`seal::${pin}`);
+    let s = 0;
+    for (let i = 0; i < key.length; i++) s = Math.imul(s ^ key.charCodeAt(i), 2654435761) >>> 0;
+    let out = "";
+    for (let i = 0; i < str.length; i++) {
+      s = (s + 0x6d2b79f5) >>> 0;
+      let r = Math.imul(s ^ (s >>> 15), s | 1);
+      r ^= r + Math.imul(r ^ (r >>> 7), r | 61);
+      const k = ((r ^ (r >>> 14)) >>> 0) % SEAL_ALPHABET.length;
+      const idx = SEAL_ALPHABET.indexOf(str[i]);
+      out += SEAL_ALPHABET[(idx + dir * k + SEAL_ALPHABET.length * 2) % SEAL_ALPHABET.length];
+    }
+    return out;
+  }
+  const sealLetter = (letter, pin) => sealShift(LZ.compress(JSON.stringify(letter)), pin, 1);
+  function unsealLetter(sealed, pin) {
+    try {
+      const d = JSON.parse(LZ.decompress(sealShift(sealed, pin, -1)) || "null");
+      return d && typeof d === "object" ? d : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   function packStateToParam(st) {
     const payload = {
       t: String(st.salutation || "").slice(0, 120),
@@ -831,7 +861,13 @@
     if (st.timestamp) payload.ts = String(st.timestamp).slice(0, 48);
     if (st.coordinates) payload.co = String(st.coordinates).slice(0, 64);
     if (st.unlockDate) payload.ud = String(st.unlockDate).slice(0, 32);
-    if (st.passcode) payload.ph = hashPasscode(st.passcode);
+    if (st.passcode) {
+      payload.ph = hashPasscode(st.passcode);
+      // Letter body + signature travel sealed; only the right PIN can reveal them
+      payload.x = sealLetter({ m: payload.m, f: payload.f }, st.passcode.trim().toLowerCase());
+      delete payload.m;
+      delete payload.f;
+    }
     return LZ.compress(JSON.stringify(payload));
   }
 
@@ -844,16 +880,21 @@
       const d = JSON.parse(json);
       const validSpecies = SPECIES_CATALOG.some((sp) => sp.id === d.s) ? d.s : DEFAULT_STATE.species;
       const cleanYt = typeof d.y === "string" && /^[a-zA-Z0-9_-]{11}$/.test(d.y) ? d.y : "";
+      const validStems = Array.isArray(d.q)
+        ? d.q.filter((id) => id === "black_rose" || (id !== "bouquet_mix" && SPECIES_CATALOG.some((sp) => sp.id === id))).slice(0, 3)
+        : [];
+      const sealed = typeof d.x === "string" && typeof d.ph === "string" && d.x.length <= 12000 ? d.x : "";
       return {
         ...DEFAULT_STATE,
         lang: d.l === "en" ? "en" : "es",
         species: validSpecies,
         roseColor: d.rc === "black" ? "black" : "classic",
-        bouquetItems: Array.isArray(d.q) && d.q.length ? d.q.slice(0, 3) : DEFAULT_STATE.bouquetItems,
+        bouquetItems: validStems.length ? validStems : DEFAULT_STATE.bouquetItems,
         palette: PALETTES[d.p] ? d.p : DEFAULT_STATE.palette,
         salutation: typeof d.t === "string" ? d.t.slice(0, 120) : DEFAULT_STATE.salutation,
-        message: typeof d.m === "string" ? d.m.slice(0, 3500) : DEFAULT_STATE.message,
-        senderName: typeof d.f === "string" ? d.f.slice(0, 120) : DEFAULT_STATE.senderName,
+        message: sealed ? "" : typeof d.m === "string" ? d.m.slice(0, 3500) : DEFAULT_STATE.message,
+        senderName: sealed ? "" : typeof d.f === "string" ? d.f.slice(0, 120) : DEFAULT_STATE.senderName,
+        sealedLetter: sealed,
         youtubeId: cleanYt,
         youtubeUrl: cleanYt ? `https://youtu.be/${cleanYt}` : "",
         ytStart: Math.max(0, Math.min(86400, Number(d.ys) || 0)),
@@ -1087,6 +1128,7 @@
         return;
       }
       if (this.currentVideoId !== videoId) {
+        this.syncedOnce = false;
         this._mountIframe(videoId, startSec, false);
         dock.classList.add("minimized");
         dock.classList.remove("mounted");
@@ -1126,7 +1168,9 @@
     },
 
     triggerSyncOnOpen() {
-      if (state.youtubeId) {
+      // Show the player and start the song only the first time the letter opens
+      if (state.youtubeId && !this.syncedOnce) {
+        this.syncedOnce = true;
         this.playYouTubeNow({ showDock: true });
       }
     },
@@ -1272,6 +1316,7 @@
     state.lang = currentLang;
     document.documentElement.lang = currentLang;
     document.title = t("pageTitle");
+    document.querySelector(".legal-link").href = `/legal.html#${currentLang}`;
 
     // If user hasn't customized default letter text yet, swap default letter to match language!
     if (userSwitched && prevLang !== currentLang && !isRecipientMode) {
@@ -1615,12 +1660,24 @@
 
     const letterTel = document.getElementById("letter-telemetry");
     if (state.coordinates || state.timestamp) {
-      document.getElementById("tel-coords").textContent = state.coordinates ? `LOC // ${state.coordinates}` : "";
+      const telCoords = document.getElementById("tel-coords");
+      telCoords.textContent = state.coordinates ? `LOC // ${state.coordinates} ↗` : "";
+      if (state.coordinates) telCoords.href = mapsUrl(state.coordinates);
+      else telCoords.removeAttribute("href");
       document.getElementById("tel-time").textContent = state.timestamp ? `TIME // ${state.timestamp}` : "";
       letterTel.classList.add("visible");
     } else {
       letterTel.classList.remove("visible");
     }
+  }
+
+  // "40.4168° N, 3.7038° W" or "-12.04, -77.03" -> exact pin; anything else is searched as a place name
+  function mapsUrl(coords) {
+    const m = coords.match(/(-?\d+(?:\.\d+)?)\s*°?\s*([NS])?\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*°?\s*([EWO])?/i);
+    const query = m
+      ? `${/s/i.test(m[2] || "") ? -Math.abs(m[1]) : m[1]},${/[wo]/i.test(m[4] || "") ? -Math.abs(m[3]) : m[3]}`
+      : coords;
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
   }
 
   /* ==========================================================================
@@ -1662,6 +1719,7 @@
 
     elLockView.classList.remove("active");
     elLetterView.classList.remove("hidden");
+    document.body.classList.add("letter-seen");
     AudioController.triggerSyncOnOpen();
   }
 
@@ -2015,7 +2073,8 @@
 
     // Top-left `gardencode` lockup
     document.getElementById("btn-brand-home").addEventListener("click", () => {
-      if (isRecipientMode) { replayFocusBloom(); return; }
+      // From a gift, the logo leads to a clean Gardencode home (nothing of the sender is kept)
+      if (isRecipientMode) { window.location.href = "/"; return; }
       if (!onLanding) returnToGardenLanding();
       else {
         Soundscape.playGardenTap(0.5, 0.4);
@@ -2146,17 +2205,38 @@
     elModalBackdrop.addEventListener("click", (e) => { if (e.target === elModalBackdrop) closeMessageFlow(false); });
 
     // Passcode submit (supports hashed `ph` and legacy plain `pc`)
+    let pinFails = 0;
+    let pinBlockedUntil = 0;
     document.getElementById("passcode-form").addEventListener("submit", (e) => {
       e.preventDefault();
+      const elError = document.getElementById("lock-error");
+      if (Date.now() < pinBlockedUntil) {
+        elError.textContent = t("lockPinWait");
+        return;
+      }
       const entered = document.getElementById("in-unlock-pin").value.trim();
       const matchesHash = state.passcodeHash && hashPasscode(entered) === state.passcodeHash;
       const matchesPlain = state.passcode && entered.toLowerCase() === state.passcode.trim().toLowerCase();
-      if (matchesHash || matchesPlain) {
+      const letter = matchesHash && state.sealedLetter ? unsealLetter(state.sealedLetter, entered.toLowerCase()) : null;
+      if ((matchesHash || matchesPlain) && (!state.sealedLetter || letter)) {
+        if (letter) {
+          state.message = typeof letter.m === "string" ? letter.m.slice(0, 3500) : "";
+          state.senderName = typeof letter.f === "string" ? letter.f.slice(0, 120) : "";
+        }
+        pinFails = 0;
         passcodeUnlocked = true;
         openMessageFlow();
       } else {
         Soundscape.playClose();
-        document.getElementById("lock-error").textContent = t("lockPinWrong");
+        document.getElementById("in-unlock-pin").value = "";
+        // Slow down guessing: after 5 wrong tries, pause 30 s
+        if (++pinFails >= 5) {
+          pinFails = 0;
+          pinBlockedUntil = Date.now() + 30000;
+          elError.textContent = t("lockPinWait");
+        } else {
+          elError.textContent = t("lockPinWrong");
+        }
       }
     });
 
@@ -2245,6 +2325,8 @@
       Soundscape.playEnterGarden();
       previewAsRecipient = true;
       passcodeUnlocked = false;
+      AudioController.syncedOnce = false;
+      document.body.classList.remove("letter-seen");
       closeMessageFlow(true);
       applyBodyModeClasses();
       elBloomStatus.classList.remove("done");

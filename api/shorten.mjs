@@ -1,4 +1,4 @@
-import { VALID_B_RE, saveBouquet } from "./_store.mjs";
+import { VALID_B_RE, saveBouquet, allowShortLink } from "./_store.mjs";
 
 export async function POST(request) {
   try {
@@ -16,7 +16,8 @@ export async function POST(request) {
 
     // 100% own-domain short link: https://gardencode.vercel.app/c/<6chars>
     try {
-      const nativeId = await saveBouquet(b);
+      const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "anon";
+      const nativeId = (await allowShortLink(ip)) ? await saveBouquet(b) : null;
       if (nativeId) {
         return Response.json(
           { shortUrl: `${origin}/c/${nativeId}`, mode: "native" },
