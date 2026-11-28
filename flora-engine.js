@@ -2078,6 +2078,204 @@
     return off;
   }
 
+  /* Shared pixel grid for the extra landing backdrops (same cell look as the alpine one) */
+  function newBackdropGrid(width, height, cellPx, dpr, pal) {
+    const off = document.createElement("canvas");
+    off.width = Math.round(width * dpr);
+    off.height = Math.round(height * dpr);
+    const ctx = off.getContext("2d");
+    const s = Math.max(5, Math.round(cellPx * dpr));
+    const pad = Math.max(0.6, s * 0.08);
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, off.width, off.height);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `500 ${Math.round(s * 0.62)}px "IBM Plex Mono", monospace`;
+    const cell = (gx, gy, color) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(gx * s + pad, gy * s + pad, s - pad * 2, s - pad * 2);
+    };
+    const glyph = (gx, gy, ch, color, alpha) => {
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.fillText(ch, gx * s + s * 0.5, gy * s + s * 0.52);
+      ctx.globalAlpha = 1;
+    };
+    return { off, ctx, s, cols: Math.ceil(width / cellPx), rows: Math.ceil(height / cellPx), cell, glyph };
+  }
+
+  /* Rolling Hills Poppy Meadow (blue sky, cypresses, green swells, red poppies & daisies) */
+  function buildHillsBackdropCanvas(width, height, cellPx, dpr, paletteId) {
+    const pal = PALETTES[paletteId] || PALETTES.botanical;
+    const sc =
+      paletteId === "lavender_coral"
+        ? {
+            sky: ["#E6DCFA", "#CDB9F6", "#B49CF0"],
+            hill: ["#2D3633", "#597A58", "#86AE5A", "#B4D97A"],
+            cypress: "#252938",
+            grass: ["#2D3633", "#4C6B49", "#6E9A55"],
+            flw: ["#F98652", "#F98652", "#E63950", "#FFF8F2", "#C1A2FF", "#A3F024"]
+          }
+        : {
+            sky: ["#DCE8F8", "#BBD3F5", "#93B6EC"],
+            hill: ["#2F5A2A", "#4F8A34", "#7DB443", "#AED665"],
+            cypress: "#1F3A22",
+            grass: ["#2E5A2C", "#4A7D36", "#6C9E45"],
+            flw: ["#E63950", "#E63950", "#F25A4A", "#FFFDF8", "#FFFDF8", "#F4A3B8", "#FFD447"]
+          };
+    const { off, cols, rows, cell, glyph } = newBackdropGrid(width, height, cellPx, dpr, pal);
+
+    const ridge = (nx) => 0.45 + 0.026 * Math.sin(nx * 4.1 + 0.6) + 0.012 * Math.sin(nx * 9.3);
+    const meadowTop = (nx) => 0.71 + 0.022 * Math.sin(nx * 3.1 + 1.2);
+    const swellA = (nx) => 0.535 + 0.035 * Math.sin(nx * 3.7 + 2.0);
+    const swellB = (nx) => 0.62 + 0.03 * Math.sin(nx * 2.6 + 0.2);
+    const CYPRESSES = [{ nx: 0.2, h: 0.1 }, { nx: 0.235, h: 0.075 }, { nx: 0.81, h: 0.09 }, { nx: 0.9, h: 0.05 }];
+
+    for (let gy = 0; gy < rows; gy++) {
+      const ny = (gy + 0.5) / rows;
+      for (let gx = 0; gx < cols; gx++) {
+        const nx = (gx + 0.5) / cols;
+        const h = cellHash(gx + 701, gy + 37);
+        const b = bayer(gx, gy);
+        const rY = ridge(nx);
+
+        // 1) Deep blue summer sky, denser at the top, airy toward the horizon
+        if (ny < rY) {
+          let tree = false;
+          for (const c of CYPRESSES) {
+            const t = (ridge(c.nx) - ny) / c.h; // 0 at the base, 1 at the tip
+            const halfCells = 0.5 + 1.4 * Math.sin(Math.min(1, t * 1.15) * Math.PI) * (1 - t * 0.5);
+            if (t >= 0 && t < 1 && Math.abs(gx + 0.5 - c.nx * cols) < halfCells) tree = true;
+          }
+          if (tree) {
+            cell(gx, gy, sc.cypress);
+            continue;
+          }
+          const depth = 1 - ny / rY;
+          if (depth * 0.9 + 0.08 > b) {
+            cell(gx, gy, depth > 0.62 && h > 0.35 ? sc.sky[2] : depth > 0.3 ? sc.sky[1] : sc.sky[0]);
+          }
+          continue;
+        }
+
+        // 2) Rolling green swells with dithered light & shadow bands
+        const mTop = meadowTop(nx);
+        if (ny < mTop) {
+          // Three overlapping swells: sunlit crest at the top of each, shadowed trough at its foot
+          const a = swellA(nx), c2 = swellB(nx);
+          const [top, bot, band] = ny < a ? [rY, a, 0] : ny < c2 ? [a, c2, 1] : [c2, mTop, 2];
+          const t = (ny - top) / Math.max(0.01, bot - top);
+          const side = 0.5 + 0.5 * Math.sin(nx * 4.3 + band * 2.1);
+          const v = (1 - t) * 0.7 + side * 0.3 - (band === 1 ? 0.08 : 0);
+          const idx = clamp(Math.floor((v + (b - 0.5) * 0.3) * 4), 0, 3);
+          cell(gx, gy, sc.hill[idx]);
+          if (h > 0.86) glyph(gx, gy, idx > 1 ? "'" : "·", sc.hill[Math.max(0, idx - 2)], 0.45);
+          continue;
+        }
+
+        // 3) Foreground wildflower field: poppies, daisies and a few pinks
+        const mt = clamp((ny - mTop) / (1 - mTop), 0, 1);
+        if (h < 0.1 + mt * 0.24) {
+          const color = sc.flw[Math.floor(cellHash(gx * 3 + 11, gy * 5) * sc.flw.length)];
+          cell(gx, gy, color);
+          if (h < 0.05 + mt * 0.08) glyph(gx, gy, color === "#FFFDF8" || color === "#FFF8F2" ? "•" : "·", color === "#FFFDF8" || color === "#FFF8F2" ? "#F5C428" : "#181620", 0.6);
+        } else {
+          const lit = mt * 0.5 + h * 0.45 > b;
+          cell(gx, gy, lit ? sc.grass[2] : h > 0.55 ? sc.grass[1] : sc.grass[0]);
+          if (h > 0.78) glyph(gx, gy, h > 0.9 ? "i" : "/", sc.grass[0], 0.5);
+        }
+      }
+    }
+    return off;
+  }
+
+  /* Tulip Pond (sunlit canopy, colorful tulip bank, dark mirror water with tulip reflections) */
+  const POND_BANK_Y = 0.7; // reference bank line the POND_BED is laid out against
+  const pondBankY = (width) => (width <= 820 ? 0.82 : 0.74); // lower on phones so the bank clears the CTA
+  function buildPondBackdropCanvas(width, height, cellPx, dpr, paletteId) {
+    const pal = PALETTES[paletteId] || PALETTES.botanical;
+    const sc =
+      paletteId === "lavender_coral"
+        ? {
+            leaf: ["#252938", "#2D3633", "#597A58", "#9AE635", "#E9F7B8"],
+            trunk: "#3A3348",
+            bankLeaf: ["#597A58", "#86AE5A"],
+            tulips: ["#F98652", "#C1A2FF", "#8E6CE6", "#FFF8F2", "#A3F024", "#F4A3B8"],
+            water: ["#2A2840", "#3A3658", "#534A78"]
+          }
+        : {
+            leaf: ["#1F3A26", "#2E5233", "#4F7A3C", "#8DB255", "#E1E58A"],
+            trunk: "#3A2E26",
+            bankLeaf: ["#4F8A3C", "#7FB069"],
+            tulips: ["#E63950", "#F46878", "#F4A3B8", "#FFD447", "#F98652", "#FFFDF8"],
+            water: ["#1E3428", "#29443A", "#3A5E4A"]
+          };
+    const { off, cols, rows, cell, glyph } = newBackdropGrid(width, height, cellPx, dpr, pal);
+
+    const BANK = pondBankY(width);
+    const bankTop = (nx) => BANK - 0.115 + 0.03 * Math.sin(nx * 3.3 + 1);
+    const tulipColor = (gx, gy) => sc.tulips[Math.floor(cellHash(gx * 7 + 3, gy * 13 + 1) * sc.tulips.length)];
+
+    for (let gy = 0; gy < rows; gy++) {
+      const ny = (gy + 0.5) / rows;
+      for (let gx = 0; gx < cols; gx++) {
+        const nx = (gx + 0.5) / cols;
+        const h = cellHash(gx + 313, gy + 911);
+        const b = bayer(gx, gy);
+        const bTop = bankTop(nx);
+
+        // 1) Willow frame: canopy on top, hanging strands, bushes behind the bank; airy middle keeps the page light
+        if (ny < bTop) {
+          if (nx > 0.925 && nx < 0.955 + 0.01 * Math.sin(ny * 9)) {
+            cell(gx, gy, sc.trunk);
+            continue;
+          }
+          const canopyEdge = 0.1 + 0.06 * Math.sin(nx * 7 + 1) + 0.03 * Math.sin(nx * 17);
+          const strand = cellHash(gx, 991);
+          const strandEnd = canopyEdge + Math.max(0, strand - 0.5) * 0.7;
+          const bushTop = bTop - (0.07 + 0.04 * Math.sin(nx * 5 + 2) + 0.02 * Math.sin(nx * 13));
+          const isLeaf =
+            (ny < canopyEdge && h < 0.88) ||
+            (ny < strandEnd && h < 0.75) ||
+            (ny > bushTop && h < 0.6 + (ny - bushTop) * 6);
+          if (isLeaf) {
+            const sun = Math.exp(-(Math.pow(nx - 0.36, 2) / 0.05 + Math.pow(ny - 0.08, 2) / 0.02)) + Math.exp(-(Math.pow(nx - 0.4, 2) / 0.06 + Math.pow(ny - bTop, 2) / 0.01));
+            const shade = ny > bushTop ? 0.25 : 0.45;
+            const idx = clamp(Math.floor((sun * 0.7 + shade + h * 0.25 + (b - 0.5) * 0.35) * 5) - 1, 0, 4);
+            cell(gx, gy, sc.leaf[idx]);
+            if (h > 0.66) glyph(gx, gy, idx > 2 ? "*" : "v", sc.leaf[idx > 2 ? 1 : 3], 0.5);
+          }
+          continue;
+        }
+
+        // 2) Tulip bank: colorful heads on top, green blades below
+        if (ny < BANK) {
+          const t = (ny - bTop) / Math.max(0.01, BANK - bTop);
+          if (h < 0.62 - t * 0.4) {
+            cell(gx, gy, tulipColor(gx, gy));
+            if (h < 0.12) glyph(gx, gy, "c", "#181620", 0.4);
+          } else {
+            cell(gx, gy, t * 0.6 + h * 0.4 > b ? sc.bankLeaf[0] : sc.bankLeaf[1]);
+            if (h > 0.8) glyph(gx, gy, "|", sc.leaf[1], 0.5);
+          }
+          continue;
+        }
+
+        // 3) Mirror water: vertical tulip reflections fading with depth + ripple lines
+        const wt = (ny - BANK) / (1 - BANK);
+        const reflect = cellHash(gx, 77) < 0.55 && wt < 0.75 && gy % 2 === 0 && (1 - wt) * 0.9 > b;
+        if (reflect) {
+          cell(gx, gy, tulipColor(gx, 5));
+          glyph(gx, gy, "~", sc.water[0], 0.45);
+        } else {
+          cell(gx, gy, wt < 0.12 && h > 0.4 ? sc.water[2] : h > 0.5 + wt * 0.3 ? sc.water[1] : sc.water[0]);
+          if (h > 0.9) glyph(gx, gy, "-", "#FFF8F3", 0.3);
+        }
+      }
+    }
+    return off;
+  }
+
   /* Drifting Sunset Pixel-Dither Cloud Puffs (rendered dynamically at 60fps) */
   const SKY_CLOUDS = [
     { nx: 0.14, ny: 0.12, rx: 0.13, ry: 0.055, spd: 0.0045 },
@@ -2085,6 +2283,56 @@
     { nx: 0.80, ny: 0.11, rx: 0.15, ry: 0.058, spd: 0.0038 },
     { nx: 0.31, ny: 0.18, rx: 0.10, ry: 0.040, spd: 0.0052 }
   ];
+
+  /* Rolling-hills poppy meadow: a few foreground blooms so the hills stay visible */
+  const HILLS_BED = [
+    { species: "rose",     nx: 0.07, ny: 0.80, sc: 0.46, delay: 0.10, botOff: -0.01, depth: 1.0 },
+    { species: "magnolia", nx: 0.20, ny: 0.86, sc: 0.40, delay: 0.24, botOff:  0.00, depth: 0.95 },
+    { species: "hibiscus", nx: 0.33, ny: 0.90, sc: 0.36, delay: 0.34, botOff:  0.00, depth: 0.9 },
+    { species: "hibiscus", nx: 0.66, ny: 0.89, sc: 0.38, delay: 0.30, botOff:  0.00, depth: 0.9 },
+    { species: "rose",     nx: 0.80, ny: 0.84, sc: 0.44, delay: 0.18, botOff:  0.01, depth: 1.0 },
+    { species: "magnolia", nx: 0.93, ny: 0.79, sc: 0.46, delay: 0.06, botOff:  0.01, depth: 1.0 }
+  ];
+
+  /* Tulip pond: blooms rooted on the bank (bot), mirrored in the water */
+  const POND_BED = [
+    { species: "tulip",      nx: 0.05, ny: 0.60, sc: 0.44, delay: 0.04, botOff: 0, depth: 0.7, bot: POND_BANK_Y },
+    { species: "magnolia",   nx: 0.16, ny: 0.63, sc: 0.38, delay: 0.20, botOff: 0, depth: 0.6, bot: POND_BANK_Y },
+    { species: "tulip",      nx: 0.26, ny: 0.59, sc: 0.42, delay: 0.12, botOff: 0, depth: 0.7, bot: POND_BANK_Y },
+    { species: "calla_lily", nx: 0.37, ny: 0.63, sc: 0.35, delay: 0.30, botOff: 0, depth: 0.6, bot: POND_BANK_Y },
+    { species: "tulip",      nx: 0.63, ny: 0.60, sc: 0.40, delay: 0.26, botOff: 0, depth: 0.7, bot: POND_BANK_Y },
+    { species: "rose",       nx: 0.74, ny: 0.63, sc: 0.36, delay: 0.16, botOff: 0, depth: 0.6, bot: POND_BANK_Y },
+    { species: "tulip",      nx: 0.85, ny: 0.59, sc: 0.43, delay: 0.08, botOff: 0, depth: 0.7, bot: POND_BANK_Y },
+    { species: "calla_lily", nx: 0.95, ny: 0.62, sc: 0.39, delay: 0.22, botOff: 0, depth: 0.6, bot: POND_BANK_Y }
+  ];
+
+  /* Big summer cumulus for the hills sky */
+  const HILL_CLOUDS = [
+    { nx: 0.10, ny: 0.13, rx: 0.17, ry: 0.080, spd: 0.0026 },
+    { nx: 0.52, ny: 0.10, rx: 0.20, ry: 0.085, spd: 0.0020 },
+    { nx: 0.86, ny: 0.17, rx: 0.15, ry: 0.070, spd: 0.0031 },
+    { nx: 0.33, ny: 0.27, rx: 0.13, ry: 0.050, spd: 0.0036 }
+  ];
+
+  /* The three landing slides; they cross-fade every SCENE_HOLD_MS while the landing is open */
+  const LANDING_SCENES = [
+    { id: "alpine", bed: GARDEN_BED, build: buildAlpineBackdropCanvas, clouds: SKY_CLOUDS, cloudMaxY: 0.34, water: [0.505, 0.592] },
+    { id: "hills", bed: HILLS_BED, build: buildHillsBackdropCanvas, clouds: HILL_CLOUDS, cloudMaxY: 0.38, water: null },
+    { id: "pond", bed: POND_BED, build: buildPondBackdropCanvas, clouds: null, bankY: pondBankY, ducks: true }
+  ];
+  const SCENE_HOLD_MS = 12000;
+  const SCENE_FADE_MS = 1800;
+
+  /* Tiny pixel duck (faces right): H head, W eye stripe, O beak, C chest, B body, T tail */
+  const DUCK_SPRITE = [
+    "......HH..",
+    ".....HWHO.",
+    "......HC..",
+    ".T..BBBCC.",
+    "TBBBBOOBC.",
+    ".BBBBBBBB."
+  ];
+  const DUCK_COLORS = { H: "#3B2A24", W: "#FFFDF8", O: "#F98652", C: "#7A4A8C", B: "#B8743A", T: "#5A3A2A" };
 
   /* Modular Pixel-Heart Logo Matrix (exact 9x9 layout matching brand mark) */
   const LOGO_HEART_CELLS = [
@@ -2162,15 +2410,17 @@
       this.targetZoomT = this.zoomT;
 
       this.atlases = new Map();
-      this.backdropCanvas = null;
-      this.backdropKey = "";
+      this.backdrops = new Map();
       this.particles = [];
       this.mouseTrail = [];
       this.lastTrailX = -9999;
       this.lastTrailY = -9999;
       this.pointer = { x: -9999, y: -9999, nx: 0, ny: 0, targetNx: 0, targetNy: 0, vx: 0, smoothVx: 0, lastX: -9999 };
       this.wave = { active: false, start: 0, radius: -1, alpha: 0 };
-      this.gardenSprings = GARDEN_BED.map(() => ({ angle: 0, vel: 0 }));
+      this.sceneSprings = LANDING_SCENES.map((sc) => sc.bed.map(() => ({ angle: 0, vel: 0 })));
+      this.sceneIdx = 0;
+      this.sceneFrom = 0;
+      this.sceneSwitchAt = performance.now();
 
       // Occasional visiting pixel-matrix bumblebee for the landing garden
       this.bee = {
@@ -2294,17 +2544,17 @@
       this.cols = Math.ceil(this.width / this.cellPx);
       this.rows = Math.ceil(this.height / this.cellPx);
       this.atlases.clear();
-      this.backdropCanvas = null;
-      this.backdropKey = "";
+      this.backdrops.clear();
     }
 
-    getAlpineBackdrop() {
-      const key = `${this.width}x${this.height}|${this.cellPx}|${this.dpr}|${this.palette}`;
-      if (!this.backdropCanvas || this.backdropKey !== key) {
-        this.backdropCanvas = buildAlpineBackdropCanvas(this.width, this.height, this.cellPx, this.dpr, this.palette);
-        this.backdropKey = key;
+    getSceneBackdrop(scene) {
+      const key = `${scene.id}|${this.width}x${this.height}|${this.cellPx}|${this.dpr}|${this.palette}`;
+      let bd = this.backdrops.get(key);
+      if (!bd) {
+        bd = scene.build(this.width, this.height, this.cellPx, this.dpr, this.palette);
+        this.backdrops.set(key, bd);
       }
-      return this.backdropCanvas;
+      return bd;
     }
 
     getAtlas(speciesId, customCellPx = null, customDpr = null, customPalette = null) {
@@ -2939,6 +3189,178 @@
       ctx.restore();
     }
 
+    /* One landing slide: backdrop, drifting clouds, water shimmer, swaying blooms (+ ducks on the pond) */
+    _drawLandingScene(ctx, idx, gardenAlpha, { gardenElapsed, minDim, isCompact, shimmerTick }) {
+      if (gardenAlpha <= 0.001) return;
+      const scene = LANDING_SCENES[idx];
+      const bed = scene.bed;
+      const springs = this.sceneSprings[idx];
+      const clouds = scene.clouds || [];
+      const bank = scene.bankY ? scene.bankY(this.width) : 0;
+      const water = scene.bankY ? [bank + 0.01, 0.99] : scene.water;
+      // 1A) Cached pixel-matrix backdrop of this slide
+      const backdrop = this.getSceneBackdrop(scene);
+      ctx.globalAlpha = gardenAlpha;
+      ctx.drawImage(backdrop, 0, 0);
+
+      // 1B) Drifting pastel sunset pixel clouds gliding across the upper sky
+      const s = Math.max(5, Math.round(this.cellPx * this.dpr));
+      const cloudColors =
+        this.palette === "terminal_mono"
+          ? ["#163B24", "#1F5735"]
+          : this.palette === "cyanotype"
+            ? ["#1E4B6E", "#2A6692"]
+            : scene.id === "hills" ? ["#FFFFFF", "#E1E7F2"] : ["#FDE5DB", "#E8DCF9"];
+      for (let ci = 0; ci < clouds.length; ci++) {
+        const cl = clouds[ci];
+        const cxNorm = ((cl.nx + gardenElapsed * cl.spd) % 1.32) - 0.16;
+        const gx0 = Math.max(0, Math.floor((cxNorm - cl.rx) * this.cols));
+        const gx1 = Math.min(this.cols - 1, Math.ceil((cxNorm + cl.rx) * this.cols));
+        const gy0 = Math.max(0, Math.floor((cl.ny - cl.ry) * this.rows));
+        const gy1 = Math.min(Math.floor(this.rows * scene.cloudMaxY), Math.ceil((cl.ny + cl.ry) * this.rows));
+
+        for (let gy = gy0; gy <= gy1; gy++) {
+          const dy = (gy / this.rows - cl.ny) / cl.ry;
+          for (let gx = gx0; gx <= gx1; gx++) {
+            const dx = (gx / this.cols - cxNorm) / cl.rx;
+            const puff = Math.sin(dx * 3.1 + ci) * 0.22;
+            const d = dx * dx + (dy - puff) * (dy - puff);
+            if (d > 1) continue;
+            const density = 1 - d;
+            if (density > bayer(gx, gy) * 1.12) {
+              ctx.fillStyle = dy < 0.05 ? cloudColors[0] : cloudColors[1];
+              ctx.globalAlpha = gardenAlpha * Math.min(1, (scene.id === "hills" ? 0.8 : 0.55) + density * 0.35);
+              ctx.fillRect(gx * s + 1, gy * s + 1, s - 2, s - 2);
+            }
+          }
+        }
+      }
+      ctx.globalAlpha = gardenAlpha;
+
+      // 1C) Living shimmering lake / pond ripples (horizontal sparkling reflections)
+      const lakeGy0 = water ? Math.floor(this.rows * water[0]) : 1;
+      const lakeGy1 = water ? Math.floor(this.rows * water[1]) : 0;
+      ctx.fillStyle = this.palette === "terminal_mono" ? "#00FF66" : this.palette === "cyanotype" ? "#B5F2FF" : "#FFF8F3";
+      for (let gy = lakeGy0; gy <= lakeGy1; gy++) {
+        const waveShift = Math.sin(gardenElapsed * 1.45 + gy * 0.9) * 3.5;
+        for (let gx = 0; gx < this.cols; gx += 3) {
+          const sparkle = Math.sin(gx * 0.32 + waveShift + gy * 1.7);
+          if (sparkle > 0.78) {
+            ctx.globalAlpha = gardenAlpha * 0.42;
+            ctx.fillRect(gx * s, gy * s + s * 0.35, s * 1.8, Math.max(1.5, s * 0.24));
+          }
+        }
+      }
+      ctx.globalAlpha = gardenAlpha;
+
+      // 1D) 12 Layered Wildflower Specimens with silky damped spring physics when brushed by mouse!
+      const gR = minDim * (isCompact ? 0.24 : 0.26);
+      const gBotY = this.height + this.cellPx * 3;
+      const springDt = 0.016;
+      for (let i = 0; i < bed.length; i++) {
+        const item = bed[i];
+        const spRenderer = SPECIES_RENDERERS[item.species];
+        if (!spRenderer) continue;
+        const spAtlas = this.getAtlas(item.species);
+        const sp = springs[i];
+
+        // Traveling wind wave sweeping naturally across the meadow from left to right
+        // On phones, pull the bed toward the center so edge blooms aren't cut off and it reads balanced
+        const baseGx = this.width * (isCompact ? 0.5 + (item.nx - 0.5) * 0.8 : item.nx);
+        const shift = item.bot ? bank - item.bot : 0; // bank blooms follow the responsive bank line
+        const baseGy = this.height * (item.ny + shift);
+        const gust =
+          Math.sin(gardenElapsed * 1.02 - item.nx * 5.0) * 0.042 +
+          Math.sin(gardenElapsed * 1.95 - item.nx * 9.2 + i) * 0.016 +
+          Math.sin(gardenElapsed * 0.45 + i * 0.7) * 0.014;
+
+        // Continuous smooth Gaussian-derivative mouse push + velocity breeze (zero sudden snapping!)
+        let targetPush = 0;
+        if (this.pointer.x > -9000) {
+          const dxM = baseGx - this.pointer.x;
+          const dyM = baseGy - this.pointer.y;
+          const rad = minDim * 0.34;
+          const d2 = dxM * dxM + dyM * dyM;
+          const prox = Math.exp(-d2 / (rad * rad));
+          // Smooth parting force (0 at exact center, peaking softly at 0.7*rad, zero abrupt sign flip!)
+          const smoothPart = (dxM / rad) * 0.14 * prox;
+          const dragWind = this.pointer.smoothVx * 0.95 * prox;
+          targetPush = clamp(smoothPart + dragWind, -0.22, 0.22);
+        }
+
+        // Harmonic damped spring integration (silky follow-through & organic settling)
+        const stiffness = 18.0;
+        const damping = 0.87;
+        const accel = (targetPush - sp.angle) * stiffness;
+        sp.vel = (sp.vel + accel * springDt) * damping;
+        sp.angle = clamp(sp.angle + sp.vel * springDt, -0.26, 0.26);
+
+        const localSway = (gust + sp.angle) * (0.78 + item.depth * 0.34);
+        const gFx = baseGx + localSway * gR * 0.92 + this.pointer.nx * (4 + item.depth * 6);
+        const gFy = baseGy + Math.cos(gardenElapsed * 0.78 + i) * 3 + Math.abs(sp.angle) * 14 + this.pointer.ny * (2.5 + item.depth * 3.5);
+
+        const bloom = {
+          fx: gFx,
+          fy: gFy,
+          R: gR * item.sc,
+          stemBotX: baseGx + this.width * item.botOff,
+          stemBotY: item.bot ? this.height * bank : gBotY,
+          elapsed: Math.max(0, gardenElapsed - item.delay),
+          sway: localSway,
+          shimmerTick,
+          cellPx: this.cellPx,
+          cols: this.cols,
+          rows: this.rows,
+          cursorX: this.pointer.x,
+          cursorY: this.pointer.y,
+          wave: this.wave
+        };
+        // Bank blooms get a faint upside-down twin in the water
+        if (item.bot) {
+          const mirrorY = 2 * this.height * bank * this.dpr;
+          ctx.save();
+          ctx.translate(0, mirrorY);
+          ctx.scale(1, -1);
+          ctx.globalAlpha = gardenAlpha * 0.26;
+          spRenderer(ctx, spAtlas, bloom);
+          ctx.restore();
+        }
+        spRenderer(ctx, spAtlas, bloom);
+      }
+
+      // 1E) Two little ducks gliding on the pond
+      if (scene.ducks) {
+        const u = Math.max(4, Math.round(this.cellPx * this.dpr * 0.95));
+        for (let d = 0; d < 2; d++) {
+          const phase = gardenElapsed * (0.05 + d * 0.012) + d * 2.4;
+          const nx = (isCompact ? 0.5 : 0.42) + Math.sin(phase) * (isCompact ? 0.3 : 0.34) + d * 0.08;
+          const facing = Math.cos(phase) >= 0 ? 1 : -1;
+          const ny = bank + (1 - bank) * (0.42 + d * 0.3);
+          const bob = Math.round(Math.sin(gardenElapsed * 2.2 + d * 1.3) * u * 0.25);
+          const ox = Math.round((nx * this.width * this.dpr) / u) * u;
+          const oy = Math.round((ny * this.height * this.dpr) / u) * u + bob;
+          const w = DUCK_SPRITE[0].length;
+          for (let r = 0; r < DUCK_SPRITE.length; r++) {
+            for (let c = 0; c < w; c++) {
+              const ch = DUCK_SPRITE[r][c];
+              if (ch === ".") continue;
+              const col = facing > 0 ? c : w - 1 - c;
+              ctx.fillStyle = DUCK_COLORS[ch];
+              ctx.fillRect(ox + (col - w / 2) * u, oy + (r - DUCK_SPRITE.length) * u, u - 0.5, u - 0.5);
+            }
+          }
+          // Soft wake ripples trailing behind
+          ctx.fillStyle = "#FFF8F3";
+          for (let k = 1; k <= 3; k++) {
+            ctx.globalAlpha = gardenAlpha * (0.4 - k * 0.1);
+            ctx.fillRect(ox - facing * (w / 2 + k * 1.6) * u - u, oy + u * 0.2, u * 1.6, Math.max(1.5, u * 0.3));
+          }
+          ctx.globalAlpha = gardenAlpha;
+        }
+      }
+      ctx.globalAlpha = gardenAlpha;
+    }
+
     render(now) {
       const elapsed = (now - this.bloomStart) / 1000;
       const gardenElapsed = (now - this.gardenStart) / 1000;
@@ -3035,122 +3457,17 @@
         ctx.scale(camScale, camScale);
         ctx.translate(-pivotX, -pivotY);
 
-        // 1A) Cached high-res pixel-matrix mountains, treeline, lake & distant meadow
-        const backdrop = this.getAlpineBackdrop();
-        ctx.drawImage(backdrop, 0, 0);
-
-        // 1B) Drifting pastel sunset pixel clouds gliding across the upper sky
-        const s = Math.max(5, Math.round(this.cellPx * this.dpr));
-        const cloudColors =
-          this.palette === "terminal_mono"
-            ? ["#163B24", "#1F5735"]
-            : this.palette === "cyanotype"
-              ? ["#1E4B6E", "#2A6692"]
-              : ["#FDE5DB", "#E8DCF9"];
-        for (let ci = 0; ci < SKY_CLOUDS.length; ci++) {
-          const cl = SKY_CLOUDS[ci];
-          const cxNorm = ((cl.nx + gardenElapsed * cl.spd) % 1.32) - 0.16;
-          const gx0 = Math.max(0, Math.floor((cxNorm - cl.rx) * this.cols));
-          const gx1 = Math.min(this.cols - 1, Math.ceil((cxNorm + cl.rx) * this.cols));
-          const gy0 = Math.max(0, Math.floor((cl.ny - cl.ry) * this.rows));
-          const gy1 = Math.min(Math.floor(this.rows * 0.34), Math.ceil((cl.ny + cl.ry) * this.rows));
-
-          for (let gy = gy0; gy <= gy1; gy++) {
-            const dy = (gy / this.rows - cl.ny) / cl.ry;
-            for (let gx = gx0; gx <= gx1; gx++) {
-              const dx = (gx / this.cols - cxNorm) / cl.rx;
-              const puff = Math.sin(dx * 3.1 + ci) * 0.22;
-              const d = dx * dx + (dy - puff) * (dy - puff);
-              if (d > 1) continue;
-              const density = 1 - d;
-              if (density > bayer(gx, gy) * 1.12) {
-                ctx.fillStyle = dy < 0.05 ? cloudColors[0] : cloudColors[1];
-                ctx.globalAlpha = gardenAlpha * (0.55 + density * 0.35);
-                ctx.fillRect(gx * s + 1, gy * s + 1, s - 2, s - 2);
-              }
-            }
-          }
+        // 1A-1E) Current landing slide, cross-fading from the previous one
+        const env = { gardenElapsed, minDim, isCompact, shimmerTick };
+        if (this.viewMode === "garden" && this.zoomT < 0.05 && now - this.sceneSwitchAt > SCENE_HOLD_MS + SCENE_FADE_MS) {
+          this.sceneFrom = this.sceneIdx;
+          this.sceneIdx = (this.sceneIdx + 1) % LANDING_SCENES.length;
+          this.sceneSwitchAt = now;
         }
-        ctx.globalAlpha = gardenAlpha;
-
-        // 1C) Living shimmering alpine lake ripples (horizontal sparkling reflections)
-        const lakeGy0 = Math.floor(this.rows * 0.505);
-        const lakeGy1 = Math.floor(this.rows * 0.592);
-        ctx.fillStyle = this.palette === "terminal_mono" ? "#00FF66" : this.palette === "cyanotype" ? "#B5F2FF" : "#FFF8F3";
-        for (let gy = lakeGy0; gy <= lakeGy1; gy++) {
-          const waveShift = Math.sin(gardenElapsed * 1.45 + gy * 0.9) * 3.5;
-          for (let gx = 0; gx < this.cols; gx += 3) {
-            const sparkle = Math.sin(gx * 0.32 + waveShift + gy * 1.7);
-            if (sparkle > 0.78) {
-              ctx.globalAlpha = gardenAlpha * 0.42;
-              ctx.fillRect(gx * s, gy * s + s * 0.35, s * 1.8, Math.max(1.5, s * 0.24));
-            }
-          }
-        }
-        ctx.globalAlpha = gardenAlpha;
-
-        // 1D) 12 Layered Wildflower Specimens with silky damped spring physics when brushed by mouse!
-        const gR = minDim * (isCompact ? 0.24 : 0.26);
-        const gBotY = this.height + this.cellPx * 3;
-        const springDt = 0.016;
-        for (let i = 0; i < GARDEN_BED.length; i++) {
-          const item = GARDEN_BED[i];
-          const spRenderer = SPECIES_RENDERERS[item.species];
-          if (!spRenderer) continue;
-          const spAtlas = this.getAtlas(item.species);
-          const sp = this.gardenSprings[i];
-
-          // Traveling wind wave sweeping naturally across the meadow from left to right
-          // On phones, pull the bed toward the center so edge blooms aren't cut off and it reads balanced
-          const baseGx = this.width * (isCompact ? 0.5 + (item.nx - 0.5) * 0.8 : item.nx);
-          const baseGy = this.height * item.ny;
-          const gust =
-            Math.sin(gardenElapsed * 1.02 - item.nx * 5.0) * 0.042 +
-            Math.sin(gardenElapsed * 1.95 - item.nx * 9.2 + i) * 0.016 +
-            Math.sin(gardenElapsed * 0.45 + i * 0.7) * 0.014;
-
-          // Continuous smooth Gaussian-derivative mouse push + velocity breeze (zero sudden snapping!)
-          let targetPush = 0;
-          if (this.pointer.x > -9000) {
-            const dxM = baseGx - this.pointer.x;
-            const dyM = baseGy - this.pointer.y;
-            const rad = minDim * 0.34;
-            const d2 = dxM * dxM + dyM * dyM;
-            const prox = Math.exp(-d2 / (rad * rad));
-            // Smooth parting force (0 at exact center, peaking softly at 0.7*rad, zero abrupt sign flip!)
-            const smoothPart = (dxM / rad) * 0.14 * prox;
-            const dragWind = this.pointer.smoothVx * 0.95 * prox;
-            targetPush = clamp(smoothPart + dragWind, -0.22, 0.22);
-          }
-
-          // Harmonic damped spring integration (silky follow-through & organic settling)
-          const stiffness = 18.0;
-          const damping = 0.87;
-          const accel = (targetPush - sp.angle) * stiffness;
-          sp.vel = (sp.vel + accel * springDt) * damping;
-          sp.angle = clamp(sp.angle + sp.vel * springDt, -0.26, 0.26);
-
-          const localSway = (gust + sp.angle) * (0.78 + item.depth * 0.34);
-          const gFx = baseGx + localSway * gR * 0.92 + this.pointer.nx * (4 + item.depth * 6);
-          const gFy = baseGy + Math.cos(gardenElapsed * 0.78 + i) * 3 + Math.abs(sp.angle) * 14 + this.pointer.ny * (2.5 + item.depth * 3.5);
-
-          spRenderer(ctx, spAtlas, {
-            fx: gFx,
-            fy: gFy,
-            R: gR * item.sc,
-            stemBotX: baseGx + this.width * item.botOff,
-            stemBotY: gBotY,
-            elapsed: Math.max(0, gardenElapsed - item.delay),
-            sway: localSway,
-            shimmerTick,
-            cellPx: this.cellPx,
-            cols: this.cols,
-            rows: this.rows,
-            cursorX: this.pointer.x,
-            cursorY: this.pointer.y,
-            wave: this.wave
-          });
-        }
+        const fadeT = this.sceneFrom === this.sceneIdx ? 1 : clamp((now - this.sceneSwitchAt) / SCENE_FADE_MS, 0, 1);
+        if (fadeT < 1) this._drawLandingScene(ctx, this.sceneFrom, gardenAlpha, env);
+        else this.sceneFrom = this.sceneIdx;
+        this._drawLandingScene(ctx, this.sceneIdx, gardenAlpha * (fadeT * fadeT * (3 - 2 * fadeT)), env);
         ctx.restore();
       }
 
@@ -3265,7 +3582,7 @@
           bee.duration = 8200 + Math.random() * 2800;
           bee.dir = Math.random() < 0.5 ? 1 : -1;
           // Pick one of the foreground meadow flowers to visit briefly!
-          const fg = GARDEN_BED.slice(6);
+          const fg = LANDING_SCENES[this.sceneIdx].bed.slice(-6);
           const pick = fg[Math.floor(Math.random() * fg.length)];
           bee.targetNx = pick.nx;
           bee.targetNy = pick.ny - 0.07;
