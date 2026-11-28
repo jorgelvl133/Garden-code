@@ -3079,6 +3079,8 @@
   ];
   const SCENE_HOLD_MS = 12000;
   const SCENE_FADE_MS = 1800;
+  const MORPH_MS = 1500; // live species-to-species transformation in the Studio
+  const specimenKey = (o) => `${o.species}|${o.roseColor}|${o.species === "bouquet_mix" ? o.bouquetItems.join(",") : ""}`;
 
   /* Tiny pixel duck (faces right): H head, W eye stripe, O beak, C chest, B body, T tail */
   const DUCK_SPRITE = [
@@ -3335,6 +3337,7 @@
     }
 
     setConfig({ species, bouquetItems, palette, roseColor, replay = false, centerBiasX }) {
+      const prev = { species: this.species, roseColor: this.roseColor, bouquetItems: this.bouquetItems.slice() };
       let changed = false;
       if (species && species !== this.species) {
         this.species = species;
@@ -3355,7 +3358,13 @@
         this.targetCenterBiasX = centerBiasX;
       }
       if ((replay || changed) && this.viewMode === "focus") {
-        this.replayBloom();
+        // A fully bloomed flower morphs into the new design instead of regrowing from zero
+        if (this.bloomCompleteFired && specimenKey(prev) !== specimenKey(this)) {
+          this.morph = { from: prev, start: performance.now() };
+          this.spawnBurst(this.width * this.centerBiasX, this.height * this.centerBiasY, 14);
+        } else {
+          this.replayBloom();
+        }
       }
     }
 
@@ -3369,7 +3378,65 @@
       this.targetFocusScaleMul = scaleMul;
     }
 
+    /* Cell-by-cell live transformation: the new specimen spreads out from the bloom's heart over the old one */
+    _drawMorph(ctx, args, now) {
+      const t = clamp((now - this.morph.start) / MORPH_MS, 0, 1);
+      if (t >= 1) {
+        this.morph = null;
+        this._drawSpecimenSet(ctx, args);
+        if (this.onBloomComplete) this.onBloomComplete();
+        return;
+      }
+      const W = this.canvas.width;
+      const H = this.canvas.height;
+      const st = Math.max(7, Math.round(this.cellPx * this.dpr)); // same stride the tile atlas uses
+      const mw = Math.ceil(W / st);
+      const mh = Math.ceil(H / st);
+      if (!this.morphBufs || this.morphBufs.a.width !== W || this.morphBufs.a.height !== H) {
+        const mk = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+        this.morphBufs = { a: mk(W, H), b: mk(W, H), m: mk(mw, mh) };
+      }
+      const { a, b, m } = this.morphBufs;
+      if (m.width !== mw || m.height !== mh) { m.width = mw; m.height = mh; }
+
+      // Mask: cells already transformed (radial wave from the flower's heart, with a pixel jitter)
+      const k = t * t * (3 - 2 * t);
+      const cx = (args.fx * this.dpr) / st;
+      const cy = (args.fy * this.dpr) / st;
+      const maxD = (args.R * 1.7 * this.dpr) / st; // wave sized to the bloom so the change is visible
+      const img = m.getContext("2d").createImageData(mw, mh);
+      for (let gy = 0; gy < mh; gy++) {
+        for (let gx = 0; gx < mw; gx++) {
+          const d = Math.min(1, Math.hypot(gx - cx, gy - cy) / maxD);
+          if (d * 0.7 + cellHash(gx, gy) * 0.3 < k * 1.02) img.data[(gy * mw + gx) * 4 + 3] = 255;
+        }
+      }
+      m.getContext("2d").putImageData(img, 0, 0);
+
+      const xf = ctx.getTransform();
+      const layer = (cv, spec, op) => {
+        const c = cv.getContext("2d");
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.clearRect(0, 0, W, H);
+        c.setTransform(xf);
+        this._drawSpecimenSet(c, { ...args, ...spec });
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.globalCompositeOperation = op;
+        c.imageSmoothingEnabled = false;
+        c.drawImage(m, 0, 0, mw * st, mh * st);
+        c.globalCompositeOperation = "source-over";
+      };
+      layer(a, this.morph.from, "destination-out");
+      layer(b, {}, "destination-in");
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(a, 0, 0);
+      ctx.drawImage(b, 0, 0);
+      ctx.restore();
+    }
+
     replayBloom() {
+      this.morph = null;
       this.bloomStart = performance.now();
       this.bloomCompleteFired = false;
       this.burstFired = false;
@@ -4292,7 +4359,7 @@
         }
 
         const stemBotY = Math.min(this.height + this.cellPx, fy + R * 1.56);
-        this._drawSpecimenSet(ctx, {
+        const specArgs = {
           species: this.species,
           roseColor: this.roseColor,
           bouquetItems: this.bouquetItems,
@@ -4311,7 +4378,9 @@
           wave: this.wave,
           dpr: this.dpr,
           palette: this.palette
-        });
+        };
+        if (this.morph) this._drawMorph(ctx, specArgs, now);
+        else this._drawSpecimenSet(ctx, specArgs);
         ctx.restore();
 
         // Bloom milestone callbacks (only in focus mode)

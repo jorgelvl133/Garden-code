@@ -956,6 +956,9 @@
   /* ==========================================================================
      5. YOUTUBE IFRAME AUDIO CONTROLLER (ONLY ACTIVE IN STUDIO / RECIPIENT!)
      ========================================================================== */
+  const RECIPIENT_OPEN_VOLUME = 20; // gift opened: soft background song
+  const RECIPIENT_LETTER_VOLUME = 15; // letter opened: 5 lower while reading
+  const STUDIO_VOLUME = 35;
   const AudioController = {
     ytApiLoaded: false,
     ytApiReady: false,
@@ -963,7 +966,7 @@
     playerReady: false,
     currentVideoId: "",
     isPlaying: false,
-    volume: 35, // Gentle non-jarring default start volume (35%)
+    volume: STUDIO_VOLUME, // Gentle non-jarring default start volume
     fadeTimer: null,
     beatTimer: null,
 
@@ -1168,11 +1171,33 @@
     },
 
     triggerSyncOnOpen() {
-      // Show the player and start the song only the first time the letter opens
-      if (state.youtubeId && !this.syncedOnce) {
-        this.syncedOnce = true;
+      // Show the player only the first time the letter opens; a gift's song (already playing) just softens
+      if (!state.youtubeId || this.syncedOnce) return;
+      this.syncedOnce = true;
+      if (isRecipientMode || previewAsRecipient) this.volume = RECIPIENT_LETTER_VOLUME;
+      if (this.isPlaying) {
+        this.setVolume(this.volume);
+        const dock = document.getElementById("yt-dock");
+        dock.classList.add("mounted");
+        dock.classList.remove("minimized");
+      } else {
         this.playYouTubeNow({ showDock: true });
       }
+    },
+
+    // A gift starts its song softly as soon as it opens. Browsers only allow sound after a first
+    // touch/click, so if autoplay is blocked the song starts on the recipient's first tap anywhere.
+    startForRecipient() {
+      if (!state.youtubeId) return;
+      this.setVolume(RECIPIENT_OPEN_VOLUME);
+      this.playYouTubeNow({ showDock: false });
+      const kick = () => {
+        ["pointerdown", "keydown", "touchstart"].forEach((ev) => document.removeEventListener(ev, kick, true));
+        if (!this.player || !this.playerReady) { this.isPlaying = true; return; } // onReady plays it
+        try { if (this.player.getPlayerState() === 1) return; } catch (_) {}
+        this.playYouTubeNow({ showDock: document.body.classList.contains("letter-seen") });
+      };
+      ["pointerdown", "keydown", "touchstart"].forEach((ev) => document.addEventListener(ev, kick, true));
     },
 
     togglePlayPause() {
@@ -2276,6 +2301,10 @@
       const outBar = document.getElementById("link-output-bar");
       const outInput = document.getElementById("out-share-url");
 
+      // The song being tested stops once the gift is sealed into a link
+      AudioController.stopYouTube();
+      AudioController.minimizeDock();
+      AudioController.updateUI();
       btnGen.disabled = true;
       btnGen.textContent = t("shorteningLink");
 
@@ -2332,10 +2361,12 @@
       elBloomStatus.classList.remove("done");
       elSavedModule.classList.remove("visible");
       engine.setViewMode("focus", { replay: true });
+      AudioController.startForRecipient();
     });
     document.getElementById("btn-exit-preview").addEventListener("click", () => {
       Soundscape.playClose();
       previewAsRecipient = false;
+      AudioController.setVolume(STUDIO_VOLUME);
       closeMessageFlow(true);
       applyBodyModeClasses();
     });
@@ -2359,6 +2390,7 @@
   applyBodyModeClasses();
   window.addEventListener("resize", applyBodyModeClasses);
   bindUI();
-  if (state.youtubeId && !onLanding) AudioController.prepareVideo(state.youtubeId, state.ytStart);
+  if (isRecipientMode) AudioController.startForRecipient();
+  else if (state.youtubeId && !onLanding) AudioController.prepareVideo(state.youtubeId, state.ytStart);
   AudioController.updateUI();
 })();
