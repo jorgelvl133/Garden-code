@@ -3079,7 +3079,8 @@
   ];
   const SCENE_HOLD_MS = 12000;
   const SCENE_FADE_MS = 1800;
-  const MORPH_MS = 1500; // live species-to-species transformation in the Studio
+  const MORPH_MS = 1700; // live species-to-species transformation in the Studio
+  const MORPH_STAGGER = 0.3; // share of MORPH_MS over which pixels set off one after another
   const specimenKey = (o) => `${o.species}|${o.roseColor}|${o.species === "bouquet_mix" ? o.bouquetItems.join(",") : ""}`;
 
   /* Tiny pixel duck (faces right): H head, W eye stripe, O beak, C chest, B body, T tail */
@@ -3378,61 +3379,105 @@
       this.targetFocusScaleMul = scaleMul;
     }
 
-    /* Cell-by-cell live transformation: the new specimen spreads out from the bloom's heart over the old one */
+    /* Live transformation: every pixel of the old flower travels and settles into a cell of the new one */
     _drawMorph(ctx, args, now) {
-      const t = clamp((now - this.morph.start) / MORPH_MS, 0, 1);
-      if (t >= 1) {
+      const mo = this.morph;
+      const t = clamp((now - mo.start) / MORPH_MS, 0, 1);
+      if (!mo.parts) this._buildMorph(ctx, args);
+      if (t >= 1 || !mo.parts.length) {
         this.morph = null;
         this._drawSpecimenSet(ctx, args);
         if (this.onBloomComplete) this.onBloomComplete();
         return;
       }
+      const { srcA: a, srcB: b, st } = mo;
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      for (const p of mo.parts) {
+        const lt = clamp((t - p.delay) / (1 - MORPH_STAGGER), 0, 1);
+        const e = lt * lt * (3 - 2 * lt);
+        const arc = Math.sin(e * Math.PI);
+        const x = Math.round(lerp(p.ax, p.bx, e) + p.wx * arc);
+        const y = Math.round(lerp(p.ay, p.by, e) + p.wy * arc);
+        // Each pixel takes its new colour/glyph halfway through the trip
+        if (e < 0.5) ctx.drawImage(a, p.ax, p.ay, st, st, x, y, st, st);
+        else ctx.drawImage(b, p.bx, p.by, st, st, x, y, st, st);
+      }
+      ctx.restore();
+    }
+
+    _buildMorph(ctx, args) {
+      const mo = this.morph;
       const W = this.canvas.width;
       const H = this.canvas.height;
       const st = Math.max(7, Math.round(this.cellPx * this.dpr)); // same stride the tile atlas uses
-      const mw = Math.ceil(W / st);
-      const mh = Math.ceil(H / st);
       if (!this.morphBufs || this.morphBufs.a.width !== W || this.morphBufs.a.height !== H) {
-        const mk = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
-        this.morphBufs = { a: mk(W, H), b: mk(W, H), m: mk(mw, mh) };
+        const mk = () => Object.assign(document.createElement("canvas"), { width: W, height: H });
+        this.morphBufs = { a: mk(), b: mk() };
       }
-      const { a, b, m } = this.morphBufs;
-      if (m.width !== mw || m.height !== mh) { m.width = mw; m.height = mh; }
-
-      // Mask: cells already transformed (radial wave from the flower's heart, with a pixel jitter)
-      const k = t * t * (3 - 2 * t);
-      const cx = (args.fx * this.dpr) / st;
-      const cy = (args.fy * this.dpr) / st;
-      const maxD = (args.R * 1.7 * this.dpr) / st; // wave sized to the bloom so the change is visible
-      const img = m.getContext("2d").createImageData(mw, mh);
-      for (let gy = 0; gy < mh; gy++) {
-        for (let gx = 0; gx < mw; gx++) {
-          const d = Math.min(1, Math.hypot(gx - cx, gy - cy) / maxD);
-          if (d * 0.7 + cellHash(gx, gy) * 0.3 < k * 1.02) img.data[(gy * mw + gx) * 4 + 3] = 255;
-        }
-      }
-      m.getContext("2d").putImageData(img, 0, 0);
-
+      const { a, b } = this.morphBufs;
       const xf = ctx.getTransform();
-      const layer = (cv, spec, op) => {
+      const snap = (cv, spec) => {
         const c = cv.getContext("2d");
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.clearRect(0, 0, W, H);
         c.setTransform(xf);
         this._drawSpecimenSet(c, { ...args, ...spec });
         c.setTransform(1, 0, 0, 1, 0, 0);
-        c.globalCompositeOperation = op;
-        c.imageSmoothingEnabled = false;
-        c.drawImage(m, 0, 0, mw * st, mh * st);
-        c.globalCompositeOperation = "source-over";
       };
-      layer(a, this.morph.from, "destination-out");
-      layer(b, {}, "destination-in");
-      ctx.save();
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(a, 0, 0);
-      ctx.drawImage(b, 0, 0);
-      ctx.restore();
+      snap(a, mo.from);
+      snap(b, {});
+
+      // Occupied cells of each snapshot, scanned only around the specimen
+      const cx = args.fx * this.dpr;
+      const cy = args.fy * this.dpr;
+      const span = args.R * this.dpr * 2.3;
+      const gx0 = Math.max(0, Math.floor((cx - span) / st));
+      const gx1 = Math.min(Math.floor(W / st) - 1, Math.ceil((cx + span) / st));
+      const gy0 = Math.max(0, Math.floor((cy - span) / st));
+      const gy1 = Math.floor(H / st) - 1;
+      const bw = (gx1 - gx0 + 1) * st;
+      const bh = (gy1 - gy0 + 1) * st;
+      const cells = (cv) => {
+        if (bw <= 0 || bh <= 0) return [];
+        const d = cv.getContext("2d").getImageData(gx0 * st, gy0 * st, bw, bh).data;
+        const out = [];
+        for (let gy = gy0; gy <= gy1; gy++) {
+          for (let gx = gx0; gx <= gx1; gx++) {
+            const ly = Math.floor((gy - gy0) * st + st * 0.5);
+            const lx = (gx - gx0) * st;
+            // bars/dots leave the exact centre empty, so probe three spots per cell
+            if (d[(ly * bw + lx + Math.floor(st * 0.3)) * 4 + 3] || d[(ly * bw + lx + Math.floor(st * 0.5)) * 4 + 3] || d[(ly * bw + lx + Math.floor(st * 0.72)) * 4 + 3]) {
+              const px = gx * st;
+              const py = gy * st;
+              const ang = Math.atan2(py - cy, px - cx);
+              out.push({ x: px, y: py, k: Math.floor(((ang + Math.PI) / (Math.PI * 2)) * 40) * 1e6 + Math.hypot(px - cx, py - cy) });
+            }
+          }
+        }
+        return out.sort((p, q) => p.k - q.k);
+      };
+      const A = cells(a);
+      const B = cells(b);
+      mo.st = st;
+      // getImageData leaves a/b CPU-backed; fresh copies keep thousands of per-pixel draws on the GPU
+      const copy = (cv) => { const c = Object.assign(document.createElement("canvas"), { width: W, height: H }); c.getContext("2d").drawImage(cv, 0, 0); return c; };
+      mo.srcA = copy(a);
+      mo.srcB = copy(b);
+      mo.parts = [];
+      if (!A.length || !B.length) return;
+      // Pair pixels by angle-then-radius order so they flow to the matching part of the new flower
+      const N = Math.max(A.length, B.length);
+      for (let i = 0; i < N; i++) {
+        const pa = A[Math.floor((i * A.length) / N)];
+        const pb = B[Math.floor((i * B.length) / N)];
+        mo.parts.push({
+          ax: pa.x, ay: pa.y, bx: pb.x, by: pb.y,
+          delay: cellHash(i, 7) * MORPH_STAGGER,
+          wx: (cellHash(i, 11) - 0.5) * st * 4,
+          wy: (cellHash(i, 13) - 0.5) * st * 4
+        });
+      }
     }
 
     replayBloom() {
