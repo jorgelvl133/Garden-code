@@ -3079,7 +3079,7 @@
   ];
   const SCENE_HOLD_MS = 12000;
   const SCENE_FADE_MS = 1800;
-  const MORPH_MS = 2100; // live species-to-species transformation in the Studio
+  const MORPH_MS = 1650; // live species-to-species transformation in the Studio
   const MORPH_STAGGER = 0.38; // share of MORPH_MS over which pixels set off one after another
   const specimenKey = (o) => `${o.species}|${o.roseColor}|${o.species === "bouquet_mix" ? o.bouquetItems.join(",") : ""}`;
 
