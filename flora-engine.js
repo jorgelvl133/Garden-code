@@ -1,6 +1,6 @@
 /* ============================================================================
    FLORA MATRIX ENGINE — 60fps Generative ASCII / Pixel-Matrix Botanical Engine
-   10 Distinct Species (FLORA-01 .. FLORA-10 BOUQUET_MIX) × 2 Curated Palettes
+   19 Distinct Species + Bouquet (FLORA-01 .. FLORA-20 BOUQUET_MIX) × 2 Curated Palettes
    ============================================================================ */
 (function (global) {
   "use strict";
@@ -97,10 +97,110 @@
       descEn: "Wide ruffled 5-petal tropical bloom with crimson veining and golden pollen stamen."
     },
     {
+      id: "amancaes",
+      code: "FLORA-10 // AMANCAES",
+      codeEs: "FLORA-10 // AMANCAES",
+      codeEn: "FLORA-10 // AMANCAES",
+      name: "Flor de Amancaes",
+      nameEn: "Amancaes",
+      desc: "Seis tépalos dorados alrededor de una copa con flecos y vetas verdes, la flor de las lomas de Lima.",
+      descEn: "Six golden tepals around a fringed cup with green veins, the flower of Lima's coastal hills."
+    },
+    {
+      id: "water_lily",
+      code: "FLORA-11 // NENÚFAR AZUL",
+      codeEs: "FLORA-11 // NENÚFAR AZUL",
+      codeEn: "FLORA-11 // BLUE_WATER_LILY",
+      name: "Nenúfar Azul",
+      nameEn: "Blue Water Lily",
+      desc: "Capas de pétalos azules en punta abiertas sobre el agua, con una corona de estambres dorados (@, 1).",
+      descEn: "Layers of pointed blue petals opening over the water around a crown of golden stamens (@, 1)."
+    },
+    {
+      id: "orchid",
+      code: "FLORA-12 // ORQUÍDEA",
+      codeEs: "FLORA-12 // ORQUÍDEA",
+      codeEn: "FLORA-12 // ORCHID",
+      name: "Orquídea Azul",
+      nameEn: "Blue Orchid",
+      desc: "Vara de flores violeta con red teselada (x, c), columna crema y labio oscuro.",
+      descEn: "A spray of violet blooms with tessellated netting (x, c), a cream column and a dark lip."
+    },
+    {
+      id: "cherry_blossom",
+      code: "FLORA-13 // CEREZO",
+      codeEs: "FLORA-13 // CEREZO",
+      codeEn: "FLORA-13 // CHERRY_BLOSSOM",
+      name: "Flor de Cerezo",
+      nameEn: "Cherry Blossom",
+      desc: "Racimo de florecillas rosa pálido de cinco pétalos con muesca sobre una rama oscura.",
+      descEn: "A cluster of pale pink five-petal notched blossoms on a dark branch."
+    },
+    {
+      id: "lily",
+      code: "FLORA-14 // LIRIO",
+      codeEs: "FLORA-14 // LIRIO",
+      codeEn: "FLORA-14 // LILY",
+      name: "Lirio Oriental",
+      nameEn: "Oriental Lily",
+      desc: "Seis pétalos fucsia en estrella con bordes blancos, motas (o) y anteras naranjas.",
+      descEn: "Six star-shaped fuchsia petals with white margins, freckles (o) and orange anthers."
+    },
+    {
+      id: "cantuta",
+      code: "FLORA-15 // CANTUTA",
+      codeEs: "FLORA-15 // CANTUTA",
+      codeEn: "FLORA-15 // CANTUTA",
+      name: "Cantuta",
+      nameEn: "Cantuta",
+      desc: "Campanas magenta colgantes con tubo dorado, la flor sagrada de los Andes.",
+      descEn: "Hanging magenta bells with golden tubes, the sacred flower of the Andes."
+    },
+    {
+      id: "daisy",
+      code: "FLORA-16 // MARGARITA",
+      codeEs: "FLORA-16 // MARGARITA",
+      codeEn: "FLORA-16 // DAISY",
+      name: "Margarita",
+      nameEn: "Daisy",
+      desc: "Pareja de flores con rayos blancos en abanico y un botón dorado texturizado (@, •).",
+      descEn: "A pair of blooms with fanned white rays and a textured golden button (@, •)."
+    },
+    {
+      id: "sunflower",
+      code: "FLORA-17 // GIRASOL",
+      codeEs: "FLORA-17 // GIRASOL",
+      codeEn: "FLORA-17 // SUNFLOWER",
+      name: "Girasol",
+      nameEn: "Sunflower",
+      desc: "Doble corona de pétalos dorados alrededor de un gran disco de semillas en espiral.",
+      descEn: "A double crown of golden petals around a large spiraling seed disc."
+    },
+    {
+      id: "petunia",
+      code: "FLORA-18 // PETUNIA",
+      codeEs: "FLORA-18 // PETUNIA",
+      codeEn: "FLORA-18 // PETUNIA",
+      name: "Petunia",
+      nameEn: "Petunia",
+      desc: "Trompeta fucsia ondulada con estrella blanca y un capullo esperando abrirse.",
+      descEn: "A ruffled fuchsia trumpet with a white star and a bud waiting to open."
+    },
+    {
+      id: "alpinia",
+      code: "FLORA-19 // ALPINIA",
+      codeEs: "FLORA-19 // ALPINIA",
+      codeEn: "FLORA-19 // PINK_GINGER",
+      name: "Alpinia Rosa",
+      nameEn: "Pink Ginger",
+      desc: "Espiga erguida de brácteas rosadas en escamas entre grandes hojas tropicales.",
+      descEn: "An upright spike of scaled pink bracts among broad tropical leaves."
+    },
+    {
       id: "bouquet_mix",
-      code: "FLORA-10 // RAMO MIXTO",
-      codeEs: "FLORA-10 // RAMO MIXTO",
-      codeEn: "FLORA-10 // BOUQUET_MIX",
+      code: "FLORA-20 // RAMO MIXTO",
+      codeEs: "FLORA-20 // RAMO MIXTO",
+      codeEn: "FLORA-20 // BOUQUET_MIX",
       name: "Ramo Mixto",
       nameEn: "Custom Bouquet",
       desc: "Combina hasta 3 especies distintas en un arreglo botánico equilibrado.",
@@ -153,6 +253,16 @@
     strelitzia: "#FF7D2E",
     hyacinth: "#9A6BFF",
     hibiscus: "#E33873",
+    amancaes: "#FFD21F",
+    water_lily: "#6C8EF0",
+    orchid: "#5B3FD0",
+    cherry_blossom: "#F7A8C2",
+    lily: "#E8457E",
+    cantuta: "#E0245E",
+    daisy: "#FFB81C",
+    sunflower: "#FFB300",
+    petunia: "#E5197E",
+    alpinia: "#F47BA0",
     bouquet_mix: "#A3F024"
   };
 
@@ -278,6 +388,116 @@
       stemHi: "#98EB3B",
       leaf: "#53A362",
       bract: "#E33873"
+    },
+    amancaes: {
+      p1: "#FFC81F",
+      p2: "#FFE873",
+      p3: "#5E9E3A",
+      core: "#E89400",
+      coreAlt: "#3F7A2B",
+      stem: "#2C4A2E",
+      stemHi: "#A6E84A",
+      leaf: "#5FA866",
+      bract: "#3E7A44"
+    },
+    water_lily: {
+      p1: "#6C8EF0",
+      p2: "#B9CCFF",
+      p3: "#3F55C9",
+      core: "#FFD43B",
+      coreAlt: "#F2A900",
+      stem: "#2C4D34",
+      stemHi: "#9AE842",
+      leaf: "#4F8F4A",
+      bract: "#3E7A44"
+    },
+    orchid: {
+      p1: "#5B3FD0",
+      p2: "#9C8BF2",
+      p3: "#3A238F",
+      core: "#F4E7C8",
+      coreAlt: "#2A1450",
+      stem: "#2C4630",
+      stemHi: "#9DE83B",
+      leaf: "#4E8F5E",
+      bract: "#C9B8FF"
+    },
+    cherry_blossom: {
+      p1: "#F7C6D6",
+      p2: "#FFF1F5",
+      p3: "#E88AA8",
+      core: "#D9C23A",
+      coreAlt: "#B8406A",
+      stem: "#4A3530",
+      stemHi: "#7A5C50",
+      leaf: "#7DBF6A",
+      bract: "#3A2A25"
+    },
+    lily: {
+      p1: "#E8457E",
+      p2: "#FFF4F8",
+      p3: "#B8245C",
+      core: "#E8742A",
+      coreAlt: "#9C3A12",
+      stem: "#2A4A30",
+      stemHi: "#CFE8A0",
+      leaf: "#5DA86A",
+      bract: "#3E7A44"
+    },
+    cantuta: {
+      p1: "#E0245E",
+      p2: "#FF7A9A",
+      p3: "#A0123F",
+      core: "#FFC233",
+      coreAlt: "#F28C28",
+      stem: "#4A3A2E",
+      stemHi: "#7A6450",
+      leaf: "#5E8F4E",
+      bract: "#7FB069"
+    },
+    daisy: {
+      p1: "#FFFFFF",
+      p2: "#F3F1EA",
+      p3: "#D6D2C6",
+      core: "#FFB81C",
+      coreAlt: "#E08A00",
+      stem: "#2C4A30",
+      stemHi: "#9DE83B",
+      leaf: "#5EA866",
+      bract: "#3E7A44"
+    },
+    sunflower: {
+      p1: "#FFB300",
+      p2: "#FFD54A",
+      p3: "#E68A00",
+      core: "#7A4A1E",
+      coreAlt: "#2E1D0E",
+      stem: "#3E6B2E",
+      stemHi: "#9AD84A",
+      leaf: "#4F8A3A",
+      bract: "#6E8F3A"
+    },
+    petunia: {
+      p1: "#E5197E",
+      p2: "#FFE6F1",
+      p3: "#B0085C",
+      core: "#F4F0C8",
+      coreAlt: "#7A1F4A",
+      stem: "#3F6E30",
+      stemHi: "#B6E07A",
+      leaf: "#6FAE4C",
+      bract: "#7FB85A"
+    },
+    alpinia: {
+      p1: "#F47BA0",
+      p2: "#FFC2D4",
+      p3: "#D9467A",
+      core: "#FFFFFF",
+      coreAlt: "#A8325E",
+      stem: "#2F5A36",
+      stemHi: "#8EE03B",
+      leaf: "#3F7F5A",
+      bract: "#E05A86"
     }
   };
 
@@ -1802,6 +2022,533 @@
     });
   }
 
+  /* ==========================================================================
+     FLORA-10 .. FLORA-19 — SHARED HELPERS + 10 MORE SPECIES
+     ========================================================================== */
+  const PETAL_SHAPES = {
+    pointed: (u) => Math.pow(Math.sin(u * Math.PI), 0.62),
+    round: (u) => Math.sqrt(Math.max(0, u * (1 - u * u * u * u))) / 0.731,
+    strap: (u) => Math.pow(Math.sin(u * Math.PI), 0.28)
+  };
+
+  function makePetals(count, len, wid, rot, shape) {
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const a = rot + (i * Math.PI * 2) / count;
+      out.push({ i, a, c: Math.cos(a), s: Math.sin(a), len, wid, shape });
+    }
+    return out;
+  }
+
+  // Later petals in the list sit on top of earlier ones
+  function hitPetals(dx, dy, petals) {
+    let hit = null;
+    for (const p of petals) {
+      const u = (dx * p.c + dy * p.s) / p.len;
+      if (u < 0.02 || u > 1) continue;
+      const halfW = p.wid * 0.5 * p.shape(u);
+      if (halfW < 0.5) continue;
+      const v = (-dx * p.s + dy * p.c) / halfW;
+      if (Math.abs(v) <= 1) hit = { u, v, p };
+    }
+    return hit;
+  }
+
+  const bloomProgress = (elapsed) => easeOutQuint(clamp((elapsed - 1.15) / 2.2, 0, 1));
+  const petalEdge = (gx, gy, u, v) => {
+    const av = Math.abs(v);
+    return (av > 0.86 || u > 0.95) && ((gx + gy) % 2 === 0 || av > 0.93);
+  };
+  // Angular distance from `ang` to the nearest of `n` evenly spaced spokes
+  const spokeDist = (ang, n) => {
+    const step = (Math.PI * 2) / n;
+    const k = ang / step;
+    return Math.abs(k - Math.round(k)) * step;
+  };
+
+  function drawStemAndLeaves(ctx, atlas, s, o) {
+    const { fx, fy, R, stemBotX, stemBotY, elapsed, sway, shimmerTick, cellPx, cols, rows } = s;
+    const stemP = easeOutCubic(clamp((elapsed - 0.08) / 1.2, 0, 1));
+    const leafP = easeOutBack(clamp((elapsed - 0.8) / 1.25, 0, 1));
+    const topY = fy + R * (o.top ?? 0.25);
+    const bow = R * (o.bow ?? 0.05);
+    rasterizeCurvedStem(ctx, atlas, {
+      x0: stemBotX, y0: stemBotY, x1: fx, y1: topY,
+      bow, halfW: R * (o.halfW ?? 0.055), growP: stemP, cellPx, cols, rows, shimmerTick, woody: o.woody
+    });
+    const at = o.leafAt ?? 0.34;
+    const aY = lerp(stemBotY, topY, at);
+    const aX = lerp(stemBotX, fx, at) + Math.sin(at * Math.PI) * bow;
+    const len = R * (o.leafLen ?? 0.9);
+    const w = R * (o.leafW ?? 0.26);
+    const tilt = o.leafTilt ?? 0.14;
+    rasterizeLeaf(ctx, atlas, {
+      baseX: aX - R * 0.02, baseY: aY, side: -1, len, maxW: w,
+      restAngle: Math.PI + tilt, startAngle: Math.PI + 0.72, growP: leafP, sway,
+      cellPx, cols, rows, shimmerTick, narrow: o.narrow, upright: o.upright
+    });
+    rasterizeLeaf(ctx, atlas, {
+      baseX: aX + R * 0.02, baseY: aY + R * 0.04, side: 1, len: len * 0.95, maxW: w * 0.96,
+      restAngle: -tilt, startAngle: -0.72, growP: clamp(leafP - 0.1, 0, 1.1), sway,
+      cellPx, cols, rows, shimmerTick, narrow: o.narrow, upright: o.upright
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     10. AMANCAES — six golden tepals around a fringed cup with green veins
+     ------------------------------------------------------------------------ */
+  function renderAmancaes(ctx, atlas, s) {
+    const { fx, fy, R, elapsed, sway, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    drawStemAndLeaves(ctx, atlas, s, { top: 0.3, halfW: 0.05, leafLen: 1.15, leafW: 0.17, leafTilt: 0.35, narrow: true, upright: true });
+    const bloomP = bloomProgress(elapsed);
+    if (bloomP <= 0.02) return;
+    const spin = (1 - bloomP) * 0.5 + sway * 0.6;
+    const tepals = makePetals(6, R * 1.08 * (0.3 + 0.7 * bloomP), R * 0.34 * (0.4 + 0.6 * bloomP), -Math.PI / 3 + spin, PETAL_SHAPES.pointed);
+    const rc = R * 0.62 * (0.35 + 0.65 * bloomP);
+    const reach = R * 1.12;
+    forEachCellInBox(fx, fy, reach, reach, cellPx, cols, rows, (gx, gy, px, py) => {
+      const dx = px - fx;
+      const dy = py - fy;
+      const { dist, waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      if (dist > reach) return;
+      const h = cellHash(gx, gy);
+      const ang = Math.atan2(dy, dx) - spin;
+      // Fringed central cup (corona)
+      if (dist < rc * (0.93 + 0.07 * Math.cos(ang * 22))) {
+        const n = dist / rc;
+        if (waveHit && h > 0.6) return drawTileAt(ctx, atlas, gx, gy, "core_solid");
+        if (n < 0.15) return drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "coreAlt_x" : "coreAlt_solid");
+        if (spokeDist(ang + Math.PI / 6, 6) < 0.07 && n > 0.2 && n < 0.68) return drawTileAt(ctx, atlas, gx, gy, n > 0.58 ? "core_dot" : "core_1");
+        if (spokeDist(ang, 6) < 0.17 * (1 - n * 0.7) && n < 0.86) return drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "p3_1" : "p3_solid");
+        if (n > 0.86) return drawTileAt(ctx, atlas, gx, gy, (gx + gy) % 2 === 0 ? "ink_solid" : "p3_x");
+        return drawTileAt(ctx, atlas, gx, gy, tw || h > 0.7 ? "p2_o" : h > 0.3 ? "p2_solid" : "p1_c");
+      }
+      const hit = hitPetals(dx, dy, tepals);
+      if (!hit) return;
+      const { u, v } = hit;
+      if (petalEdge(gx, gy, u, v)) return drawTileAt(ctx, atlas, gx, gy, "ink_solid");
+      if (u < 0.5 && Math.abs(v) < 0.2) return drawTileAt(ctx, atlas, gx, gy, "p3_1");
+      drawTileAt(ctx, atlas, gx, gy, Math.abs(v) > 0.55 && h > 0.4 ? "p2_c" : tw || h > 0.6 ? "p1_o" : "p1_solid");
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     11. BLUE WATER LILY — three tilted layers of pointed petals + golden crown
+     ------------------------------------------------------------------------ */
+  function renderWaterLily(ctx, atlas, s) {
+    const { fx, fy, R, elapsed, sway, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    drawStemAndLeaves(ctx, atlas, s, { top: 0.12, bow: 0.12, halfW: 0.05, leafLen: 0.85, leafW: 0.34, leafTilt: 0.05 });
+    const bloomP = bloomProgress(elapsed);
+    if (bloomP <= 0.02) return;
+    const g = 0.3 + 0.7 * bloomP;
+    const layers = [
+      { petals: makePetals(10, R * 1.12 * g, R * 0.4, -Math.PI / 2 + 0.16 + sway * 0.3, PETAL_SHAPES.pointed), sq: 0.5, cy: fy + R * 0.08 },
+      { petals: makePetals(9, R * 0.88 * g, R * 0.38, -Math.PI / 2 + 0.5 + sway * 0.4, PETAL_SHAPES.pointed), sq: 0.68, cy: fy - R * 0.02 },
+      { petals: makePetals(7, R * 0.62 * g, R * 0.3, -Math.PI / 2 + sway * 0.5, PETAL_SHAPES.pointed).filter((p) => p.s < 0.35), sq: 0.95, cy: fy - R * 0.1 }
+    ];
+    const stX = fx + sway * R * 0.2;
+    const stY = fy - R * 0.16;
+    const stRx = R * 0.24 * g;
+    const stRy = R * 0.12 * g;
+    forEachCellInBox(fx, fy - R * 0.1, R * 1.16, R * 0.9, cellPx, cols, rows, (gx, gy, px, py) => {
+      const { waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      const h = cellHash(gx, gy);
+      const ex = (px - stX) / stRx;
+      const ey = (py - stY) / stRy;
+      const e = ex * ex + ey * ey;
+      if (e < 1) {
+        if (waveHit && h > 0.5) return drawTileAt(ctx, atlas, gx, gy, "p2_solid");
+        return drawTileAt(ctx, atlas, gx, gy, e > 0.7 ? "coreAlt_x" : h > 0.55 ? "core_1" : "core_at");
+      }
+      const front = hitPetals(px - fx, (py - layers[2].cy) / layers[2].sq, layers[2].petals);
+      if (front) {
+        const { u, v } = front;
+        if (petalEdge(gx, gy, u, v)) return drawTileAt(ctx, atlas, gx, gy, "ink_solid");
+        return drawTileAt(ctx, atlas, gx, gy, u < 0.3 ? "p1_c" : tw || h > 0.55 ? "p2_c" : "p2_solid");
+      }
+      for (let li = 1; li >= 0; li--) {
+        const L = layers[li];
+        const hit = hitPetals(px - fx, (py - L.cy) / L.sq, L.petals);
+        if (!hit) continue;
+        const { u, v } = hit;
+        if (petalEdge(gx, gy, u, v)) return drawTileAt(ctx, atlas, gx, gy, "ink_solid");
+        if (li === 0) return drawTileAt(ctx, atlas, gx, gy, u < 0.35 ? (h > 0.5 ? "p3_x" : "p3_solid") : tw || h > 0.6 ? "p1_c" : "p1_solid");
+        return drawTileAt(ctx, atlas, gx, gy, u < 0.25 ? "p3_o" : u > 0.7 ? "p2_c" : tw || h > 0.55 ? "p1_o" : "p1_solid");
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     12. BLUE ORCHID (VANDA) — spray of tessellated violet blooms, cream column, dark lip
+     ------------------------------------------------------------------------ */
+  const ORCHID_ANGLES = [-90, -18, -162, 52, 128].map((d) => (d * Math.PI) / 180);
+  function renderOrchid(ctx, atlas, s) {
+    const { fx, fy, R, elapsed, sway, shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    drawStemAndLeaves(ctx, atlas, s, { top: 0.55, bow: 0.1, halfW: 0.045, leafLen: 1.0, leafW: 0.22, leafAt: 0.2, leafTilt: 0.3, narrow: true });
+    const bloomT = elapsed - 1.05;
+    if (bloomT < 0) return;
+    // Back to front: the main bloom is evaluated first so it sits on top
+    const blooms = [
+      { x: fx, y: fy, r: R * 0.66, delay: 0.15 },
+      { x: fx + R * 0.78 + sway * R * 0.3, y: fy - R * 0.72, r: R * 0.5, delay: 0 },
+      { x: fx - R * 0.72 + sway * R * 0.2, y: fy + R * 0.48, r: R * 0.46, delay: 0.35 }
+    ];
+    const pedP = easeOutCubic(clamp(bloomT / 0.8, 0, 1));
+    for (const b of blooms.slice(1)) {
+      rasterizeCurvedStem(ctx, atlas, {
+        x0: fx, y0: fy + R * 0.58, x1: b.x, y1: b.y + b.r * 0.1,
+        bow: R * 0.08, halfW: R * 0.028, growP: pedP, cellPx, cols, rows, shimmerTick
+      });
+    }
+    for (const b of blooms) {
+      const open = easeOutBack(clamp((bloomT - b.delay) / 1.4, 0, 1));
+      b.rr = b.r * clamp(open, 0, 1.05);
+      b.petals = ORCHID_ANGLES.map((a, i) => ({
+        i, a, c: Math.cos(a + sway * 0.3), s: Math.sin(a + sway * 0.3),
+        len: b.rr, wid: b.rr * (i === 0 ? 0.56 : 0.66), shape: PETAL_SHAPES.round
+      }));
+    }
+    forEachCellInBox(fx, fy - R * 0.1, R * 1.25, R * 1.25, cellPx, cols, rows, (gx, gy, px, py) => {
+      const { waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      const h = cellHash(gx, gy);
+      for (const b of blooms) {
+        if (b.rr < 2) continue;
+        const dx = px - b.x;
+        const dy = py - b.y;
+        const d = Math.hypot(dx, dy);
+        if (d > b.rr * 1.05) continue;
+        if (d < b.rr * 0.13) return drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "core_dot" : "core_solid");
+        const lx = dx / (b.rr * 0.16);
+        const ly = (dy - b.rr * 0.24) / (b.rr * 0.22);
+        if (lx * lx + ly * ly < 1) return drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "coreAlt_x" : "coreAlt_solid");
+        const hit = hitPetals(dx, dy, b.petals);
+        if (!hit) continue;
+        const { u, v } = hit;
+        if (petalEdge(gx, gy, u, v)) return drawTileAt(ctx, atlas, gx, gy, "ink_solid");
+        if (waveHit && h > 0.6) return drawTileAt(ctx, atlas, gx, gy, "core_solid");
+        if (u < 0.2) return drawTileAt(ctx, atlas, gx, gy, "p3_solid");
+        // Tessellated net: pale spots inside a violet web
+        if (cellHash(gx * 5 + 1, gy * 7 + 3) > 0.58) return drawTileAt(ctx, atlas, gx, gy, tw ? "p2_dot" : "p2_c");
+        return drawTileAt(ctx, atlas, gx, gy, h > 0.55 ? "p1_x" : h > 0.2 ? "p1_solid" : "p3_o");
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     13. CHERRY BLOSSOM — cluster of notched pale-pink blossoms on a dark branch
+     ------------------------------------------------------------------------ */
+  const CHERRY_SPOTS = [
+    [-0.58, -0.42, 0.34], [0.58, -0.46, 0.36], [0, -0.86, 0.32], [0.98, 0.04, 0.3],
+    [-0.98, 0.08, 0.3], [-0.46, 0.44, 0.34], [0.5, 0.42, 0.35], [0, -0.02, 0.4]
+  ];
+  function renderCherryBlossom(ctx, atlas, s) {
+    const { fx, fy, R, elapsed, sway, shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    drawStemAndLeaves(ctx, atlas, s, { top: 0.1, bow: 0.14, halfW: 0.06, woody: true, leafLen: 0.5, leafW: 0.18, leafAt: 0.6, leafTilt: 0.5 });
+    const bloomT = elapsed - 1.0;
+    if (bloomT < 0) return;
+    const twigP = easeOutCubic(clamp(bloomT / 0.7, 0, 1));
+    const blossoms = CHERRY_SPOTS.map(([ox, oy, sc], i) => {
+      const open = easeOutBack(clamp((bloomT - i * 0.12) / 1.3, 0, 1));
+      const x = fx + ox * R + sway * R * 0.25 * (1 - oy);
+      const y = fy + oy * R;
+      const rb = R * sc * clamp(open, 0, 1.05);
+      return { x, y, rb, petals: makePetals(5, rb, rb * 0.82, -Math.PI / 2 + i * 0.7 + sway * 0.4, PETAL_SHAPES.round) };
+    });
+    for (const b of blossoms) {
+      rasterizeCurvedStem(ctx, atlas, {
+        x0: fx, y0: fy + R * 0.6, x1: b.x, y1: b.y, bow: R * 0.06, halfW: R * 0.022,
+        growP: twigP, cellPx, cols, rows, shimmerTick, woody: true
+      });
+    }
+    forEachCellInBox(fx, fy - R * 0.2, R * 1.4, R * 1.1, cellPx, cols, rows, (gx, gy, px, py) => {
+      const { waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      const h = cellHash(gx, gy);
+      for (let i = blossoms.length - 1; i >= 0; i--) {
+        const b = blossoms[i];
+        if (b.rb < 2) continue;
+        const dx = px - b.x;
+        const dy = py - b.y;
+        const d = Math.hypot(dx, dy);
+        if (d > b.rb) continue;
+        if (d < b.rb * 0.16) return drawTileAt(ctx, atlas, gx, gy, "coreAlt_solid");
+        if (d < b.rb * 0.42 && h > 0.55) return drawTileAt(ctx, atlas, gx, gy, "core_dot");
+        const hit = hitPetals(dx, dy, b.petals);
+        if (!hit) continue;
+        const { u, v } = hit;
+        if (u > 0.85 && Math.abs(v) < 0.16) continue; // the little notch at each petal tip
+        if (Math.abs(v) > 0.9 && (gx + gy) % 2 === 0) return drawTileAt(ctx, atlas, gx, gy, "p3_solid");
+        if (waveHit && h > 0.6) return drawTileAt(ctx, atlas, gx, gy, "core_solid");
+        if (u < 0.4) return drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "p2_c" : "p2_solid");
+        if (u < 0.82) return drawTileAt(ctx, atlas, gx, gy, tw || h > 0.62 ? "p1_o" : "p1_solid");
+        return drawTileAt(ctx, atlas, gx, gy, "p3_o");
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     14. ORIENTAL LILY — six fuchsia star petals, white margins, freckles, orange anthers
+     ------------------------------------------------------------------------ */
+  function renderLily(ctx, atlas, s) {
+    const { fx, fy, R, elapsed, sway, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    drawStemAndLeaves(ctx, atlas, s, { top: 0.28, leafLen: 1.0, leafW: 0.2, narrow: true, leafTilt: 0.25 });
+    const bloomP = bloomProgress(elapsed);
+    if (bloomP <= 0.02) return;
+    const spin = (1 - bloomP) * 0.6 + sway * 0.6;
+    const all = makePetals(6, R * 1.15 * (0.3 + 0.7 * bloomP), R * 0.46 * (0.4 + 0.6 * bloomP), -Math.PI / 2 + Math.PI / 6 + spin, PETAL_SHAPES.pointed);
+    const petals = all.filter((p) => p.i % 2 === 1).concat(all.filter((p) => p.i % 2 === 0));
+    const stamens = all.map((p) => p.a + Math.PI / 6);
+    const reach = R * 1.18;
+    forEachCellInBox(fx, fy, reach, reach, cellPx, cols, rows, (gx, gy, px, py) => {
+      const dx = px - fx;
+      const dy = py - fy;
+      const { dist, waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      if (dist > reach) return;
+      const h = cellHash(gx, gy);
+      if (dist < R * 0.13 * bloomP) return drawTileAt(ctx, atlas, gx, gy, "stemHi_solid");
+      // Filaments + anthers drawn over the petals
+      for (const a of stamens) {
+        const along = dx * Math.cos(a) + dy * Math.sin(a);
+        const perp = Math.abs(-dx * Math.sin(a) + dy * Math.cos(a));
+        const reachS = R * 0.7 * bloomP;
+        if (along > reachS * 0.82 && along < reachS && perp < cellPx * 1.1) return drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "core_1" : "core_solid");
+        if (along > R * 0.13 && along <= reachS * 0.82 && perp < cellPx * 0.55) return drawTileAt(ctx, atlas, gx, gy, "stemHi_1");
+      }
+      const hit = hitPetals(dx, dy, petals);
+      if (!hit) return;
+      const { u, v } = hit;
+      const av = Math.abs(v);
+      if (petalEdge(gx, gy, u, v)) return drawTileAt(ctx, atlas, gx, gy, "ink_solid");
+      if (waveHit && h > 0.6) return drawTileAt(ctx, atlas, gx, gy, "core_solid");
+      if (av > 0.62) return drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "p2_c" : "p2_solid");
+      if (av < 0.13 && u < 0.85) return drawTileAt(ctx, atlas, gx, gy, "p3_1");
+      if (u > 0.15 && u < 0.7 && h > 0.8) return drawTileAt(ctx, atlas, gx, gy, "p3_o");
+      drawTileAt(ctx, atlas, gx, gy, tw || h > 0.6 ? "p1_c" : "p1_solid");
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     15. CANTUTA — hanging magenta bells with golden tubes on an Andean branch
+     ------------------------------------------------------------------------ */
+  const CANTUTA_BELLS = [[-0.62, -0.42, 0.78], [-0.2, -0.6, 0.9], [0.22, -0.5, 0.85], [0.62, -0.35, 0.74]];
+  function renderCantuta(ctx, atlas, s) {
+    const { fx, fy, R, elapsed, sway, shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    drawStemAndLeaves(ctx, atlas, s, { top: -0.4, bow: 0.08, halfW: 0.045, woody: true, leafLen: 0.42, leafW: 0.14, leafAt: 0.55, leafTilt: 0.5 });
+    const bloomT = elapsed - 1.0;
+    if (bloomT < 0) return;
+    const twigP = easeOutCubic(clamp(bloomT / 0.7, 0, 1));
+    const bells = CANTUTA_BELLS.map(([ox, oy, ls], i) => {
+      const open = easeOutCubic(clamp((bloomT - i * 0.18) / 1.4, 0, 1));
+      const sw = sway * 0.7 + ox * 0.12;
+      return { ax: fx + ox * R, ay: fy + oy * R, L: R * 1.12 * ls * open, ls, c: Math.cos(sw), s: Math.sin(sw) };
+    });
+    for (const b of bells) {
+      rasterizeCurvedStem(ctx, atlas, {
+        x0: fx, y0: fy - R * 0.1, x1: b.ax, y1: b.ay, bow: R * 0.05, halfW: R * 0.024,
+        growP: twigP, cellPx, cols, rows, shimmerTick, woody: true
+      });
+    }
+    forEachCellInBox(fx, fy + R * 0.15, R * 1.05, R * 1.05, cellPx, cols, rows, (gx, gy, px, py) => {
+      const { waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      const h = cellHash(gx, gy);
+      const b9 = bayer(gx, gy);
+      for (const b of bells) {
+        if (b.L < 3) continue;
+        const rx = px - b.ax;
+        const ry = py - b.ay;
+        const t = (rx * b.s + ry * b.c) / b.L;
+        const perp = rx * b.c - ry * b.s;
+        if (t > 1 && t < 1.12 && Math.abs(perp) < cellPx * 0.6) return drawTileAt(ctx, atlas, gx, gy, "core_dot");
+        if (t < 0 || t > 1) continue;
+        const halfW = R * b.ls * (0.06 + 0.24 * Math.pow(t, 2.3));
+        const v = perp / Math.max(1, halfW);
+        if (Math.abs(v) > 1) continue;
+        if (waveHit && h > 0.6) return drawTileAt(ctx, atlas, gx, gy, "core_solid");
+        if (t < 0.1) return drawTileAt(ctx, atlas, gx, gy, "bract_solid");
+        if (t < 0.32 || (t < 0.42 && (t - 0.32) / 0.1 < b9)) return drawTileAt(ctx, atlas, gx, gy, h > 0.55 ? "core_1" : "core_solid");
+        if (t > 0.94) return drawTileAt(ctx, atlas, gx, gy, (gx + gy) % 2 === 0 ? "ink_solid" : "p3_x");
+        if (v > 0.55) return drawTileAt(ctx, atlas, gx, gy, "p3_solid");
+        if (v < -0.6) return drawTileAt(ctx, atlas, gx, gy, "p2_c");
+        return drawTileAt(ctx, atlas, gx, gy, tw || h > 0.6 ? "p1_c" : "p1_solid");
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     16. DAISY — a pair of blooms with fanned white rays and a textured golden button
+     ------------------------------------------------------------------------ */
+  function renderDaisy(ctx, atlas, s) {
+    const { fx, fy, R, stemBotX, stemBotY, elapsed, sway, shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    drawStemAndLeaves(ctx, atlas, s, { top: 0.28, halfW: 0.045, leafLen: 0.75, leafW: 0.2, leafTilt: 0.3, narrow: true });
+    const side = { x: fx + R * 0.8, y: fy + R * 0.7 };
+    rasterizeCurvedStem(ctx, atlas, {
+      x0: stemBotX + R * 0.08, y0: stemBotY, x1: side.x, y1: side.y + R * 0.2, bow: R * 0.06, halfW: R * 0.04,
+      growP: easeOutCubic(clamp((elapsed - 0.2) / 1.2, 0, 1)), cellPx, cols, rows, shimmerTick
+    });
+    const bloomP = bloomProgress(elapsed);
+    if (bloomP <= 0.02) return;
+    const g = 0.3 + 0.7 * bloomP;
+    const spin = (1 - bloomP) * 0.5 + sway * 0.5;
+    const heads = [
+      { x: fx, y: fy, r: R },
+      { x: side.x, y: side.y, r: R * 0.62 }
+    ].map((hd, i) => ({
+      ...hd,
+      disc: hd.r * 0.3 * (0.5 + 0.5 * bloomP),
+      rays: makePetals(21, hd.r * g, hd.r * 0.2, spin + i * 0.4, PETAL_SHAPES.strap)
+    }));
+    forEachCellInBox(fx + R * 0.3, fy + R * 0.25, R * 1.4, R * 1.3, cellPx, cols, rows, (gx, gy, px, py) => {
+      const { waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      const h = cellHash(gx, gy);
+      for (const hd of heads) {
+        const dx = px - hd.x;
+        const dy = py - hd.y;
+        const d = Math.hypot(dx, dy);
+        if (d > hd.r) continue;
+        if (d < hd.disc) {
+          const n = d / hd.disc;
+          if (n > 0.85) return drawTileAt(ctx, atlas, gx, gy, "coreAlt_solid");
+          if (n < 0.5) return drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "core_at" : "core_1");
+          return drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "core_dot" : "core_solid");
+        }
+        const hit = hitPetals(dx, dy, hd.rays);
+        if (!hit) continue;
+        const { u, v } = hit;
+        if (Math.abs(v) > 0.86 && (gx + gy) % 2 === 0) return drawTileAt(ctx, atlas, gx, gy, "p3_solid");
+        if (waveHit && h > 0.6) return drawTileAt(ctx, atlas, gx, gy, "core_solid");
+        if (u < 0.36 && h > 0.5) return drawTileAt(ctx, atlas, gx, gy, "p2_solid");
+        return drawTileAt(ctx, atlas, gx, gy, tw ? "p1_o" : h > 0.82 ? "p2_c" : "p1_solid");
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     17. SUNFLOWER — double crown of golden rays around a spiraling seed disc
+     ------------------------------------------------------------------------ */
+  function renderSunflower(ctx, atlas, s) {
+    const { fx, fy, R, elapsed, sway, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    drawStemAndLeaves(ctx, atlas, s, { top: 0.4, halfW: 0.075, bow: 0.04, leafLen: 0.9, leafW: 0.42, leafAt: 0.4, leafTilt: 0.1 });
+    const bloomP = bloomProgress(elapsed);
+    if (bloomP <= 0.02) return;
+    const g = 0.3 + 0.7 * bloomP;
+    const spin = (1 - bloomP) * 0.4 + sway * 0.4;
+    const back = makePetals(24, R * 1.05 * g, R * 0.22, spin + Math.PI / 24, PETAL_SHAPES.pointed);
+    const front = makePetals(24, R * 0.96 * g, R * 0.22, spin, PETAL_SHAPES.pointed);
+    const disc = R * 0.46 * (0.4 + 0.6 * bloomP);
+    const reach = R * 1.08;
+    forEachCellInBox(fx, fy, reach, reach, cellPx, cols, rows, (gx, gy, px, py) => {
+      const dx = px - fx;
+      const dy = py - fy;
+      const { dist, waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      if (dist > reach) return;
+      const h = cellHash(gx, gy);
+      if (dist < disc) {
+        const n = dist / disc;
+        if (waveHit && h > 0.5) return drawTileAt(ctx, atlas, gx, gy, "p1_solid");
+        if (n > 0.9) return drawTileAt(ctx, atlas, gx, gy, "coreAlt_solid");
+        // Phyllotaxis-like spiral texture of seeds
+        const ang = Math.atan2(dy, dx) + Math.PI;
+        const k = (Math.floor(n * 9) + Math.floor((ang / (Math.PI * 2)) * 34 + n * 13)) % 3;
+        if (n < 0.35) return drawTileAt(ctx, atlas, gx, gy, k === 0 ? "coreAlt_x" : "coreAlt_solid");
+        return drawTileAt(ctx, atlas, gx, gy, k === 0 ? "core_at" : k === 1 ? "coreAlt_x" : "core_dot");
+      }
+      const f = hitPetals(dx, dy, front);
+      if (f) {
+        if (petalEdge(gx, gy, f.u, f.v)) return drawTileAt(ctx, atlas, gx, gy, "ink_solid");
+        if (Math.abs(f.v) < 0.14 && f.u < 0.85) return drawTileAt(ctx, atlas, gx, gy, "p3_1");
+        return drawTileAt(ctx, atlas, gx, gy, Math.abs(f.v) > 0.5 && h > 0.45 ? "p2_solid" : tw || h > 0.62 ? "p1_c" : "p1_solid");
+      }
+      const b = hitPetals(dx, dy, back);
+      if (b) {
+        if (petalEdge(gx, gy, b.u, b.v)) return drawTileAt(ctx, atlas, gx, gy, "ink_solid");
+        return drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "p3_x" : "p3_solid");
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     18. PETUNIA — ruffled fuchsia trumpet with a white star, plus a waiting bud
+     ------------------------------------------------------------------------ */
+  function renderPetunia(ctx, atlas, s) {
+    const { fx, fy, R, elapsed, sway, shimmerTick, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    drawStemAndLeaves(ctx, atlas, s, { top: 0.3, halfW: 0.05, leafLen: 0.6, leafW: 0.3, leafTilt: 0.25 });
+    const bud = { x: fx + R * 0.78 + sway * R * 0.3, y: fy + R * 0.3 };
+    rasterizeCurvedStem(ctx, atlas, {
+      x0: fx + R * 0.05, y0: fy + R * 0.95, x1: bud.x, y1: bud.y + R * 0.24, bow: R * 0.08, halfW: R * 0.03,
+      growP: easeOutCubic(clamp((elapsed - 0.6) / 1.0, 0, 1)), cellPx, cols, rows, shimmerTick
+    });
+    const bloomP = bloomProgress(elapsed);
+    if (bloomP <= 0.02) return;
+    const r = R * 0.95 * (0.3 + 0.7 * bloomP);
+    const spin = (1 - bloomP) * 0.5 + sway * 0.5;
+    const budP = easeOutCubic(clamp((elapsed - 1.0) / 1.2, 0, 1));
+    forEachCellInBox(fx + R * 0.2, fy, R * 1.2, R * 1.05, cellPx, cols, rows, (gx, gy, px, py) => {
+      const dx = px - fx;
+      const dy = py - fy;
+      const { dist, waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      const h = cellHash(gx, gy);
+      // Closed spiral bud with a green calyx
+      const bx = (px - bud.x) / (R * 0.11);
+      const by = (py - bud.y) / (R * 0.26 * budP + 0.01);
+      if (budP > 0.05 && bx * bx + by * by < 1) {
+        if (by > 0.35) return drawTileAt(ctx, atlas, gx, gy, "bract_solid");
+        return drawTileAt(ctx, atlas, gx, gy, (gx + gy) % 3 === 0 ? "p3_solid" : "p1_solid");
+      }
+      const ang = Math.atan2(dy, dx) - spin;
+      const rS = r * (0.88 + 0.12 * Math.cos(5 * (ang + Math.PI / 2))) + r * 0.035 * Math.sin(ang * 23);
+      if (dist > rS) return;
+      const n = dist / rS;
+      if (n < 0.1) return drawTileAt(ctx, atlas, gx, gy, "coreAlt_solid");
+      if (n < 0.22) return drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "core_dot" : "core_solid");
+      if (n > 0.92) return drawTileAt(ctx, atlas, gx, gy, (gx + gy) % 2 === 0 ? "ink_solid" : "p3_x");
+      if (waveHit && h > 0.6) return drawTileAt(ctx, atlas, gx, gy, "core_solid");
+      if (spokeDist(ang + Math.PI / 2, 5) < 0.2 * (1 - n) + 0.03) return drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "p2_c" : "p2_solid");
+      if (h > 0.86) return drawTileAt(ctx, atlas, gx, gy, "p3_1");
+      drawTileAt(ctx, atlas, gx, gy, tw || h > 0.6 ? "p1_c" : "p1_solid");
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     19. PINK GINGER (ALPINIA) — upright spike of scaled pink bracts, broad leaves
+     ------------------------------------------------------------------------ */
+  function renderAlpinia(ctx, atlas, s) {
+    const { fx, fy, R, elapsed, sway, cellPx, cols, rows, cursorX, cursorY, wave } = s;
+    drawStemAndLeaves(ctx, atlas, s, { top: 0.72, halfW: 0.06, leafLen: 1.25, leafW: 0.44, leafAt: 0.3, leafTilt: 0.2 });
+    const bloomT = elapsed - 1.0;
+    if (bloomT < 0) return;
+    // Top rows first so the lower bracts overlap the ones above them
+    const bracts = [];
+    const n = 9;
+    for (let k = n - 1; k >= 0; k--) {
+      const t = k / (n - 1);
+      const open = easeOutBack(clamp((bloomT - t * 0.9) / 1.2, 0, 1));
+      const len = R * 0.46 * (1 - t * 0.55) * clamp(open, 0, 1.05);
+      if (len < 2) continue;
+      const oy = lerp(fy + R * 0.7, fy - R * 0.95, t);
+      const ox = fx + sway * R * 0.4 * t + (k % 2 ? R * 0.03 : -R * 0.03);
+      for (const sgn of [-1, 1]) {
+        const a = -Math.PI / 2 + sgn * (0.95 - t * 0.4);
+        bracts.push({ ox, oy, c: Math.cos(a), s: Math.sin(a), len, wid: len * 0.88, shape: PETAL_SHAPES.pointed });
+      }
+    }
+    forEachCellInBox(fx, fy - R * 0.1, R * 0.72, R * 1.12, cellPx, cols, rows, (gx, gy, px, py) => {
+      const { waveHit, tw } = applyWaveOrCursor(px, py, fx, fy, R, wave, cursorX, cursorY, elapsed, gx, gy);
+      const h = cellHash(gx, gy);
+      let hit = null;
+      for (const b of bracts) {
+        const hh = hitPetals(px - b.ox, py - b.oy, [b]);
+        if (hh) hit = hh;
+      }
+      if (!hit) return;
+      const { u, v } = hit;
+      if (petalEdge(gx, gy, u, v)) return drawTileAt(ctx, atlas, gx, gy, "ink_solid");
+      if (waveHit && h > 0.6) return drawTileAt(ctx, atlas, gx, gy, "core_solid");
+      if (u < 0.25 && h > 0.93) return drawTileAt(ctx, atlas, gx, gy, "core_dot");
+      if (u < 0.3) return drawTileAt(ctx, atlas, gx, gy, h > 0.5 ? "p3_x" : "p3_solid");
+      if (u < 0.75) return drawTileAt(ctx, atlas, gx, gy, tw || h > 0.6 ? "p1_c" : "p1_solid");
+      drawTileAt(ctx, atlas, gx, gy, "p2_c");
+    });
+  }
+
   const SPECIES_RENDERERS = {
     rose: renderRose,
     black_rose: renderRose,
@@ -1812,7 +2559,17 @@
     delphinium: renderDelphinium,
     strelitzia: renderStrelitzia,
     hyacinth: renderHyacinth,
-    hibiscus: renderHibiscus
+    hibiscus: renderHibiscus,
+    amancaes: renderAmancaes,
+    water_lily: renderWaterLily,
+    orchid: renderOrchid,
+    cherry_blossom: renderCherryBlossom,
+    lily: renderLily,
+    cantuta: renderCantuta,
+    daisy: renderDaisy,
+    sunflower: renderSunflower,
+    petunia: renderPetunia,
+    alpinia: renderAlpinia
   };
 
   /* ==========================================================================

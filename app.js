@@ -17,7 +17,7 @@
   const I18N = {
     es: {
       pageTitle: "Gardencode — Jardín botánico digital",
-      kicker: "JARDÍN BOTÁNICO DIGITAL · 10 ESPECIES",
+      kicker: "JARDÍN BOTÁNICO DIGITAL · 20 ESPECIES",
       heroTitleHtml: "Flores que nunca se marchitan",
       heroSub: "Elige una flor, dedícale una canción y guarda tus palabras en un enlace que cobrará vida cuando lo abra.",
       heroCta: "Cultivar detalle",
@@ -33,7 +33,7 @@
       tabCarta: "02 Carta",
       tabSync: "03 Audio & Sello",
       catalog: "Catálogo Botánico",
-      speciesCount: "10 especies",
+      speciesCount: "20 especies",
       roseColor: "Color de la rosa",
       roseColorCount: "2 tonos",
       roseClassic: "Rosa clásica",
@@ -113,7 +113,7 @@
     },
     en: {
       pageTitle: "Gardencode — Digital botanical garden",
-      kicker: "DIGITAL BOTANICAL GARDEN · 10 SPECIES",
+      kicker: "DIGITAL BOTANICAL GARDEN · 20 SPECIES",
       heroTitleHtml: "Flowers that never fade",
       heroSub: "Pick a flower, dedicate a song, and seal your words in a link that blooms to life when opened.",
       heroCta: "Cultivate a gift",
@@ -129,7 +129,7 @@
       tabCarta: "02 Letter",
       tabSync: "03 Audio & Seal",
       catalog: "Botanical Catalog",
-      speciesCount: "10 species",
+      speciesCount: "20 species",
       roseColor: "Rose color",
       roseColorCount: "2 shades",
       roseClassic: "Classic rose",
@@ -1611,7 +1611,7 @@
         targetSp === "black_rose"
           ? "#1A1922"
           : state.palette === "lavender_coral"
-            ? (state.species === "tulip" || state.species === "strelitzia" || state.species === "hibiscus" ? "#F98652" : "#B996FC")
+            ? (["tulip", "strelitzia", "hibiscus", "amancaes", "cantuta", "sunflower", "lily", "petunia"].includes(state.species) ? "#F98652" : "#B996FC")
             : (SPECIES_DOT_COLORS[targetSp] || "#F46878");
       dotEl.style.setProperty("--species-dot", dotColor);
     }
