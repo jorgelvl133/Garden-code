@@ -64,6 +64,7 @@
       passcode: "Clave (PIN)",
       createLink: "Crear enlace ↗",
       storyBtn: "↓ Story",
+      shareBtn: "↗ Compartir",
       previewBtn: "Vista previa",
       copyBtn: "Copiar",
       previewBanner: "VISTA DESTINATARIO",
@@ -77,8 +78,15 @@
       igStory: "Story / Reel · 9:16",
       igFeed: "Post Feed · 4:5",
       igQuote: "Incluir extracto de la carta",
-      igPng: "↓ Imagen PNG",
-      igVideo: "● Video animación",
+      igShareStory: "Subir a IG Story ↗",
+      igPng: "↓ Descargar PNG",
+      igVideo: "● Descargar video",
+      igSaveVideo: "↓ Guardar video",
+      toastIgPick: "Elige Instagram y luego «Tu historia» ♥",
+      toastIgDesktop: "Imagen descargada: súbela a tu historia desde Instagram ♥",
+      toastPickSave: "Elige «Guardar» para tenerlo en Fotos ♥",
+      toastGallery: "Guardado en tu galería (álbum Descargas) ♥",
+      toastVideoReady: "Video listo: toca «Guardar video» ♥",
       igWallpaper: "↓ Wallpaper celular (HD sin texto)",
       igRecording: "Grabando floración para IG...",
       toastWallpaper: "Wallpaper HD sin texto descargado ♥",
@@ -160,6 +168,7 @@
       passcode: "Passcode (PIN)",
       createLink: "Create link ↗",
       storyBtn: "↓ Story",
+      shareBtn: "↗ Share",
       previewBtn: "Preview",
       copyBtn: "Copy",
       previewBanner: "RECIPIENT VIEW",
@@ -173,8 +182,15 @@
       igStory: "Story / Reel · 9:16",
       igFeed: "Feed Post · 4:5",
       igQuote: "Include letter excerpt",
-      igPng: "↓ PNG Image",
-      igVideo: "● Bloom Video",
+      igShareStory: "Post to IG Story ↗",
+      igPng: "↓ Download PNG",
+      igVideo: "● Download video",
+      igSaveVideo: "↓ Save video",
+      toastIgPick: "Pick Instagram, then «Your story» ♥",
+      toastIgDesktop: "Image downloaded: post it to your story from Instagram ♥",
+      toastPickSave: "Pick «Save» to keep it in Photos ♥",
+      toastGallery: "Saved to your gallery (Downloads album) ♥",
+      toastVideoReady: "Video ready: tap «Save video» ♥",
       igWallpaper: "↓ Phone Wallpaper (HD text-free)",
       igRecording: "Recording bloom for IG...",
       toastWallpaper: "HD text-free wallpaper downloaded ♥",
@@ -1422,7 +1438,7 @@
     const elEyebrow = document.getElementById("folio-eyebrow");
     if (elEyebrow) elEyebrow.textContent = t("folioEyebrow");
     document.getElementById("btn-modal-replay").textContent = t("replayBtn");
-    document.getElementById("btn-modal-ig").textContent = t("storyBtn");
+    document.getElementById("btn-modal-ig").textContent = t("shareBtn");
     document.getElementById("btn-admire-flower").textContent = t("viewFlower");
 
     // IG Modal
@@ -1431,8 +1447,9 @@
     document.getElementById("btn-fmt-story").textContent = t("igStory");
     document.getElementById("btn-fmt-feed").textContent = t("igFeed");
     document.getElementById("lbl-ig-quote").textContent = t("igQuote");
+    document.getElementById("btn-share-story").textContent = t("igShareStory");
     document.getElementById("btn-dl-png").textContent = t("igPng");
-    document.getElementById("btn-dl-video").textContent = t("igVideo");
+    document.getElementById("btn-dl-video").textContent = pendingVideo ? t("igSaveVideo") : t("igVideo");
     const elWpLbl = document.getElementById("lbl-dl-wallpaper");
     if (elWpLbl) elWpLbl.textContent = t("igWallpaper");
 
@@ -1799,10 +1816,80 @@
   const elIGPreview = document.getElementById("ig-preview-canvas");
   let igFormat = "story";
   let igRecording = false;
+  let pendingVideo = null; // iPhone: finished video waiting for a tap to open the save sheet
 
-  function getIGDimensions(highRes = true) {
-    if (igFormat === "feed") return highRes ? { w: 1080, h: 1350 } : { w: 720, h: 900 };
+  function getIGDimensions(highRes = true, fmt = igFormat) {
+    if (fmt === "feed") return highRes ? { w: 1080, h: 1350 } : { w: 720, h: 900 };
     return highRes ? { w: 1080, h: 1920 } : { w: 720, h: 1280 };
+  }
+
+  const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const IS_ANDROID = /Android/i.test(navigator.userAgent);
+  const fileSpecies = () => (state.species === "rose" && state.roseColor === "black" ? "black-rose" : state.species);
+  const canShareFile = (file) => Boolean(navigator.canShare && navigator.share && navigator.canShare({ files: [file] }));
+
+  // Synchronous PNG so navigator.share still runs inside the tap (iOS drops the gesture across awaits)
+  function canvasToPngFile(canvas, name) {
+    const bin = atob(canvas.toDataURL("image/png").split(",")[1]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new File([bytes], name, { type: "image/png" });
+  }
+
+  function downloadFile(file) {
+    const url = URL.createObjectURL(file);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  // Websites cannot write to the photo gallery directly: on iPhone the share sheet's "Save Image/Video"
+  // puts it in Photos; on Android a download lands in the gallery's Download album.
+  function saveToGallery(file, desktopToast) {
+    if (IS_IOS && canShareFile(file)) {
+      showToast(t("toastPickSave"));
+      navigator.share({ files: [file] }).catch((e) => { if (e && e.name !== "AbortError") downloadFile(file); });
+      return;
+    }
+    downloadFile(file);
+    showToast(IS_ANDROID ? t("toastGallery") : desktopToast);
+  }
+
+  function renderIGCanvas(fmt) {
+    const { w, h } = getIGDimensions(true, fmt);
+    const out = document.createElement("canvas");
+    out.width = w;
+    out.height = h;
+    engine.renderIGFrame(out, {
+      lang: currentLang,
+      species: state.species,
+      roseColor: state.roseColor,
+      bouquetItems: state.bouquetItems,
+      palette: state.palette,
+      elapsed: 5.0,
+      includeQuote: document.getElementById("chk-ig-quote").checked,
+      salutation: state.salutation,
+      message: state.message,
+      senderName: state.senderName
+    });
+    return out;
+  }
+
+  // Instagram has no web upload API: the share sheet hands the 9:16 image to the Instagram app (then "Your story")
+  function shareToIGStory() {
+    Soundscape.playClick();
+    const file = canvasToPngFile(renderIGCanvas("story"), `gardencode-${fileSpecies()}-story.png`);
+    if (canShareFile(file)) {
+      showToast(t("toastIgPick"));
+      navigator.share({ files: [file] }).catch(() => {});
+      return;
+    }
+    downloadFile(file);
+    showToast(t("toastIgDesktop"));
   }
 
   function refreshIGPreview() {
@@ -1839,28 +1926,7 @@
 
   function downloadIGImage() {
     Soundscape.playClick();
-    const { w, h } = getIGDimensions(true);
-    const out = document.createElement("canvas");
-    out.width = w;
-    out.height = h;
-    engine.renderIGFrame(out, {
-      lang: currentLang,
-      species: state.species,
-      roseColor: state.roseColor,
-      bouquetItems: state.bouquetItems,
-      palette: state.palette,
-      elapsed: 5.0,
-      includeQuote: document.getElementById("chk-ig-quote").checked,
-      salutation: state.salutation,
-      message: state.message,
-      senderName: state.senderName
-    });
-    const link = document.createElement("a");
-    const fileSp = state.species === "rose" && state.roseColor === "black" ? "black-rose" : state.species;
-    link.download = `gardencode-${fileSp}-${igFormat}.png`;
-    link.href = out.toDataURL("image/png");
-    link.click();
-    showToast(t("toastPng"));
+    saveToGallery(canvasToPngFile(renderIGCanvas(igFormat), `gardencode-${fileSpecies()}-${igFormat}.png`), t("toastPng"));
   }
 
   /* Maximum-quality text-free mobile wallpaper (1440x3120, only very subtle isotype at bottom) */
@@ -1875,17 +1941,19 @@
       bouquetItems: state.bouquetItems,
       palette: state.palette
     });
-    const link = document.createElement("a");
-    const fileSp = state.species === "rose" && state.roseColor === "black" ? "black-rose" : state.species;
-    link.download = `gardencode-wallpaper-${fileSp}-hd.png`;
-    link.href = out.toDataURL("image/png");
-    link.click();
-    showToast(t("toastWallpaper"));
+    saveToGallery(canvasToPngFile(out, `gardencode-wallpaper-${fileSpecies()}-hd.png`), t("toastWallpaper"));
   }
 
   function downloadIGVideo() {
     if (igRecording) return;
     Soundscape.playClick();
+    if (pendingVideo) {
+      const file = pendingVideo;
+      pendingVideo = null;
+      document.getElementById("btn-dl-video").textContent = t("igVideo");
+      saveToGallery(file, t("toastVid")(file.name.split(".").pop().toUpperCase()));
+      return;
+    }
     if (typeof MediaRecorder === "undefined") { showToast(t("toastNoRec")); return; }
 
     const mimeCandidates = [
@@ -1921,18 +1989,20 @@
     progWrap.classList.add("visible");
 
     recorder.onstop = () => {
-      const blob = new Blob(chunks, { type: chosenMime || "video/webm" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `gardencode-${state.species}-${igFormat}.${ext}`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      const type = (chosenMime || "video/webm").split(";")[0];
+      const file = new File(chunks, `gardencode-${fileSpecies()}-${igFormat}.${ext}`, { type });
       igRecording = false;
       btnVid.disabled = false;
       progWrap.classList.remove("visible");
       progFill.style.width = "0%";
-      showToast(t("toastVid")(ext.toUpperCase()));
+      if (IS_IOS && canShareFile(file)) {
+        // The 5 s recording used up the tap, and iOS only opens the save sheet from a fresh one
+        pendingVideo = file;
+        btnVid.textContent = t("igSaveVideo");
+        showToast(t("toastVideoReady"));
+      } else {
+        saveToGallery(file, t("toastVid")(ext.toUpperCase()));
+      }
     };
 
     const durationSec = 5.0;
@@ -2281,6 +2351,7 @@
       });
     });
     document.getElementById("chk-ig-quote").addEventListener("change", () => { Soundscape.playClick(); refreshIGPreview(); });
+    document.getElementById("btn-share-story").addEventListener("click", shareToIGStory);
     document.getElementById("btn-dl-png").addEventListener("click", downloadIGImage);
     document.getElementById("btn-dl-video").addEventListener("click", downloadIGVideo);
     document.getElementById("btn-dl-wallpaper").addEventListener("click", downloadWallpaperHD);

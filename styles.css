@@ -273,6 +273,7 @@ body {
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent; /* no blue flash on Android taps */
   transition: background-color 0.35s ease, color 0.35s ease;
 }
 
@@ -2152,6 +2153,10 @@ body.landing-mode .saved-module,
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+
+.ig-download-row .ig-story-btn {
+  grid-column: 1 / -1;
 }
 
 .wallpaper-btn {
