@@ -3081,6 +3081,7 @@
   const SCENE_FADE_MS = 1800;
   const MORPH_MS = 1650; // live species-to-species transformation in the Studio
   const MORPH_STAGGER = 0.38; // share of MORPH_MS over which pixels set off one after another
+  const SETTLE_MS = 1100; // after a morph, ease from the frozen pose back into the live sway
   const specimenKey = (o) => `${o.species}|${o.roseColor}|${o.species === "bouquet_mix" ? o.bouquetItems.join(",") : ""}`;
 
   /* Tiny pixel duck (faces right): H head, W eye stripe, O beak, C chest, B body, T tail */
@@ -3392,6 +3393,7 @@
       if (!mo.parts) this._buildMorph(ctx, args);
       if (t >= 1 || !mo.parts.length) {
         this.morph = null;
+        this.settle = { pose: mo.pose, start: now };
         this._drawSpecimenSet(ctx, args);
         if (this.onBloomComplete) this.onBloomComplete();
         return;
@@ -3407,8 +3409,9 @@
         // Polar path around the bloom heart: pixels swirl and swell slightly like petals unfurling
         const ang = p.a0 + p.da * e;
         const rad = lerp(p.r0, p.r1, e) * (1 + 0.08 * arc);
-        const x = mo.cx + Math.cos(ang) * rad - st * 0.5 + p.wx * arc;
-        const y = mo.cy + Math.sin(ang) * rad - st * 0.5 + p.wy * arc;
+        // whole device pixels: crisp tiles that land exactly on the cells the live flower uses
+        const x = Math.round(mo.cx + Math.cos(ang) * rad - st * 0.5 + p.wx * arc);
+        const y = Math.round(mo.cy + Math.sin(ang) * rad - st * 0.5 + p.wy * arc);
         // Colour/glyph blends from the old flower to the new one mid-flight
         const mix = clamp((e - 0.3) / 0.4, 0, 1);
         if (mix < 1) {
@@ -3477,6 +3480,7 @@
       const A = cells(a);
       const B = cells(b);
       mo.st = st;
+      mo.pose = { fx: args.fx, fy: args.fy, sway: args.sway, stemBotY: args.stemBotY };
       // getImageData leaves a/b CPU-backed; fresh copies keep thousands of per-pixel draws on the GPU
       const copy = (cv) => { const c = Object.assign(document.createElement("canvas"), { width: W, height: H }); c.getContext("2d").drawImage(cv, 0, 0); return c; };
       mo.srcA = copy(a);
@@ -3510,6 +3514,7 @@
 
     replayBloom() {
       this.morph = null;
+      this.settle = null;
       this.bloomStart = performance.now();
       this.bloomCompleteFired = false;
       this.burstFired = false;
@@ -4452,6 +4457,17 @@
           dpr: this.dpr,
           palette: this.palette
         };
+        // While morphing (and briefly after) the flower holds the pose its pixels flew to, then eases back to the live sway
+        const pose = this.morph ? this.morph.pose : this.settle ? this.settle.pose : null;
+        if (pose) {
+          let k = 0;
+          if (!this.morph) {
+            k = clamp((now - this.settle.start) / SETTLE_MS, 0, 1);
+            k = k * k * (3 - 2 * k);
+            if (k >= 1) this.settle = null;
+          }
+          for (const key of ["fx", "fy", "sway", "stemBotY"]) specArgs[key] = lerp(pose[key], specArgs[key], k);
+        }
         if (this.morph) this._drawMorph(ctx, specArgs, now);
         else this._drawSpecimenSet(ctx, specArgs);
         ctx.restore();
