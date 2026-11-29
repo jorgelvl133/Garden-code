@@ -2149,6 +2149,14 @@ body.landing-mode .saved-module,
   cursor: pointer;
 }
 
+/* Close button floats over the preview's empty corner so the card has no title row */
+.ig-head {
+  position: absolute;
+  top: 30px;
+  right: 32px;
+  z-index: 2;
+}
+
 .ig-download-row {
   display: grid;
   grid-template-columns: 1fr 1fr;

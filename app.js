@@ -73,8 +73,6 @@
       folioEyebrow: "EDICIÓN BOTÁNICA · Nº 001",
       replayBtn: "↻ Florecer",
       viewFlower: "Ver la flor",
-      igTitle: "GUARDAR PARA IG",
-      igSub: "con marca sutil Gardencode",
       igStory: "Story / Reel · 9:16",
       igFeed: "Post Feed · 4:5",
       igQuote: "Incluir extracto de la carta",
@@ -177,8 +175,6 @@
       folioEyebrow: "BOTANICAL EDITION · Nº 001",
       replayBtn: "↻ Bloom",
       viewFlower: "View flower",
-      igTitle: "SAVE FOR IG",
-      igSub: "subtle Gardencode watermark",
       igStory: "Story / Reel · 9:16",
       igFeed: "Feed Post · 4:5",
       igQuote: "Include letter excerpt",
@@ -1442,8 +1438,6 @@
     document.getElementById("btn-admire-flower").textContent = t("viewFlower");
 
     // IG Modal
-    document.getElementById("lbl-ig-title").textContent = t("igTitle");
-    document.getElementById("lbl-ig-sub").textContent = t("igSub");
     document.getElementById("btn-fmt-story").textContent = t("igStory");
     document.getElementById("btn-fmt-feed").textContent = t("igFeed");
     document.getElementById("lbl-ig-quote").textContent = t("igQuote");
