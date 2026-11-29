@@ -3360,8 +3360,14 @@
       }
       if ((replay || changed) && this.viewMode === "focus") {
         // A fully bloomed flower morphs into the new design instead of regrowing from zero
-        if (this.bloomCompleteFired && specimenKey(prev) !== specimenKey(this)) {
-          this.morph = { from: prev, start: performance.now() };
+        // Morph as soon as a flower is on screen, even mid-bloom; the old one keeps the growth stage it had
+        const now = performance.now();
+        const shown = this.zoomT > 0.9 && now - this.bloomStart > 450;
+        if (shown && specimenKey(prev) !== specimenKey(this)) {
+          this.morph = { from: { ...prev, elapsed: (now - this.bloomStart) / 1000 }, start: now };
+          this.bloomStart = now - 6000; // the new flower arrives fully open
+          this.bloomCompleteFired = true;
+          this.burstFired = true;
           this.spawnBurst(this.width * this.centerBiasX, this.height * this.centerBiasY, 14);
         } else {
           this.replayBloom();
